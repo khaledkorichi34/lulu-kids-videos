@@ -2447,3 +2447,33 @@ function sandFlag(x,y,col='#FF5D8F',wave=0){
   return `<g transform="translate(${x},${y})"><rect x="-2.5" y="-66" width="5" height="66" rx="2.5" fill="#8A5A2B"/>
   <path d="M2,-64 Q20,${-62+q} 38,${-54+q*.6} Q20,${-48+q} 2,-44 Z" fill="${col}"/></g>`;
 }
+
+/* ---------- hen and her eggs (episode 128) ---------- */
+// hen({eye, wing, peck, asleep, body, wingCol}): round brown hen facing right, origin at her feet
+// (about 190 wide and 200 tall at s=1, comb included). wing = wing lift in degrees,
+// peck = 0..1 tips the head down towards the ground, asleep = closed eye.
+function hen(o={}){
+  const e=o.eye==null?1:o.eye, B=o.body||'#C8743A', W=o.wingCol||'#A85A26', pk=clamp(o.peck||0), wing=o.wing||0;
+  const eye=o.asleep
+    ?`<path d="M27,-138 Q35,-130 43,-138" stroke="#3a2a1a" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    :`<g transform="translate(35,-140) scale(1,${e})"><circle r="7" fill="#2b1d12"/><circle cx="2.3" cy="-2.5" r="2.5" fill="#fff"/></g>`;
+  return `
+  <path d="M-12,-30 L-14,-4 M14,-30 L16,-4" stroke="#F29A1E" stroke-width="7" stroke-linecap="round"/>
+  <path d="M-30,-4 L-14,-4 L-2,0 M0,-4 L16,-4 L28,0" stroke="#F29A1E" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M-58,-78 Q-108,-140 -82,-150 Q-70,-120 -48,-112 Q-92,-160 -60,-162 Q-50,-128 -34,-108 Z" fill="#8A4A1E"/>
+  <ellipse cx="-4" cy="-72" rx="68" ry="50" fill="${B}"/>
+  <ellipse cx="10" cy="-54" rx="40" ry="24" fill="#E7A066" opacity=".7"/>
+  <g transform="rotate(${-20*pk} 30 -100)">
+  <path d="M10,-104 Q8,-150 30,-160 Q56,-160 56,-126 Q52,-100 40,-92 Z" fill="${B}"/>
+  <path d="M16,-168 Q18,-184 28,-172 Q32,-188 40,-172 Q48,-184 50,-164 Q40,-158 20,-160 Z" fill="#E63946"/>
+  <path d="M54,-138 L74,-131 L54,-124 Z" fill="#F6B21B"/>
+  <ellipse cx="55" cy="-115" rx="6" ry="10" fill="#E63946"/>
+  <circle cx="28" cy="-123" r="7" fill="#FF9AA2" opacity=".75"/>
+  ${eye}</g>
+  <g transform="rotate(${wing} 0 -88)"><ellipse cx="-16" cy="-74" rx="36" ry="24" fill="${W}"/></g>`;
+}
+// henEgg(x,y,s,wob): plain cream hen's egg standing on its bottom, origin at its bottom (about 56 wide, 74 tall at s=1)
+function henEgg(x,y,s=1,wob=0){
+  return `<g transform="translate(${x},${y}) rotate(${wob}) scale(${s})"><path d="M0,-74 C24,-74 28,-30 28,-24 C28,-8 16,0 0,0 C-16,0 -28,-8 -28,-24 C-28,-30 -24,-74 0,-74 Z" fill="#FFF4DE"/>
+  <ellipse cx="-9" cy="-48" rx="6" ry="12" fill="#fff" opacity=".9" transform="rotate(12 -9 -48)"/></g>`;
+}
