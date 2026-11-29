@@ -2452,14 +2452,15 @@ function sandFlag(x,y,col='#FF5D8F',wave=0){
 // hen({eye, wing, peck, asleep, body, wingCol}): round brown hen facing right, origin at her feet
 // (about 190 wide and 200 tall at s=1, comb included). wing = wing lift in degrees,
 // peck = 0..1 tips the head down towards the ground, asleep = closed eye.
+// sit = true hides the legs (episode 130: sitting on a nest; place her about 5 px below the nest bottom).
 function hen(o={}){
   const e=o.eye==null?1:o.eye, B=o.body||'#C8743A', W=o.wingCol||'#A85A26', pk=clamp(o.peck||0), wing=o.wing||0;
   const eye=o.asleep
     ?`<path d="M27,-138 Q35,-130 43,-138" stroke="#3a2a1a" stroke-width="4" fill="none" stroke-linecap="round"/>`
     :`<g transform="translate(35,-140) scale(1,${e})"><circle r="7" fill="#2b1d12"/><circle cx="2.3" cy="-2.5" r="2.5" fill="#fff"/></g>`;
-  return `
+  return (o.sit?'':`
   <path d="M-12,-30 L-14,-4 M14,-30 L16,-4" stroke="#F29A1E" stroke-width="7" stroke-linecap="round"/>
-  <path d="M-30,-4 L-14,-4 L-2,0 M0,-4 L16,-4 L28,0" stroke="#F29A1E" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M-30,-4 L-14,-4 L-2,0 M0,-4 L16,-4 L28,0" stroke="#F29A1E" stroke-width="6" stroke-linecap="round" fill="none"/>`)+`
   <path d="M-58,-78 Q-108,-140 -82,-150 Q-70,-120 -48,-112 Q-92,-160 -60,-162 Q-50,-128 -34,-108 Z" fill="#8A4A1E"/>
   <ellipse cx="-4" cy="-72" rx="68" ry="50" fill="${B}"/>
   <ellipse cx="10" cy="-54" rx="40" ry="24" fill="#E7A066" opacity=".7"/>
@@ -2476,4 +2477,46 @@ function hen(o={}){
 function henEgg(x,y,s=1,wob=0){
   return `<g transform="translate(${x},${y}) rotate(${wob}) scale(${s})"><path d="M0,-74 C24,-74 28,-30 28,-24 C28,-8 16,0 0,0 C-16,0 -28,-8 -28,-24 C-28,-30 -24,-74 0,-74 Z" fill="#FFF4DE"/>
   <ellipse cx="-9" cy="-48" rx="6" ry="12" fill="#fff" opacity=".9" transform="rotate(12 -9 -48)"/></g>`;
+}
+
+/* ---------- episode 130: a little chick hatching ---------- */
+// chick({eye, flap, peep, asleep}): fluffy little yellow chick facing right, origin at its feet
+// (about 90 wide and 100 tall at s=1, the head top at about y-92). flap = wing lift in degrees,
+// peep = 0..1 opens the beak, asleep = closed eye.
+function chick(o={}){
+  const e=o.eye==null?1:o.eye, f=o.flap||0, pp=clamp(o.peep||0);
+  const eye=o.asleep
+    ?`<path d="M14,-70 Q20,-64 26,-70" stroke="#3a2a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+    :`<g transform="translate(20,-71) scale(1,${e})"><circle r="5.5" fill="#2b1d12"/><circle cx="1.8" cy="-2" r="2" fill="#fff"/></g>`;
+  return `
+  <path d="M-10,-14 L-11,-2 M10,-14 L11,-2" stroke="#F29A1E" stroke-width="5" stroke-linecap="round"/>
+  <path d="M-20,-2 L-11,-2 L-3,1 M2,-2 L11,-2 L19,1" stroke="#F29A1E" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <ellipse cx="-2" cy="-36" rx="36" ry="28" fill="#FFD93B"/>
+  <path d="M-36,-40 Q-50,-46 -46,-30 Q-42,-34 -34,-30 Z" fill="#FFD93B"/>
+  <circle cx="12" cy="-66" r="24" fill="#FFE14D"/>
+  <path d="M4,-88 Q2,-100 10,-94 Q12,-104 18,-92 Q24,-98 22,-86 Z" fill="#FFE14D"/>
+  <ellipse cx="4" cy="-28" rx="22" ry="13" fill="#FFEC8A" opacity=".8"/>
+  <g transform="rotate(${-f} -4 -44)"><ellipse cx="-12" cy="-36" rx="17" ry="11" fill="#F6C026"/></g>
+  <path d="M33,${-69-4*pp} L47,-65 L33,-62 Z" fill="#F29A1E"/><path d="M33,-62 L45,${-62+3*pp} L33,${-58+4*pp} Z" fill="#E07C0C"/>
+  <circle cx="13" cy="-56" r="5" fill="#FF9AA2" opacity=".75"/>
+  ${eye}`;
+}
+// hatchEgg(x,y,s,o): a hen's egg (same shape and size as henEgg) that cracks open, origin at its bottom.
+// o.wob = rocking angle in degrees, o.crack = 0..1 a zigzag crack spreads across its middle.
+// hatchEggBottom(x,y,s) = the bottom half alone (zigzag top edge at y-36*s): draw it AFTER a chick standing at (x,y)
+// so it covers the chick's feet. hatchEggTop(x,y,s,rot) = the top half alone, its centre at (x,y).
+const EGG_ZZ='L-18,-43 L-9,-33 L0,-43 L9,-33 L18,-43 L27,-36';
+function hatchEgg(x,y,s=1,o={}){
+  const c=clamp(o.crack||0);
+  return `<g transform="translate(${x},${y}) rotate(${o.wob||0}) scale(${s})"><path d="M0,-74 C24,-74 28,-30 28,-24 C28,-8 16,0 0,0 C-16,0 -28,-8 -28,-24 C-28,-30 -24,-74 0,-74 Z" fill="#FFF4DE"/>
+  <ellipse cx="-9" cy="-48" rx="6" ry="12" fill="#fff" opacity=".9" transform="rotate(12 -9 -48)"/>
+  ${c>0?`<path d="M-27,-36 ${EGG_ZZ}" stroke="#8C6A45" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${(120*c).toFixed(1)} 200"/>`:''}</g>`;
+}
+function hatchEggBottom(x,y,s=1){
+  return `<g transform="translate(${x},${y}) scale(${s})"><path d="M-27,-36 ${EGG_ZZ} L28,-24 C28,-8 16,0 0,0 C-16,0 -28,-8 -28,-24 Z" fill="#FFF4DE"/>
+  <path d="M-27,-36 ${EGG_ZZ}" stroke="#E8D6B4" stroke-width="3" fill="none" stroke-linejoin="round"/></g>`;
+}
+function hatchEggTop(x,y,s=1,rot=0){
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><g transform="translate(0,52)"><path d="M-27,-36 ${EGG_ZZ} C27,-50 22,-74 0,-74 C-22,-74 -27,-50 -27,-36 Z" fill="#FFF4DE"/>
+  <ellipse cx="-9" cy="-54" rx="5" ry="9" fill="#fff" opacity=".9"/></g></g>`;
 }
