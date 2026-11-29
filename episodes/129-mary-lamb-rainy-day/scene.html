@@ -1,0 +1,135 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script src="../../toolkit/rhymes.js"></script>
+<script>
+/* Episode 129 - Mary Had a Little Lamb on a rainy day (sing-along, fourth time for this rhyme,
+   new setting and cast). Two friendly rain clouds drizzle softly; Mary holds her red umbrella,
+   her white lamb hops into a puddle on every "little lamb" (splash!), and Lulu stands happily in
+   the rain in her own puddle (ducks like rain). On "white as snow" sparkles twinkle round the
+   lamb's fleece and it says "Baa!".
+   Verse 2: Frog hops in, splash, into the third puddle.
+   Verse 3: the rain stops, the clouds drift away, the sun comes out, a rainbow grows and Mary
+   closes her umbrella. Ending: the lamb snuggles up to Mary - "Bye-bye, little lamb!" */
+const BPM=108, START=5.0;
+const LINES=rhymeTimes(RHYMES.mary,START,3,4,BPM);
+const END=rhymeEnd(LINES);                 // about 62.8 s
+const DUR=68, SC=[0,DUR];
+const VS=[0,4,8].map(i=>LINES[i].t0);      // verse starts
+const MX=300, LX0=580, DX=830, FX=1060;    // Mary, lamb, Lulu, Frog
+const SNOW=LINES.filter(L=>L.index===3).map(L=>L.words[5].t0);
+const WHITE=LINES.filter(L=>L.index===3).map(L=>L.words[3].t0);
+const HOPS=[];LINES.forEach(L=>{if(L.index===1)HOPS.push(L.words[2].t0,L.words[5].t0);});
+const FROG_IN=VS[1]-3.2, FROG_HOPS=[0,.9,1.8].map(k=>FROG_IN+k), FROG_X=[1400,1290,1175,FX];
+const DRY=[VS[2]-5,VS[2]-2];               // the rain stops, clouds drift away
+const RAINBOW=[VS[2]-2.4,VS[2]+.6];
+
+function lineAt(t){const li=currentLine(LINES,t);return li>=0&&t<LINES[li].t1+.05?LINES[li]:null;}
+
+function lambHop(t){for(const h of HOPS){const j=jump(t,h,.45,38);if(j)return j;}return {y:0,sx:1,sy:1};}
+
+function frogPos(t){
+  if(t<FROG_IN)return null;
+  for(let k=0;k<3;k++){const a=FROG_HOPS[k];if(t<a+.6){const u=prog(t,a,a+.6);
+    return {x:lerp(FROG_X[k],FROG_X[k+1],u),y:-Math.sin(Math.PI*u)*46,sx:1,sy:1};}}
+  return {x:FX,y:0,sx:1,sy:1};
+}
+
+// soft rain falling behind everyone, only while it rains (r = 0..1)
+function rain(t,r){
+  if(r<=0)return '';let s='';
+  for(let k=0;k<44;k++){const sp=300+(k%5)*30, y=((k*97+t*sp)%420)+110, x=(k*131+55)%1280;
+    s+=raindrop(x.toFixed(1),y.toFixed(1),.55+(k%3)*.1,r*.75);}
+  return s;
+}
+// little rain rings in a puddle
+function rings(t,i,r){return r>.3?((t*.9+i*.37)%1):-1;}
+
+// sparkles twinkling round the lamb's white fleece on "white as snow"
+function fleeceSparkles(t,lx){
+  let s='';
+  WHITE.forEach(w=>{const a=t-w;if(a<0||a>3.2)return;
+    const o=Math.min(1,a*3)*(1-prog(a,2.4,3.2));
+    for(let k=0;k<6;k++){const ang=k*Math.PI/3+a*.9, r=105+8*Math.sin(a*5+k);
+      s+=sparkle((lx+Math.cos(ang)*r).toFixed(1),(450+Math.sin(ang)*r*.7).toFixed(1),1.3+.4*Math.sin(a*7+k),o);}
+  });
+  return s;
+}
+
+function render(t){
+  const p=t>START-.2&&t<END+.4?beatPulse(LINES,t):0;
+  const L=lineAt(t), li=L?L.index:-1;
+  const dry=eio(prog(t,DRY[0],DRY[1])), r=1-dry;
+  let back='',chars='',pops='',cap='';
+
+  // soft hearts behind everyone at the end
+  if(t>END+1.9)for(let k=0;k<4;k++){const q=((t-END-1.9)*.35+k*.25)%1;
+    back+=heart(440+k*160,330-q*110,1.5,'#FF8FB1',Math.sin(Math.PI*q)*.8);}
+
+  // puddles (drawn first so feet stand in them); the lamb's puddle ripples when it lands
+  let lr=-1;HOPS.forEach(h=>{const a=t-h-.45;if(a>=0&&a<1)lr=a;});
+  back+=puddle(LX0,532,115,0,lr>=0?lr:rings(t,0,r))+puddle(DX,532,100,0,rings(t,1,r));
+  let fr=-1;if(t>FROG_HOPS[2]+.6&&t<FROG_HOPS[2]+1.6)fr=t-FROG_HOPS[2]-.6;
+  back+=puddle(FX,532,95,0,fr>=0?fr:rings(t,2,r));
+  back+=rain(t,r)+fleeceSparkles(t,LX0);
+
+  // Frog hops in before verse 2, then bobs with the music
+  const f=frogPos(t);
+  if(f){const by=t>FROG_HOPS[2]+.6&&t<END+.4?4*p:0;
+    chars+=shadow(f.x,524,52,-f.y)+place(f.x,520+f.y-by,frog({eye:blink(t,1.4)}),{s:.8});
+    if(fr>=0)chars+=splash(FX,526,fr,.7,55);}
+
+  // Lulu stands in her puddle and flaps her wings with the beat
+  {let y=520-(L?5*p:0), wing=t>END+.8?30+30*Math.sin((t-END-.8)*5):(L?-26*p:0);
+   chars+=shadow(DX,524,56,520-y)+place(DX,y,duck({eye:blink(t,2.9),wing}),{s:.82,flip:true});}
+
+  // the lamb: bobs with the music, hops on "lamb", fluffs up on "snow"; at the end it snuggles to Mary
+  const lx=lerp(LX0,MX+180,eio(prog(t,END+.4,END+1.6)));
+  const h=lambHop(t);
+  let fluff=0;SNOW.forEach(s0=>{const a=t-s0;if(a>0&&a<1.2)fluff=Math.sin(a*Math.PI*4)*(1-a/1.2);});
+  const bob=(li===0||li===2)?5*p:0;
+  chars+=shadow(lx,524,70,-h.y)+place(lx,520+h.y-bob,lamb({eye:blink(t,2.3),fluff,ear:li>=0?14*p:0}),{s:1,sx:h.sx,sy:h.sy,flip:true});
+  if(lr>=0)chars+=splash(LX0,526,lr,.8,80);
+
+  // Mary holds her umbrella and sways; she closes it when the rain stops
+  let sway=0,my=520;
+  if(L){sway=5*Math.sin((t-L.t0)*3);my-=4*p;}
+  if(t>END+.4)sway=-8*eio(prog(t,END+.6,END+1.6));
+  const open=1-eio(prog(t,DRY[1]-.5,DRY[1]+1));
+  chars+=shadow(MX,524,54,520-my)+place(MX,my,mary({eye:blink(t,0),wave:.35,sway})+umbrella(53,-46,.94,open),{s:1});
+
+  // "Baa!" from the lamb on "snow"
+  SNOW.forEach(s0=>{const a=t-s0;if(a<0||a>4.1)return;
+    const u=back_(prog(a,0,.35)), o=1-prog(a,3.7,4.1);
+    pops+=`<g opacity="${o}" transform="translate(${LX0+30},285) scale(${u}) translate(${-(LX0+30)},-285)">`+speech(LX0+30,285,95,52,LX0+20,360,'Baa!',58,'#3FA9F5')+`</g>`;});
+
+  // title card, then the words of the song, then goodbye
+  const to=1-prog(t,3.9,4.5);
+  if(to>0)pops+=`<g opacity="${to}">`+pop('Mary Had a',640,115,92,'#FF5D8F',t,.4,-2,'#fff')+pop('Little Lamb',640,205,100,'#3FA9F5',t,1.0,2,'#fff')+`</g>`;
+  cap=t<END+.6?karaoke(LINES,t,'#3FA9F5'):caption('Bye-bye, little lamb!',t-END,.7);
+
+  // sky: grey and rainy, then the clouds drift away, the sun comes out and a rainbow grows
+  const clouds=rainCloud(lerp(190,-260,dry),95,.85,blink(t,.7))+rainCloud(lerp(1090,1540,dry),100,.85,blink(t,1.9));
+  const sunO=prog(t,DRY[0]+1,DRY[1]+.5);
+  const behind=(sunO>0?`<g opacity="${sunO}">`+sun(t,1150,100)+`</g>`:'')+rainbow(640,470,330,eio(prog(t,RAINBOW[0],RAINBOW[1])),1);
+  const grey=r>0?`<rect width="1280" height="440" fill="#8FA3BF" opacity="${(.32*r).toFixed(3)}"/>`:'';
+  svg.innerHTML=bg(t,0,grey+behind,{noSun:true,noClouds:true})+clouds+back+chars+pops+cap+fades(t,SC,DUR);
+}
+const back_=u=>u<=0?0:back(u);
+
+function thumb(){
+  let s=bg(0,0,sun(0,1150,100)+rainbow(640,470,330,1,1),{noSun:true,noClouds:true});
+  s+=puddle(LX0+30,532,115)+puddle(870,532,100)+puddle(1080,532,90);
+  s+=shadow(MX,524,54,0)+place(MX,520,mary({wave:.35})+umbrella(53,-46,.94,1),{s:1});
+  s+=shadow(LX0+30,524,70,0)+place(LX0+30,520,lamb({}),{s:1.05,flip:true});
+  s+=shadow(870,524,56,0)+place(870,520,duck({wing:-30}),{s:.85,flip:true});
+  s+=shadow(1080,524,52,0)+place(1080,520,frog({}),{s:.8});
+  s+=label('Mary Had a',640,105,92,'#FF5D8F',-3,'#fff')+label('Little Lamb',640,200,100,'#3FA9F5',-1,'#fff');
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
