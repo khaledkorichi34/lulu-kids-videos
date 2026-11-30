@@ -1,0 +1,182 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 133 - Lulu and the Little Mouse. Small friends can help, too.
+   Lulu and Bunny play ball (bounce, bounce!). Boing! The ball flies away and rolls under the big bush.
+   Lulu looks: bump! Lulu is too big. Bunny tries: bump! Bunny is too big, too. Squeak, squeak!
+   Little Mouse peeks out from behind a rock: I can help! She runs under the bush (rustle, rustle!)
+   and the ball rolls out. Ta-da! Thank you, Little Mouse! Small friends can help, too.
+   The sun goes down and the three friends sleep by the bush. */
+const DUR=55, SC=[0,5,11,17,23,29,35,41,48,55];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', ORANGE='#F27A12', TEAL='#19B8A6', GOLD='#FFE58A', BLUE='#1B7FD6', GREY='#7E77A0';
+const BX=900;                 // the big bush
+const RX=1170, RS=.8;         // the rock where Little Mouse lives
+const MS=.8;                  // mouse scale
+const BA=370, BB=460;         // ball bounce points between Bunny and Lulu (scene 1)
+const LX=440, BUX=600, BALL=700, MX=810;   // where everyone stands at the end
+
+const lulu=(lt,t,o={})=>{
+  const x=o.x, j=jumps(lt,o.hops||[],.55,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing||0);
+  const bob=o.walk?-Math.abs(Math.sin(lt*7))*8:0;
+  return shadow(x,522,58,-j.y)+place(x,520+j.y+bob,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),
+    {s:1,sx:j.sx,sy:j.sy*(o.sy||1),flip:!!o.left,rot:(o.walk?3*Math.sin(lt*7):0)});
+};
+const bun2=(lt,t,o={})=>{
+  const j=jumps(lt,o.hops||[],.5,o.h||22);
+  return shadow(o.x,522,50,-j.y)+place(o.x,520+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,1.7),ear:o.ear||0}),{s:1,sx:j.sx,sy:j.sy*(o.sy||1)});
+};
+const mou=(lt,t,o={})=>{
+  const j=jumps(lt,o.hops||[],.4,o.h||16), y=o.y==null?520:o.y;
+  const run=o.run?-Math.abs(Math.sin(lt*16))*6:0;
+  return (o.noShadow?'':shadow(o.x,y+2,34,-j.y))+place(o.x,y+j.y+run,mouse({eye:o.eye!=null?o.eye:blink(t,2.4),asleep:o.asleep,ear:o.ear||0,tail:Math.sin(lt*3)}),
+    {s:MS,sx:j.sx,sy:j.sy*(o.sy||1),flip:o.right?false:true});
+};
+// the bush; w = wiggle (degrees of skew)
+const bushW=w=>`<g transform="translate(${BX},520) skewX(${w.toFixed(2)}) translate(${-BX},-520)">${bush(BX,520,1)}</g>`;
+const wig=(lt,a,b)=>{const u=prog(lt,a,b);return u>0&&u<1?Math.sin(lt*22)*5*Math.sin(Math.PI*u):0;};
+// ball on an arc from (x0) to (x1) with height h, u 0..1
+const arcBall=(x0,x1,h,u,rot)=>ball(lerp(x0,x1,u),520-4*h*u*(1-u),34,rot);
+const rockS=()=>rock(RX,520,RS);
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-80*u,1,[PINK,'#FF9F1C',PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const sparkles=(x,y,lt,t0)=>{const u=prog(lt,t0,t0+1.2);if(u<=0||u>=1)return '';
+  let s='';for(let k=0;k<6;k++){const a=k*Math.PI/3+.4, d=40+u*90;s+=sparkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.7,1.2,1-u);}return s;};
+const zzz=(lt,x,y,t0=2)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let n=0,bo={},behind='',props='',chars='',front='',pops='',cap='',bw=0,showRock=true;
+  switch(i){
+  case 0:{
+    // title: Lulu, Little Mouse and the red ball
+    showRock=false; bo={};
+    props=ball(640,520,34,Math.sin(lt*2)*10);
+    chars=lulu(lt,t,{x:420,hops:[2.6],wave:lt>1&&lt<2.4})+mou(lt,t,{x:860,hops:[2.2,2.7],h:18});
+    pops=pop(`${LULU}<tspan fill="${NAVY}"> and the</tspan>`,640,125,90,PINK,lt,.4,-2)
+        +pop(`<tspan fill="${GREY}">Little Mouse</tspan>`,640,240,104,GREY,lt,.9,-2);
+    break;}
+  case 1:{
+    // Lulu and Bunny play ball: bounce, bounce!
+    const p=(lt-.4)/.9, k=Math.floor(p), u=p-k;
+    let bl;
+    if(p<0) bl=ball(BA,520,34,0);
+    else if(k>=6) bl=ball(BA,520,34,0);
+    else {const a=k%2?BB:BA, b=k%2?BA:BB;bl=arcBall(a,b,120,u,(k%2?-1:1)*u*200);}
+    const hitL=[1.3,3.1,4.9].some(h=>lt>h-.1&&lt<h+.35), hitB=[.4,2.2,4.0,5.8].some(h=>lt>h-.1&&lt<h+.35);
+    chars=bun2(lt,t,{x:280,hops:[.25,2.05,3.85],h:16})+lulu(lt,t,{x:580,left:true,wing:hitL?-35:0});
+    front=bl;
+    cap=lt<3.2?caption('Lulu and Bunny play ball.',lt,.3):caption('Up and down it goes!',lt,3.2);
+    pops=pop('Bounce, bounce!',420,165,88,BLUE,lt,1.0,-3);
+    break;}
+  case 2:{
+    // Boing! The ball flies over Lulu and rolls under the bush
+    let bl='';
+    if(lt<.5) bl=ball(BA,520,34,0);
+    else if(lt<1.6){const u=prog(lt,.5,1.6);bl=arcBall(BA,720,260,u,u*300);}
+    else if(lt<2.0){const u=prog(lt,1.6,2.0);bl=arcBall(720,780,30,u,300+u*80);}
+    else if(lt<3.0){const u=eout(prog(lt,2.0,3.0)), x=lerp(780,880,u);bl=ball(x,520,34,380+(x-780)*1.7);}
+    const turned=lt>1.5;
+    chars=bun2(lt,t,{x:280,hops:[.3,3.6],h:18,ear:lt>3.4?18:0})+lulu(lt,t,{x:580,left:!turned,hops:[1.1],h:12});
+    if(lt<1.9) front=bl; else behind=bl;
+    cap=lt<3.4?caption('Boing! Up, up, up!',lt,.3):caption('Oh no! Under the bush!',lt,3.4);
+    pops=pop('Boing!',250,165,96,ORANGE,lt,.5,-3)+pop('Roll, roll!',760,165,88,BLUE,lt,2.0,3);
+    break;}
+  case 3:{
+    // Lulu looks under the bush: bump! Lulu is too big
+    behind=ball(880,520,34,550);
+    let x=580, left=false, walk=false;
+    if(lt<1.2){x=lerp(580,660,eio(prog(lt,.3,1.2)));walk=lt>.3;}
+    else if(lt<1.8) x=lerp(660,700,eio(prog(lt,1.4,1.8)));
+    else if(lt<2.4) x=lerp(700,620,eout(prog(lt,1.8,2.4)));
+    else if(lt<3.8) x=620;
+    else {x=lerp(620,LX,eio(prog(lt,3.8,5.3)));left=lt<5.4;walk=lt<5.3;}
+    bw=wig(lt,1.75,3.0);
+    chars=bun2(lt,t,{x:280})+lulu(lt,t,{x,left,walk,hops:[1.9],h:14,wing:lt>2.4&&lt<3.6?-30:0});
+    cap=lt<2.6?caption('Lulu looks for the ball.',lt,.3):caption('Lulu is too big!',lt,2.6);
+    pops=pop('Bump!',660,165,96,PINK,lt,1.8,3);
+    break;}
+  case 4:{
+    // Bunny tries, too: bump! Bunny is too big, too
+    behind=ball(880,520,34,550);
+    let x;
+    if(lt<1.9) x=lerp(280,690,eio(prog(lt,.3,1.9)));
+    else if(lt<2.1) x=lerp(690,705,prog(lt,1.9,2.1));
+    else if(lt<2.7) x=lerp(705,BUX,eout(prog(lt,2.1,2.7)));
+    else x=BUX;
+    bw=wig(lt,2.05,3.2);
+    chars=lulu(lt,t,{x:LX})+bun2(lt,t,{x,hops:[.3,.85,1.4,2.15],h:30,ear:lt>2.3?22:0});
+    cap=lt<2.8?caption('Bunny tries, too.',lt,.3):caption('Bunny is too big, too.',lt,2.8);
+    pops=pop('Bump!',690,165,96,PINK,lt,2.1,3);
+    break;}
+  case 5:{
+    // Squeak, squeak! Little Mouse peeks out from behind the rock, then hops on top
+    behind=ball(880,520,34,550);
+    let m='';
+    if(lt<2.4){const u=eout(prog(lt,.5,1.2));m=mou(lt,t,{x:RX,y:lerp(600,500,u),noShadow:true,ear:lt>1.2&&lt<2?8*Math.sin(lt*12):0});
+      behind+=`<g clip-path="url(#above)">${m}</g>`;}
+    else {const u=prog(lt,2.4,2.9), y=lerp(500,438,eio(u))-Math.sin(Math.PI*u)*40;
+      front=mou(lt,t,{x:lerp(RX,1160,u),y,noShadow:true,ear:lt>3.6&&lt<4.8?8*Math.sin(lt*12):0});}
+    chars=lulu(lt,t,{x:LX,hops:[1.4],h:12})+bun2(lt,t,{x:BUX,hops:[1.6],h:16});
+    cap=lt<3.4?caption('Hello, Little Mouse!',lt,1.3):caption('Squeak! I can help!',lt,3.4);
+    pops=pop('Squeak, squeak!',560,165,88,GREY,lt,.6,-3);
+    break;}
+  case 6:{
+    // Little Mouse runs under the bush: rustle, rustle! Out rolls the ball. Ta-da!
+    if(lt<.6){const u=prog(lt,.2,.6), x=lerp(1160,1100,u), y=lerp(438,520,u)-Math.sin(Math.PI*u)*30;
+      front=mou(lt,t,{x,y,noShadow:u<.9});}
+    else if(lt<1.5){const x=lerp(1100,960,prog(lt,.6,1.4));behind=mou(lt,t,{x,run:true});}
+    let bl;
+    if(lt<2.8) bl=ball(880,520,34,550);
+    else {const u=eout(prog(lt,2.8,3.8)), x=lerp(880,BALL,u);bl=ball(x,520,34,550-(880-x)*1.7);}
+    behind+=bl;
+    bw=wig(lt,1.5,3.4);
+    if(lt>=3.8){const u=prog(lt,3.8,4.3), x=lerp(860,MX,u), y=lerp(480,520,u)-Math.sin(Math.PI*u)*50;
+      front=mou(lt,t,{x,y,hops:[4.9],ear:lt>4.4&&lt<5.4?8*Math.sin(lt*12):0})+sparkles(MX,440,lt,4.0);}
+    chars=lulu(lt,t,{x:LX,hops:[4.5],h:14,wing:lt>4.5&&lt<5.6?-30:0})+bun2(lt,t,{x:BUX,hops:[4.7],h:18});
+    cap=lt<3.6?caption('Little Mouse runs in.',lt,.3):caption('Here is your ball!',lt,3.6);
+    pops=pop('Rustle, rustle!',330,165,76,TEAL,lt,1.6,-3)+pop('Ta-da!',880,165,90,PINK,lt,4.1,3);
+    break;}
+  case 7:{
+    // thank you, Little Mouse! small friends can help, too. The sun goes down
+    n=lerp(0,.5,eio(prog(lt,0,7))); bo={noMoon:true};
+    behind=ball(BALL,520,34,244)+hearts(lt,.6,700,390);
+    chars=lulu(lt,t,{x:LX,hops:[1.0],h:14,wave:lt>3.8&&lt<5.6})+bun2(lt,t,{x:BUX,hops:[1.3],h:18})
+         +mou(lt,t,{x:MX,hops:[1.6,2.1,4.4],h:16,ear:lt>3.8&&lt<5.4?8*Math.sin(lt*12):0});
+    cap=lt<3.6?caption('Thank you, Little Mouse!',lt,.3):caption('Small friends can help, too.',lt,3.6);
+    break;}
+  case 8:{
+    // night: the three friends sleep by the bush
+    n=lerp(.6,1,prog(lt,0,3.5)); bo={noSun:true};
+    const asleep=lt>1.4;
+    behind=ball(BALL,520,34,244);
+    chars=lulu(lt,t,{x:LX,asleep,eye:.45,sy:1+.025*Math.sin(lt*2.2+1)})
+         +bun2(lt,t,{x:BUX,eye:asleep?.12:.45,sy:1+.02*Math.sin(lt*2.2+2)})
+         +mou(lt,t,{x:MX,asleep,eye:.45,sy:1+.03*Math.sin(lt*2.2)});
+    pops=zzz(lt,640,330,2.0);
+    cap=caption('Good night, Little Mouse.',lt,.5);
+    pops+=pop('The End',640,165,112,GOLD,lt,3.8,-3,NAVY);
+    break;}
+  }
+  const scene=(i===0?'':behind+bushW(bw))+(showRock?rockS():'')+props+chars+front;
+  svg.innerHTML=bg(t,n,'',bo)+'<defs><clipPath id="above"><rect width="1280" height="521"/></clipPath></defs>'+scene+nightTint(n)+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(1,0,'',{});
+  s+=bush(1080,650,1.1);
+  s+=ball(560,660,46,-20);
+  s+=shadow(260,672,80)+place(260,662,duck({wing:25}),{s:1.25});
+  s+=shadow(780,664,50)+place(780,660,mouse({ear:6}),{s:1.25,flip:true});
+  s+=label(`${LULU}<tspan fill="${NAVY}"> and the</tspan>`,640,120,100,PINK,-2);
+  s+=label(`<tspan fill="${GREY}">Little Mouse</tspan>`,640,245,116,GREY,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

@@ -2520,3 +2520,29 @@ function hatchEggTop(x,y,s=1,rot=0){
   return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><g transform="translate(0,52)"><path d="M-27,-36 ${EGG_ZZ} C27,-50 22,-74 0,-74 C-22,-74 -27,-50 -27,-36 Z" fill="#FFF4DE"/>
   <ellipse cx="-9" cy="-54" rx="5" ry="9" fill="#fff" opacity=".9"/></g></g>`;
 }
+
+/* ---------- episode 133: a little mouse ---------- */
+// mouse({eye, asleep, ear, tail}): small grey mouse seen from the side, facing right, origin at its feet
+// (about 175 wide incl. tail and 146 tall at s=1; use s .75 to .85 so it looks small next to Lulu).
+// ear = extra ear wiggle in degrees, tail = tail sway (-1..1), asleep = closed eye.
+function mouse(o={}){
+  const e=o.eye==null?1:o.eye, ea=o.ear||0, tl=o.tail||0, G='#B7B2C8', D='#A29CB8', L='#E8E4F1', P='#F7A8BE';
+  const eye=o.asleep
+    ?`<path d="M43,-92 Q50,-85 57,-92" stroke="#3a2a1a" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    :`<g transform="translate(50,-92) scale(1,${e})"><circle r="7" fill="#2b1d12"/><circle cx="2.3" cy="-2.5" r="2.5" fill="#fff"/></g>`;
+  const ear=(x,y,r,a)=>`<g transform="rotate(${a} ${x} ${y+r})"><circle cx="${x}" cy="${y}" r="${r}" fill="${G}"/><circle cx="${x+2}" cy="${y+1}" r="${r*.58}" fill="${P}"/></g>`;
+  return `
+  <path d="M-42,-18 Q-88,${-8+tl*10} -92,${-40+tl*8} Q-96,${-66+tl*6} -74,-64" stroke="${P}" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <ellipse cx="-16" cy="-4" rx="14" ry="6" fill="${P}"/><ellipse cx="22" cy="-4" rx="14" ry="6" fill="${P}"/>
+  ${ear(8,-120,22,-12-ea)}
+  <ellipse cx="-4" cy="-42" rx="48" ry="40" fill="${G}"/>
+  <ellipse cx="8" cy="-32" rx="28" ry="22" fill="${L}"/>
+  <circle cx="34" cy="-84" r="33" fill="${G}"/>
+  <ellipse cx="62" cy="-76" rx="20" ry="15" fill="${G}"/>
+  ${ear(38,-122,24,10+ea)}
+  <circle cx="81" cy="-79" r="7" fill="#FF7FA5"/>
+  <path d="M70,-70 L96,-64 M70,-72 L96,-76" stroke="${D}" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="40" cy="-70" r="8" fill="#FF9AA2" opacity=".75"/>
+  <path d="M58,-64 Q64,-59 70,-64" stroke="#7a5a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${eye}`;
+}

@@ -1,0 +1,27 @@
+{
+  "number": 133,
+  "slug": "lulu-and-the-little-mouse",
+  "format": "story",
+  "ages": "3-6",
+  "title": "Lulu and the Little Mouse | Bedtime Story for Kids",
+  "description": "Lulu and Bunny play ball, but boing! The ball rolls under the big bush.\nLulu is too big to reach it, and Bunny is too big, too. Squeak! Little Mouse can help!\nShe runs under the bush and out rolls the ball. Small friends can help, too. Then good night.\nA calm bedtime story about helping, for children aged 3 to 6.",
+  "duration": 55,
+  "seed": 133,
+  "lullaby_from": 48.0,
+  "sfx": [
+    {"t": 0.4, "type": "pop"},
+    {"t": 6.3, "type": "boing_high"},
+    {"t": 8.1, "type": "boing_high"},
+    {"t": 9.9, "type": "boing_high"},
+    {"t": 11.5, "type": "boing_high"},
+    {"t": 12.6, "type": "boing_low"},
+    {"t": 18.8, "type": "boing_low"},
+    {"t": 25.1, "type": "boing_low"},
+    {"t": 29.6, "type": "ding"},
+    {"t": 37.8, "type": "pop"},
+    {"t": 39.1, "type": "sparkle"},
+    {"t": 41.6, "type": "ding"},
+    {"t": 51.8, "type": "pop"}
+  ],
+  "check_times": [2.5, 4.5, 6.0, 7.2, 9.5, 11.2, 12.0, 13.5, 15.5, 18.0, 18.8, 20.0, 22.0, 24.3, 25.2, 27.0, 30.0, 31.5, 33.0, 34.5, 35.5, 36.5, 38.0, 39.5, 40.5, 42.0, 44.0, 46.5, 50.0, 53.5]
+}
