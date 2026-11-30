@@ -1,0 +1,108 @@
+{
+  "number": 131,
+  "slug": "share-with-lulu",
+  "format": "learning",
+  "ages": "3-7",
+  "title": "Let's Share with Lulu | Learning Video for Kids",
+  "description": "Lulu and her friends share apples, strawberries, oranges and balls: one for you, one for you, until everyone has the same.\nTwo apples make one each, four strawberries make two each, six oranges make three each, and six balls for three friends make two each.\n\nA gentle first sharing and numbers video for children aged 3 to 7.",
+  "duration": 42.5,
+  "seed": 131,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 0.7,
+      "type": "sparkle"
+    },
+    {
+      "t": 5.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 7.35,
+      "type": "pop"
+    },
+    {
+      "t": 7.7,
+      "type": "pop"
+    },
+    {
+      "t": 8.45,
+      "type": "ding"
+    },
+    {
+      "t": 11.9,
+      "type": "sparkle"
+    },
+    {
+      "t": 13.85,
+      "type": "pop"
+    },
+    {
+      "t": 14.2,
+      "type": "pop"
+    },
+    {
+      "t": 14.55,
+      "type": "pop"
+    },
+    {
+      "t": 14.9,
+      "type": "pop"
+    },
+    {
+      "t": 15.93,
+      "type": "ding"
+    },
+    {
+      "t": 18.9,
+      "type": "sparkle"
+    },
+    {
+      "t": 23.91,
+      "type": "ding"
+    },
+    {
+      "t": 26.9,
+      "type": "sparkle"
+    },
+    {
+      "t": 31.63,
+      "type": "ding"
+    },
+    {
+      "t": 34.8,
+      "type": "sparkle"
+    },
+    {
+      "t": 37.5,
+      "type": "boing_high"
+    }
+  ],
+  "check_times": [
+    2.5,
+    4,
+    6.6,
+    7.35,
+    8.5,
+    8.9,
+    10.9,
+    13.1,
+    14.2,
+    15.7,
+    16.38,
+    17.9,
+    20.1,
+    21.55,
+    23.4,
+    24.36,
+    25.9,
+    28.1,
+    29.55,
+    31.4,
+    32.08,
+    33.9,
+    36,
+    37.75,
+    39.5
+  ]
+}

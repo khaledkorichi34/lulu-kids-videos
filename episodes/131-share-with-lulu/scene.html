@@ -1,0 +1,142 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 131 - Let's Share with Lulu: sharing fairly (first steps to dividing).
+   Things appear in a row up in the air, then are given out one at a time,
+   "one for you, one for you", until every friend has the same number.
+   Each friend's little pile is counted with number badges and "N each!" pops in.
+   2 apples / 2 friends, 4 strawberries / 2 friends, 6 oranges / 2 friends, 6 balls / 3 friends. */
+// TIMING-START
+const SHARES=[
+  {n:2,kind:'apples',who:['duck','bunny']},
+  {n:4,kind:'strawberries',who:['kitten','puppy']},
+  {n:6,kind:'oranges',who:['bunny','frog']},
+  {n:6,kind:'balls',who:['duck','kitten','puppy']}
+];
+const APPEAR=.2, DEAL=.35, FLY=.35, BADGE=.28;
+function plan(s){
+  const F=s.who.length, per=s.n/F, p={F,per};
+  p.tA=k=>.4+k*APPEAR;
+  p.td0=Math.max(.4+s.n*APPEAR+.4,2.0);
+  p.td=k=>p.td0+k*DEAL;                    // item k starts flying to its friend
+  p.tc0=p.td0+(s.n-1)*DEAL+FLY+.3;        // counting badges start
+  p.tc=j=>p.tc0+j*BADGE;                   // badge for slot j (all friends at once)
+  p.tr=p.tc0+(per-1)*BADGE+.45;            // result
+  p.len=Math.max(6.5,Math.ceil((p.tr+2.5)*2)/2);
+  return p;
+}
+const PLANS=SHARES.map(plan);
+const SC=[0,5];PLANS.forEach(p=>SC.push(SC[SC.length-1]+p.len));SC.push(SC[SC.length-1]+8);
+const DUR=SC[SC.length-1];
+// TIMING-END
+const INK='#2D2A6E', CR='#7B5CFF', ORG='#FF9F1C', PINK='#FF5D8F', TEAL='#19B8A6';
+const W=['zero','one','two','three','four','five','six'];
+const Wc=s=>s[0].toUpperCase()+s.slice(1);
+const NAME={apples:['apple','apples'],strawberries:['strawberry','strawberries'],oranges:['orange','oranges'],balls:['ball','balls']};
+const AIRY=330;
+
+function badge(x,y,k,lt,t0){
+  const u=prog(lt,t0,t0+.3);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="24" fill="#fff" stroke="${CR}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="32" fill="${INK}">${k+1}</text></g>`;
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<9;k++){const q=lt-(t0+k*.4);if(q>0){const y=610-q*120,x=[305,530,1220,750,60,975][k%6]+12*Math.sin(q*2+k),o=clamp((y-330)/120)*clamp(q*3)*.9;
+    if(y>330)s+=heart(x,y,1+(k%3)*.25,[PINK,ORG,'#FFFFFF'][k%3],o);}}
+  return s;
+}
+function thing(kind,x,y,g,k){
+  if(g<=0)return '';
+  if(kind==='apples')return apple(x,y,.5*g);
+  if(kind==='strawberries')return strawberry(x,y,.44*g);
+  if(kind==='oranges')return orange(x,y,.44*g);
+  return ball(x,y,30*g,k*25);
+}
+function friend(who,x,lt,t,j,flip,happy,s=.8){
+  const ph=x*.01;
+  let inner;
+  if(who==='duck')inner=duck({eye:blink(t,ph),wing:happy?28*Math.abs(Math.sin(lt*10)):0});
+  else if(who==='bunny')inner=bunny({eye:blink(t,ph),ear:Math.sin(lt*3)*.4});
+  else if(who==='kitten')inner=kitten({eye:blink(t,ph),tail:Math.sin(lt*2.5)});
+  else if(who==='puppy')inner=puppy({eye:blink(t,ph),tail:happy?Math.sin(lt*14):Math.sin(lt*3)*.4,ear:happy?.6:0});
+  else inner=frog({eye:blink(t,ph)});
+  return shadow(x,522,who==='duck'?50:44,-j.y)+place(x,520+j.y,inner,{s,sx:j.sx,sy:j.sy,flip});
+}
+// where friends stand and where their things go (slot j of friend f)
+function layout(F,per){
+  if(F===2){
+    const fx=[175,1105], dir=[1,-1];
+    return {fx,flip:[false,true],slot:(f,j)=>fx[f]+dir[f]*(120+j*78)};
+  }
+  const fx=[130,520,910];
+  return {fx,flip:[false,false,false],slot:(f,j)=>fx[f]+115+j*78};
+}
+const xs=(n,c,sp)=>Array.from({length:n},(_,k)=>c+(k-(n-1)/2)*sp);
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',o={};
+  if(i===0){
+    o={noClouds:true};
+    const j=jumps(lt,[1.6,2.6],.6,26), jb=jumps(lt,[1.9,2.9],.55,22);
+    chars=friend('duck',520,lt,t,j,false,lt>1.5,1.0)+friend('bunny',770,lt,t,jb,true,false,.95);
+    pops=pop("Let's Share with",640,128,86,INK,lt,.3)+pop(LULU,640,250,130,PINK,lt,.7,-3);
+    cap=caption('One for you, one for me!',lt,1.6);
+  }else if(i<=SHARES.length){
+    const S=SHARES[i-1], p=PLANS[i-1], L=layout(p.F,p.per);
+    o={noSun:true,noFlowers:true,noClouds:true};
+    const air=xs(S.n,640,S.n>4?82:96);
+    for(let k=0;k<S.n;k++){
+      const f=k%p.F, j=Math.floor(k/p.F);
+      const g=lt>p.tA(k)?back(prog(lt,p.tA(k),p.tA(k)+.35)):0;
+      const u=eio(prog(lt,p.td(k),p.td(k)+FLY));
+      const dx=L.slot(f,j);
+      const x=lerp(air[k],dx,u), y=lerp(AIRY,520,u)-90*Math.sin(Math.PI*u);
+      const hop=jumps(lt,[p.tr+.2+k*.05],.45,16).y;
+      if(u>=1)props+=shadow(dx,522,30,-hop);
+      props+=thing(S.kind,x,y+(u>=1?hop:0),g,k);
+      if(lt>p.td(k)+FLY&&lt<p.td(k)+FLY+.5)props+=sparkle(dx,450,.55,1-prog(lt,p.td(k)+FLY,p.td(k)+FLY+.5));
+    }
+    for(let f=0;f<p.F;f++)for(let j=0;j<p.per;j++){
+      // count left to right on screen: the right-hand friend's pile is numbered from its left end
+      const m=(p.F===2&&f===1)?p.per-1-j:j;
+      pops+=badge(L.slot(f,j),566,m,lt,p.tc(m));
+    }
+    S.who.forEach((w,f)=>{
+      const jj=jumps(lt,[p.tr+.25+f*.12],.55,20);
+      chars+=friend(w,L.fx[f],lt,t,jj,L.flip[f],lt>p.tr);
+    });
+    pops+=pop(`${p.per} each!`,640,165,130,[PINK,TEAL,ORG,CR][i-1],lt,p.tr,-3);
+    const nm=NAME[S.kind][1];
+    cap=lt<p.tr+.1?caption(`${Wc(W[S.n])} ${nm} for ${W[p.F]} friends.`,lt,.3)
+                  :caption(`${Wc(W[p.per])} each. That is fair!`,lt,p.tr+.1);
+  }else{
+    const ja=jumps(lt,[3.0,4.1,5.2],.6,24), jb=jumps(lt,[3.3,4.4,5.5],.55,22);
+    props=hearts(lt,2.8);o={noClouds:true};
+    chars=friend('bunny',190,lt,t,jb,false,true,.8)+friend('kitten',420,lt,t,ja,false,true,.75)
+         +friend('duck',640,lt,t,ja,false,true,.9)+friend('puppy',860,lt,t,jb,true,true,.75)+friend('frog',1090,lt,t,ja,true,true,.8);
+    pops=pop('Well done!',640,120,110,ORG,lt,.3,-3)+pop('Sharing is fun!',640,235,80,PINK,lt,1.0,2);
+    cap=caption('The same for everyone!',lt,2.4);
+  }
+  svg.innerHTML=bg(t,0,'',o)+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=`<defs>${skyGrad('g','#4DB9FF','#DDF5FF')}${CLIP}</defs><rect width="1280" height="720" fill="url(#g)"/>`;
+  s+=cloud(1130,90,1.0,.95);
+  s+=`<path d="M0,500 Q300,410 640,480 T1280,470 L1280,720 L0,720Z" fill="#9ADB6F"/>`;
+  s+=`<path d="M0,580 Q380,510 760,565 T1280,550 L1280,720 L0,720Z" fill="#6CC24A"/>`;
+  s+=shadow(240,662,130)+place(240,658,duck({wing:24}),{s:1.8});
+  s+=shadow(1040,662,110)+place(1040,658,bunny({}),{s:1.6,flip:true});
+  [440,530].forEach(x=>{s+=shadow(x,662,32)+strawberry(x,658,.52);});
+  [750,840].forEach(x=>{s+=shadow(x,662,32)+strawberry(x,658,.52);});
+  s+=label("Let's Share with",640,165,100,INK,-2)+label(LULU,640,310,140,PINK,3);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
