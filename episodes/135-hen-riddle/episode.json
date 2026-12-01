@@ -1,0 +1,33 @@
+{
+  "number": 135,
+  "slug": "hen-riddle",
+  "format": "curious",
+  "ages": "6-10",
+  "title": "Who Am I? A Farm Riddle with Lulu | Riddle for Kids",
+  "description": "Lulu the little duck has a new riddle for you on the farm!\nRead three clues and guess who hides behind the bush.\nThen see how hens scratch and peck for food, look at a hen's red comb and meet a little chick.\nA gentle riddle video for children aged 6 to 10.",
+  "duration": 66,
+  "seed": 135,
+  "lullaby_from": null,
+  "sfx": [
+    {"t": 0.3, "type": "sparkle"},
+    {"t": 2.3, "type": "boing_high"},
+    {"t": 7.9, "type": "ding"},
+    {"t": 14.4, "type": "ding"},
+    {"t": 21.0, "type": "boing_low"},
+    {"t": 25.3, "type": "pop"},
+    {"t": 25.9, "type": "pop"},
+    {"t": 26.5, "type": "pop"},
+    {"t": 32.7, "type": "sparkle"},
+    {"t": 41.8, "type": "pop"},
+    {"t": 42.3, "type": "pop"},
+    {"t": 42.8, "type": "pop"},
+    {"t": 43.3, "type": "pop"},
+    {"t": 43.8, "type": "pop"},
+    {"t": 47.1, "type": "ding"},
+    {"t": 56.9, "type": "boing_high"},
+    {"t": 57.6, "type": "boing_high"},
+    {"t": 61.0, "type": "boing_high"},
+    {"t": 61.8, "type": "boing_high"}
+  ],
+  "check_times": [2.6, 8.5, 15.0, 21.5, 27.0, 32.0, 33.5, 40.0, 42.0, 48.0, 50.0, 55.0, 57.2, 62.0]
+}

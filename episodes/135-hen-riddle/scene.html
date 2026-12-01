@@ -1,0 +1,141 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 135 - Who am I? A farm riddle.  Title, three clues (I have soft feathers and two wings;
+   I say cluck, cluck, cluck; I lay eggs in a nest (head and comb peek over the bush)), "Who am I?",
+   the reveal (a hen steps out), fact 1 (hens scratch the ground to find food, then peck up seeds),
+   fact 2 (many hens have a red comb on their head), fact 3 (a baby chicken is called a chick), goodbye. */
+const SC=[0,5.5,12,18.5,25,30.5,37.5,45,52.5,60,66], DUR=66;
+const NAVY='#2D2A6E', PURPLE='#7B5CFF', ORANGE='#E76F2E', RED='#E0453B', BROWN='#A85A26', TEAL='#19B8A6';
+const BX=760, BY=522, BS=1.2;          // bush centre and scale (spans x ~566..954, top ~340)
+const lulu=(x,lt,t,hops,h=20,s=.95,wave=false)=>{
+  const j=jumps(lt,hops,.6,h), w=wave?20+20*Math.sin(lt*9):0;
+  return shadow(x,522,56*s/.95,-j.y)+place(x,520+j.y,duck({eye:blink(t,0),wing:w}),{s,sx:j.sx,sy:j.sy});
+};
+const H=(t,o={})=>hen(Object.assign({eye:blink(t,.7)},o));
+const qmark=(t,o=1,x=BX,y=300)=>o>0?`<g opacity="${o}">${label('?',x,y+4*Math.sin(t*3),110,'#fff',0,RED,.12)}</g>`:'';
+const grow=(lt,t0)=>lt>t0?back(prog(lt,t0,t0+.4)):0;
+const BG=t=>bg(t,0,'',{noFlowers:true,noClouds:true})+cloud(110+6*Math.sin(t*.3),80,.7,.95)+fence(0,1280,505,150);
+function deco(t){ return flower(70,600,90,'#FF7FB0',t,0,.5)+flower(1215,600,90,'#FFD23F',t,2,.5,'#FF8C1A')+flower(1150,612,90,'#FFFFFF',t,1,.4); }
+// the hen hiding behind the bush; u = 0 hidden, 1 her head and comb peek over the top
+function bushWithPeek(t,u,bob=0){
+  let s=`<defs><clipPath id="above"><rect width="1280" height="516"/></clipPath></defs>`;
+  if(u>0)s+=`<g clip-path="url(#above)">${place(BX+10,lerp(BY+230,BY-95,u)+bob,H(t),{s:1})}</g>`;
+  return s+bush(BX,BY,BS);
+}
+function icon(x,y,g,inner){
+  if(g<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${g})"><defs><clipPath id="ic"><circle r="88"/></clipPath></defs>
+  <circle r="92" fill="#fff" stroke="#FFD23F" stroke-width="7"/><g clip-path="url(#ic)">${inner}</g></g>`;
+}
+const featherIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#FFF0E0"/>${feather(4,4+5*Math.sin(t*3),1.25,-8+6*Math.sin(t*2),'#C8743A')}`;
+const cluckIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#E8F6FF"/>
+  <g transform="scale(${1+.06*Math.max(0,Math.sin(t*8))})"><ellipse cx="0" cy="-6" rx="78" ry="52" fill="#fff" stroke="#FFB347" stroke-width="5"/>
+  <path d="M-30,38 L-46,74 L-4,42 Z" fill="#FFB347"/>
+  <text y="12" text-anchor="middle" font-size="44" fill="${BROWN}">Cluck!</text></g>`;
+const nestIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#BFE6FF"/>${nestBack(0,50,.78)}${henEgg(-36,22,.85,-6)}${henEgg(0,18,.9)}${henEgg(36,22,.85,6)}${nestFront(0,50,.78)}`;
+function sparkles(x,y,lt,t0){
+  const u=prog(lt,t0,t0+1.2);if(u<=0||u>=1)return '';
+  let s='';for(let k=0;k<6;k++){const a=k*Math.PI/3+.4, d=40+u*110;s+=sparkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.7,1.3,1-u);}
+  return s;
+}
+const SEEDS=[[810,532],[838,540],[866,530],[894,538],[922,531]];
+function seeds(n){let s='';for(let k=n;k<SEEDS.length;k++){const [x,y]=SEEDS[k];s+=`<ellipse cx="${x}" cy="${y}" rx="7" ry="4.5" fill="#E8B04A" transform="rotate(${k*23} ${x} ${y})"/>`;}return s;}
+// little bits of earth flying backwards from the hen's feet while she scratches
+function dirt(x,lt,a,b){
+  if(lt<a||lt>b)return '';
+  let s='';
+  for(let k=0;k<6;k++){const q=((lt-a)*1.6+k/6)%1, dx=-30-q*110, dy=-q*70+q*q*80;
+    s+=`<circle cx="${x+dx}" cy="${520+dy}" r="${5-2*q}" fill="#8A5A33" opacity="${1-q}"/>`;}
+  return s;
+}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let back_=BG(t),props='',chars='',pops='',cap='';
+  if(i===0){
+    const peek=eio(prog(lt,2.2,2.8))-eio(prog(lt,4.2,4.8));
+    props=deco(t)+bushWithPeek(t,peek,3*Math.sin(lt*6))+qmark(t,1-peek);
+    chars=lulu(260,lt,t,[1.3,2.3],30,1.1,true);
+    pops=pop('Who am I?',620,165,120,PURPLE,lt,.3,-3);
+    cap=caption('A new riddle with '+LULU,lt,1.8,'A new riddle with Lulu');
+  }else if(i>=1&&i<=3){
+    const N=i;
+    let u=0,bob=0;
+    if(N===3){u=eio(prog(lt,2.4,3.2))-eio(prog(lt,5.4,6.0));bob=3*Math.sin(lt*6);}
+    props=deco(t)+bushWithPeek(t,u,bob)+qmark(t,1-u);
+    props+=icon(1110,300,grow(lt,2.4),[0,featherIcon,cluckIcon,nestIcon][N](t));
+    chars=lulu(250,lt,t,[3.2]);
+    pops=pop('Clue '+N,560,150,100,ORANGE,lt,.3);
+    cap=caption(['','I have soft feathers and two wings.','I say cluck, cluck, cluck!','I lay eggs in a nest.'][N],lt,1.2);
+  }else if(i===4){
+    props=deco(t)+bushWithPeek(t,0)+qmark(t);
+    chars=lulu(250,lt,t,[]);
+    pops=pop('feathers',360,165,60,BROWN,lt,.3)+pop('cluck',640,165,60,ORANGE,lt,.9)+pop('eggs',900,165,60,TEAL,lt,1.5);
+    cap=caption('Who am I? Can you guess?',lt,2.2);
+  }else if(i===5){
+    // the hen comes up from behind the bush and walks out to the right
+    const up=eout(prog(lt,.3,1.0)), x=lerp(BX+10,1060,eio(prog(lt,1.0,2.2))), walking=lt>1.0&&lt<2.2;
+    const y=lerp(BY+230,520,up);
+    props=deco(t)+`<defs><clipPath id="above"><rect width="1280" height="516"/></clipPath></defs>`;
+    props+=`<g clip-path="url(#above)">${(up>=1&&x>BX+60?shadow(x,522,70):'')}</g>`;
+    if(lt<1.0)props+=`<g clip-path="url(#above)">${place(x,y,H(t),{s:1})}</g>`+bush(BX,BY,BS);
+    else props+=bush(BX,BY,BS)+shadow(x,522,70)+place(x,520-(walking?4*Math.abs(Math.sin(lt*12)):0),H(t,{wing:lt>2.4?-20-15*Math.sin(lt*9):0}),{s:1});
+    props+=sparkles(1060,400,lt,2.2);
+    chars=lulu(250,lt,t,[2.6,3.3],30,.95,lt>2.4);
+    pops=pop('A hen!',620,165,110,BROWN,lt,2.2,-3);
+    cap=caption('I am a hen!',lt,2.4);
+  }else if(i===6){
+    // fact 1: the hen scratches the ground, then pecks up the seeds one by one
+    const X=680, scratching=lt>.9&&lt<3.6;
+    const P=[4.3,4.8,5.3,5.8,6.3];
+    let pk=0,eaten=0;for(const p of P){const q=lt-p;if(q>0&&q<.4)pk=Math.sin(q/.4*Math.PI);if(q>.2)eaten++;}
+    props=deco(t)+seeds(eaten)+dirt(X-20,lt,.9,3.6);
+    chars=lulu(250,lt,t,[])+shadow(X,522,84)+place(X,520-(scratching?3*Math.abs(Math.sin(lt*10)):0),H(t,{peck:pk}),{s:1.2,rot:22*pk,sx:scratching?1+.03*Math.sin(lt*20):1});
+    pops=pop('Fact 1',420,150,100,'#fff',lt,.3,0,ORANGE)+(lt>4.3?pop('Peck, peck!',800,200,70,PURPLE,lt,4.3,-3):'');
+    cap=lt<4.0?caption('Hens scratch the ground to find food.',lt,.9):caption('Then they peck up seeds to eat.',lt,4.0);
+  }else if(i===7){
+    // fact 2: a close look at the red comb on the hen's head
+    const X=680, g=grow(lt,1.6);
+    props=deco(t);
+    chars=lulu(250,lt,t,[])+shadow(X,522,84)+place(X,520,H(t),{s:1.2});
+    const ring=g>0?`<ellipse cx="${X+40}" cy="${520-1.2*172}" rx="${36+3*Math.sin(lt*5)}" ry="${24+3*Math.sin(lt*5)}" fill="none" stroke="#FFD23F" stroke-width="6" opacity="${.9*prog(lt,1.6,2.0)}"/>`:'';
+    pops=ring+pop('Fact 2',420,150,100,'#fff',lt,.3,0,ORANGE)+icon(1040,300,grow(lt,2.4),`<rect x="-100" y="-100" width="200" height="200" fill="#FFE2A8"/>${place(-50,250,H(t),{s:1.7})}`);
+    cap=lt<4.0?caption('Many hens have a red comb.',lt,.9):caption('It sits on top of the head.',lt,4.0);
+  }else if(i===8){
+    // fact 3: a little chick walks in and hops next to the hen
+    const X=600, cx=lerp(1340,880,eio(prog(lt,.8,2.6))), walking=lt>.8&&lt<2.6;
+    const j=jumps(lt,[4.4,5.1],.5,26);
+    props=deco(t);
+    chars=lulu(250,lt,t,[])+shadow(X,522,84)+place(X,520,H(t,{wing:lt>2.8&&lt<4?-15:0}),{s:1.2});
+    chars+=shadow(cx,522,40,-j.y)+place(cx,520+j.y-(walking?3*Math.abs(Math.sin(lt*14)):0),chick({eye:blink(t,.3),peep:lt>4.4?Math.max(0,Math.sin((lt-4.4)*8)):0,flap:j.y<-2?30:0}),{s:1.3,flip:true,sx:j.sx,sy:j.sy});
+    pops=pop('Fact 3',420,150,100,'#fff',lt,.3,0,ORANGE)+(lt>4.4?pop('Peep, peep!',900,260,64,TEAL,lt,4.4,-3):'');
+    cap=lt<4.0?caption('A baby chicken is called a chick.',lt,.9):caption('The little chick says peep, peep!',lt,4.0);
+  }else{
+    props=heart(640,300+6*Math.sin(t*3),1.4,'#FF7FB0',.85*prog(lt,2,2.5))+heart(600,245+6*Math.sin(t*3+1),1,'#FF9AA2',.85*prog(lt,2.3,2.8));
+    props+=deco(t);
+    const j=jumps(lt,[1.4,2.2],.5,22);
+    chars=lulu(400,lt,t,[1.0,1.8],26,.95,true)+shadow(820,522,84)+place(820,520,H(t,{wing:-20-15*Math.sin(lt*8)}),{s:1.1});
+    chars+=shadow(1010,522,40,-j.y)+place(1010,520+j.y,chick({eye:blink(t,.3),flap:j.y<-2?30:0}),{s:1.3,flip:true,sx:j.sx,sy:j.sy});
+    pops=pop('Bye bye!',600,160,110,PURPLE,lt,.4,-2);
+    cap=caption('Bye bye, little hen and chick!',lt,1.6);
+  }
+  svg.innerHTML=back_+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true,noSun:true})+fence(0,1280,505,150);
+  s+=`<defs><clipPath id="tc"><rect width="1280" height="690"/></clipPath></defs><g clip-path="url(#tc)">${place(990,620,hen({}),{s:1.4,rot:-4})}</g>`+bush(980,700,1.6);
+  s+=label('?',1170,330,170,'#fff',0,RED,.12);
+  s+=shadow(165,702,85)+place(160,698,duck({wing:22}),{s:1.25});
+  s+=label('Who',540,200,150,'#FF5D8F',-3)+label('am I?',560,360,150,PURPLE,-3);
+  s+=label('A farm riddle with '+LULU,500,460,60,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
