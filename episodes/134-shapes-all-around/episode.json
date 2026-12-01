@@ -1,0 +1,22 @@
+{
+  "number": 134,
+  "slug": "shapes-all-around",
+  "format": "learning",
+  "ages": "3-7",
+  "title": "Shapes All Around with Lulu | Learn Shapes for Kids",
+  "description": "Lulu finds shapes in everyday things: a round ball, a square block, a triangle tent, a rectangle door and a diamond kite.\nEach shape appears, then a line traces it around the thing that has the same shape.\n\nA gentle shapes video for children aged 3 to 7.",
+  "duration": 48,
+  "seed": 134,
+  "lullaby_from": null,
+  "sfx": [
+    {"t": 0.7, "type": "sparkle"},
+    {"t": 5.6, "type": "pop"}, {"t": 7.25, "type": "sparkle"}, {"t": 9.0, "type": "ding"},
+    {"t": 12.6, "type": "pop"}, {"t": 14.25, "type": "sparkle"}, {"t": 16.0, "type": "ding"},
+    {"t": 19.6, "type": "pop"}, {"t": 21.25, "type": "sparkle"}, {"t": 23.0, "type": "ding"},
+    {"t": 26.6, "type": "pop"}, {"t": 28.25, "type": "sparkle"}, {"t": 30.0, "type": "ding"},
+    {"t": 33.6, "type": "pop"}, {"t": 35.25, "type": "sparkle"}, {"t": 37.0, "type": "ding"},
+    {"t": 40.4, "type": "pop"}, {"t": 41.0, "type": "pop"}, {"t": 41.6, "type": "pop"}, {"t": 42.2, "type": "pop"}, {"t": 42.8, "type": "pop"},
+    {"t": 43.6, "type": "sparkle"}, {"t": 44.4, "type": "boing_high"}
+  ],
+  "check_times": [3, 6.5, 9.5, 9.8, 13.5, 16.5, 16.8, 20.5, 23.5, 23.8, 27.5, 30.5, 30.8, 34.5, 37.5, 44.4, 44.7, 46.5]
+}
