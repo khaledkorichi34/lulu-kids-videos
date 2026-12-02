@@ -1,0 +1,110 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script src="../../toolkit/rhymes.js"></script>
+<script>
+/* Episode 137 - London Bridge Is Falling Down on the farm (sing-along). Lulu builds a little bridge of
+   painted blocks over the farm brook, between two bits of fence. On "my fair lady" the top blocks tumble
+   softly onto the grass, and they hop back up again. Verse 2: Lamb trots in. Verse 3: Hen and Chick join
+   and butterflies flutter by. Ending: built again, hooray! */
+const BPM=112, START=5.0;
+const LINES=rhymeTimes(RHYMES.london,START,3,4,BPM);
+const END=rhymeEnd(LINES);
+const DUR=66, SC=[0,DUR];
+const SPB=60/BPM;
+const V2=LINES[4].t0, V3=LINES[8].t0;
+
+const PAINT=['#FF5D5D','#FFD93B'];
+const PX=[526,754];
+const PIL=[];PX.forEach((x,i)=>{for(let r=0;r<3;r++)PIL.push([x,520-42*r,PAINT[(r+i)%2]]);});
+const TOPY=394, TOP=[526,602,678,754], TOPC=['#5CC85A','#3FA9F5','#7B5CFF','#FF9F1C'];
+// where each top block lands: [x, ground y, tilt] (on the grass, never in the brook)
+const LAND=[[420,520,-12],[500,580,8],[790,580,-10],[880,520,14]];
+const FALL=[3,7,11].map(i=>LINES[i].words[3].t0);
+const BUILD=[FALL[0]+1.6,FALL[1]+1.6,END+.3];
+
+function topBlock(t,k){
+  const x0=TOP[k], y0=TOPY, [x1,y1,r1]=LAND[k];
+  let x=x0,y=y0,r=0;
+  for(let v=0;v<3;v++){
+    const tf=FALL[v]+k*.08, tb=BUILD[v]+k*.3;
+    if(t>=tf&&t<tb){
+      const u=prog(t,tf,tf+.55);
+      x=lerp(x0,x1,eout(u)); y=lerp(y0,y1,u*u)-30*Math.sin(Math.PI*u); r=r1*u;
+      const q=t-(tf+.55); if(q>0)y-=12*Math.abs(Math.sin(q*9))*Math.exp(-q*6);
+    }else if(t>=tb&&t<tb+.5){
+      const u=eio(prog(t,tb,tb+.5));
+      x=lerp(x1,x0,u); y=lerp(y1,y0,u)-60*Math.sin(Math.PI*u); r=r1*(1-u);
+    }
+  }
+  return woodBlock(x.toFixed(1),y.toFixed(1),r,1,TOPC[k]);
+}
+const scenery=t=>fence(-20,430,505,110)+fence(850,1300,505,110)+brook(640,t,0);
+
+function render(t){
+  const p=t<END+.5?beatPulse(LINES,t):0;
+  const sway=t>START-.5&&t<END+.4?Math.sin(2*Math.PI*(t-START)/(2*SPB)):0;
+  let props='',chars='',pops='',cap='';
+
+  const standing=!FALL.some((f,v)=>t>=f&&t<BUILD[v]+1.4);
+  const wob=standing?1.4*sway:0;
+  let br='';
+  PIL.forEach(([x,y,c])=>br+=woodBlock(x,y,0,1,c));
+  props+=shadow(526,524,74)+shadow(754,524,74)+`<g transform="rotate(${wob.toFixed(2)} 640 520)">${br}</g>`;
+  for(let k=0;k<4;k++)props+=topBlock(t,k);
+
+  const hop=v=>{const q=t-FALL[v];return q>0&&q<.6?40*Math.sin(Math.PI*q/.6):0;};
+  const h=hop(0)+hop(1)+hop(2);
+  const cheer=t>END+2.0?Math.abs(Math.sin((t-END-2.0)*4.5))*24*(1-prog(t,DUR-2.6,DUR-1.6)):0;
+  // verse 3: Hen walks in on the far left (behind Lulu)
+  const g3=t>V3-2.4?prog(t,V3-2.4,V3-.8):0;
+  if(g3>0){
+    const x=lerp(-120,110,eout(g3));
+    chars+=shadow(x,522,58)+place(x,520-5*p-h*.6-cheer*.8,hen({eye:blink(t,2.3),wing:g3<1?18*Math.abs(Math.sin(t*10)):8*sway}),{s:.72,rot:-2*sway});
+  }
+  // Lulu on the left
+  chars+=shadow(300,522,62)+place(300,520-7*p-h-cheer,duck({eye:blink(t,0),wing:14+12*sway}),{s:.95,rot:4*sway});
+  // verse 2: Lamb trots in from the right and faces Lulu
+  const g2=t>V2-2.4?prog(t,V2-2.4,V2-.6):0;
+  if(g2>0){
+    const x=lerp(1400,1000,eout(g2)), trot=g2<1?4*Math.abs(Math.sin(t*12)):0;
+    chars+=shadow(x,522,66)+place(x,520-6*p-h*.8-cheer-trot,lamb({eye:blink(t,.8),fluff:p,ear:10*sway}),{s:.9,flip:true,rot:-3*sway});
+  }
+  // verse 3: Chick hops in on the far right
+  const g4=t>V3-2.0?prog(t,V3-2.0,V3-.4):0;
+  if(g4>0){
+    const x=lerp(1340,1180,eout(g4)), hp=g4<1?14*Math.abs(Math.sin(t*11)):0;
+    chars+=shadow(x,522,32)+place(x,520-4*p-h*.6-cheer*.7-hp,chick({eye:blink(t,1.6),flap:10+10*sway,peep:p}),{s:.95,flip:true,rot:3*sway});
+  }
+  // butterflies in verse 3 and the ending (they stay low, away from the words)
+  if(t>V3-1){const o=prog(t,V3-1,V3);
+    props+=`<g opacity="${o.toFixed(2)}">`+butterfly(470+60*Math.sin(t*.7),300+20*Math.sin(t*1.3),.5+.5*Math.sin(t*14))+butterfly(820+50*Math.sin(t*.6+2),310+18*Math.sin(t*1.1+1),.5+.5*Math.sin(t*14+1))+'</g>';}
+
+  BUILD.forEach(b=>{const q=t-(b+1.5);if(q>0&&q<1.2){const o=1-q/1.2;
+    pops+=sparkle(480,330-30*q,1.1,o)+sparkle(800,320-30*q,1,o)+sparkle(640,290-30*q,.8,o);}});
+
+  const to=1-prog(t,3.7,4.3);
+  if(to>0)pops+=`<g opacity="${to}">`+pop('London Bridge',640,150,92,'#FF5D8F',t,.4,-2,'#fff')+pop('Is Falling Down',640,262,78,'#7B5CFF',t,1.0,2,'#fff')+`</g>`;
+  [0,1].forEach(v=>{const a=FALL[v]+1.2,o=1-prog(t,a+2.6,a+3.0);if(t>a&&o>0)pops+=`<g opacity="${o}">`+pop('Build it up!',640,165,84,'#19B8A6',t-a,0,-2)+`</g>`;});
+  cap=t<END+1.2?karaoke(LINES,t,'#FF5D5D'):caption('We built it again!',t-END,2.0);
+  if(t>END+2.2)pops+=pop('Hooray!',640,165,96,'#FF9F1C',t-END,2.2,-3);
+
+  const sky=sun(t,1150,100)+cloud(190+12*Math.sin(t*.3),90,.85,1);
+  svg.innerHTML=bg(t,0,sky,{noFlowers:true,noClouds:true,noSun:true})+scenery(t)+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,cloud(95,60,.6,1),{noFlowers:true,noClouds:true,noSun:true})+fence(-20,330,505,110);
+  let br='';PIL.forEach(([x,y,c])=>br+=woodBlock(x,y,0,1,c));TOP.forEach((x,k)=>br+=woodBlock(x,TOPY,0,1,TOPC[k]));
+  s+=`<g transform="translate(840,660) scale(1.3) translate(-640,-520)">${brook(640,0,0)}${shadow(526,524,74)}${shadow(754,524,74)}${br}</g>`;
+  s+=shadow(1165,664,70)+place(1165,660,lamb({}),{s:1.05,flip:true});
+  s+=shadow(250,662,140)+place(240,658,duck({wing:20}),{s:1.9});
+  s+=label('London Bridge',640,180,118,'#FF5D8F',-3)+label('on the Farm',760,292,80,'#7B5CFF',-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
