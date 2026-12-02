@@ -1,0 +1,28 @@
+{
+  "number": 138,
+  "slug": "lulu-and-the-little-bee",
+  "format": "story",
+  "ages": "3-6",
+  "title": "Lulu and the Little Bee | Bedtime Story for Kids",
+  "description": "Buzz, buzz! A little bee is lost and cannot find her home.\nLulu helps her look: not in the bush, that is Bird's nest! Then they follow the flowers to the hive.\nThe bees say thank you, the sun goes down and everyone goes to sleep.\nA calm bedtime story about helping a friend, for children aged 3 to 6.",
+  "duration": 53,
+  "seed": 138,
+  "lullaby_from": 47.0,
+  "sfx": [
+    {"t": 0.4, "type": "pop"},
+    {"t": 5.4, "type": "buzz"},
+    {"t": 11.6, "type": "boing_high"},
+    {"t": 13.6, "type": "sparkle"},
+    {"t": 19.6, "type": "pop"},
+    {"t": 23.6, "type": "ding"},
+    {"t": 24.8, "type": "ding"},
+    {"t": 26.0, "type": "ding"},
+    {"t": 27.2, "type": "ding"},
+    {"t": 30.9, "type": "sparkle"},
+    {"t": 32.2, "type": "boing_high"},
+    {"t": 32.6, "type": "buzz"},
+    {"t": 36.0, "type": "sparkle"},
+    {"t": 50.8, "type": "pop"}
+  ],
+  "check_times": [2.5, 4.5, 6.5, 8.5, 10.5, 12.0, 14.5, 16.5, 18.5, 20.2, 22.0, 24.2, 26.5, 28.5, 30.5, 32.4, 34.0, 36.5, 39.0, 42.5, 44.5, 46.0, 49.0, 52.0]
+}
