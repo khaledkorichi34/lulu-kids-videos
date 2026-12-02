@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 136 - Times of Day with Lulu: morning, afternoon, evening and night.
+   Morning: the sun comes up over the hill, Lulu wakes up and a little bird sings.
+   Afternoon: the sun is high, Lulu and Pip the kitten play with a ball.
+   Evening: the sky turns orange, the sun goes down, two birds fly home, Lulu and Pip wave.
+   Night: the moon and stars, Lulu and Pip sleep under a cosy blanket.
+   Ending: four little sky pictures in order with their names, "Well done!" */
+// TIMING-START
+const SC=[0,5,13,21,29,37,46];
+const DUR=SC[SC.length-1];
+// TIMING-END
+const INK='#2D2A6E', PINK='#FF5D8F', ORG='#FF9F1C', TEAL='#19B8A6', PUR='#7B5CFF';
+
+// warm sky glow drawn behind the hills (col1 at the top, col2 near the hills)
+function glow(c1,c2,o){
+  if(o<=0)return '';
+  return `<defs>${skyGrad('glw',c1,c2)}</defs><rect width="1280" height="460" fill="url(#glw)" opacity="${o}"/>`;
+}
+function lulu(x,t,j,o={}){
+  return shadow(x,522,50,-j.y)+place(x,520+j.y,duck({eye:o.eye!=null?o.eye:blink(t,.3),wing:o.wing||0,asleep:o.asleep}),{s:o.s||.85,sx:j.sx,sy:j.sy*(o.sy||1),flip:o.flip,rot:o.rot||0});
+}
+function pip(x,t,j,o={}){
+  return shadow(x,522,46,-j.y)+place(x,520+j.y,kitten({eye:o.eye!=null?o.eye:blink(t,1.1),tail:Math.sin(t*3),asleep:o.asleep,tilt:o.tilt||0}),{s:o.s||.8,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+const wave=(lt,a)=>lt>a?30*Math.abs(Math.sin((lt-a)*8)):0;
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let behind='',props='',chars='',pops='',cap='',n=0,o={};
+  if(i===0){
+    // title
+    o={noSun:true};
+    const j=jumps(lt,[1.8,2.8],.6,24);
+    behind=sun(t,1040,300);
+    chars=lulu(560,t,j,{wing:wave(lt,1.7),s:1})+pip(780,t,{y:0,sx:1,sy:1});
+    pops=pop('Times of Day with',640,128,80,INK,lt,.3)+pop(LULU,640,250,130,PINK,lt,.7,-3);
+    cap=caption('From morning to night!',lt,1.6);
+  }else if(i===1){
+    // morning: the sun comes up, Lulu wakes up, a bird sings
+    o={noSun:true};
+    const up=eout(prog(lt,.2,3.0));
+    behind=glow('#9FD8FF','#FFC7A6',.75*(1-prog(lt,5,8)))+sun(t,300,lerp(520,250,up));
+    const awake=lt>3.2;
+    const j=jumps(lt,[4.6,5.4],.55,22);
+    chars=lulu(620,t,awake?j:{y:0,sx:1,sy:1},{asleep:!awake,eye:awake?blink(t,.3):.45,wing:awake&&lt>3.6&&lt<4.4?40*Math.sin(prog(lt,3.6,4.4)*Math.PI):0,sy:awake?1:1+.02*Math.sin(lt*2.2)});
+    // little bird on a bush sings
+    props+=bush(960,525,1);
+    const bj=jumps(lt,[3.4,6.2],.4,14);
+    chars+=place(960,418+bj.y,bird({eye:blink(t,.8),wing:lt>3.3?Math.sin(lt*14)*10:0}),{s:.8,flip:true});
+    for(let k=0;k<3;k++){const q=lt-(3.4+k*.7);if(q>0&&q<2.4){chars+=musicNote(850-q*40,300-q*45,.8,[PINK,PUR,TEAL][k],clamp(1-q/2.4)*clamp(q*4));}}
+    pops=pop('Morning',640,165,120,ORG,lt,.3,-2);
+    cap=lt<3.6?caption('The sun comes up.',lt,.6):caption(`Good morning, ${LULU}!`,lt,3.6,'Good morning, Lulu!');
+  }else if(i===2){
+    // afternoon: the sun is high, Lulu and Pip play with a ball
+    const A=380,B=900;
+    // ball goes back and forth between them
+    const per=1.6, start=2.4;
+    let bx=640,by=520-34,rot=0;
+    if(lt>start){
+      const q=(lt-start)/per, k=Math.floor(q), f=q-k;
+      const from=k%2===0?A+125:B-110, to=k%2===0?B-110:A+125;
+      bx=lerp(from,to,f); by=520-34-Math.sin(f*Math.PI)*170; rot=(lt-start)*360*(k%2===0?1:-1);
+    }else{bx=A+125;}
+    props+=shadow(bx,522,34*(1-.4*(520-34-by)/170));
+    props+=ball(bx,by,34,rot);
+    const hitL=[], hitR=[];
+    for(let k=0;k<6;k++){const tt=start+k*per;(k%2===0?hitL:hitR).push(tt-.3);}
+    const jl=jumps(lt,hitL,.5,20), jr=jumps(lt,hitR,.5,20);
+    chars=lulu(A,t,jl,{wing:wave(lt,2.2)*.6})+pip(B,t,jr);
+    pops=pop('Afternoon',640,165,120,TEAL,lt,.3,-2);
+    cap=lt<3.4?caption('The sun is high.',lt,.6):caption('Time to play!',lt,3.4);
+  }else if(i===3){
+    // evening: orange sky, the sun goes down behind the hill, birds fly home
+    o={noSun:true};
+    const g=prog(lt,0,1.5);
+    const down=eio(prog(lt,.5,6.5));
+    behind=glow('#FF9E7A','#FFD08A',.25+.65*g)+sun(t,1000,lerp(230,560,down));
+    n=.12*g;
+    for(let k=0;k<2;k++){const q=prog(lt,1.4+k*.5,6.4+k*.5);if(q>0&&q<1){
+      props+=place(lerp(-80,1360,q),270+k*50+8*Math.sin(lt*4+k),bird({wing:Math.sin(lt*16+k)*14,col:k?'#E63946':'#2979E8',dark:k?'#B5222D':'#1B5FC4'}),{s:.55});}}
+    chars=lulu(470,t,{y:0,sx:1,sy:1},{wing:wave(lt,4.2)})+pip(740,t,jumps(lt,[4.4],.5,16));
+    pops=pop('Evening',640,165,120,PINK,lt,.3,-2);
+    cap=lt<4.0?caption('The sun goes down.',lt,.6):caption('The sky is orange.',lt,4.0);
+  }else if(i===4){
+    // night: moon and stars, Lulu and Pip sleep under a blanket
+    n=1;
+    const asleep=lt>2.6;
+    const br=k=>1+.02*Math.sin(lt*2.2+k);
+    chars=lulu(560,t,{y:0,sx:1,sy:1},{asleep,eye:asleep?.45:Math.min(blink(t,.3),.7),sy:br(0)})
+         +pip(720,t,{y:0,sx:1,sy:1},{asleep,eye:asleep?.45:Math.min(blink(t,1.1),.7),sy:br(1),tilt:asleep?6:0});
+    chars+=cosyBlanket(640,522,330,60,eout(prog(lt,1.2,2.4)),'#8FB8FF','#FFFFFF');
+    if(asleep)for(let k=0;k<3;k++){const q=((lt-2.8)+k*.9)%2.7;if(lt>2.8+0)chars+=`<text x="${770+q*26}" y="${300-q*36}" font-size="${30+q*8}" fill="#FFF8D6" opacity="${clamp(1-q/2.7)*.9}">z</text>`;}
+    pops=pop('Night',640,165,120,'#FFD93B',lt,.3,-2,INK);
+    cap=lt<3.8?caption('The moon and stars come out.',lt,.6):caption(`Good night, ${LULU}!`,lt,3.8,'Good night, Lulu!');
+  }else{
+    // recap: four little sky pictures in order
+    o={noSun:true,noClouds:true};
+    const XS=[190,490,790,1090], NM=['Morning','Afternoon','Evening','Night'], NC=[ORG,TEAL,PINK,PUR];
+    const SK=[['#9FD8FF','#FFC7A6'],['#4DB9FF','#DDF5FF'],['#FF9E7A','#FFD08A'],['#14153F','#4A4FA3']];
+    let defs='';
+    SK.forEach((c,k)=>{defs+=skyGrad('rs'+k,c[0],c[1]);});
+    props+=`<defs>${defs}</defs>`;
+    NM.forEach((nm,k)=>{
+      const t0=.4+k*.9, g=back(prog(lt,t0,t0+.45));
+      if(g<=0)return;
+      const bob=jumps(lt,[5.2+k*.15],.5,16).y;
+      const x=XS[k], y=330+bob;
+      let pic=`<rect x="-120" y="-90" width="240" height="180" rx="26" fill="#fff"/><rect x="-108" y="-78" width="216" height="156" rx="18" fill="url(#rs${k})"/>`;
+      if(k===0)pic+=`<g transform="translate(-40,40) scale(.42)">${sun(t,0,0)}</g>`;
+      if(k===1)pic+=`<g transform="translate(0,-20) scale(.42)">${sun(t,0,0)}</g>`;
+      if(k===2)pic+=`<g transform="translate(46,40) scale(.42)">${sun(t,0,0)}</g>`;
+      if(k===3){pic+=`<g transform="translate(30,-18) scale(.5)">${moon(0,0)}</g>`;
+        [[-70,-50],[-40,-20],[-80,0],[80,30],[-20,-55]].forEach(([sx,sy],m)=>{pic+=`<circle cx="${sx}" cy="${sy}" r="3.5" fill="#FFF8D6" opacity="${.6+.4*Math.sin(t*3+m)}"/>`;});}
+      pic+=`<path d="M-108,50 Q-40,28 20,44 T108,38 L108,60 Q108,78 90,78 L-90,78 Q-108,78 -108,60 Z" fill="${k===3?'#2F5A4C':'#6CC24A'}"/>`;
+      props+=`<g transform="translate(${x},${y}) scale(${g})">${pic}</g>`;
+      props+=label(nm,x,y+150,44,NC[k]);
+      if(k<3&&lt>t0+.5)props+=`<path d="M${x+128},${330} l22,0 m-10,-10 l10,10 l-10,10" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${clamp((lt-t0-.5)*3)}"/>`;
+    });
+    pops=pop('Well done!',640,150,100,ORG,lt,4.4,-3);
+    cap=caption('Morning, afternoon, evening, night!',lt,.4);
+  }
+  o.noClouds=true;
+  svg.innerHTML=bg(t,n,behind,o)+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=`<defs>${skyGrad('tl','#4DB9FF','#FFD3B0')}${skyGrad('tr','#14153F','#4A4FA3')}</defs>`;
+  s+=`<rect width="640" height="720" fill="url(#tl)"/><rect x="640" width="640" height="720" fill="url(#tr)"/>`;
+  STARS.forEach(p=>{if(p[0]>660)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#FFF8D6" opacity=".8"/>`;});
+  s+=sun(0,140,140)+moon(1140,140);
+  s+=`<path d="M0,520 Q300,440 640,500 L640,720 L0,720Z" fill="#6CC24A"/><path d="M640,500 Q980,440 1280,490 L1280,720 L640,720Z" fill="#2F5A4C"/>`;
+  s+=shadow(300,662,80)+place(300,658,duck({wing:26}),{s:1.0});
+  s+=shadow(980,662,80)+place(980,658,duck({asleep:true,eye:.45}),{s:1.0})+cosyBlanket(980,662,200,70,1,'#8FB8FF','#FFFFFF');
+  s+=label('Times of Day',640,300,120,INK,-2)+label('with '+LULU,640,420,100,PINK,2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

@@ -1,0 +1,21 @@
+{
+  "number": 136,
+  "slug": "times-of-day-with-lulu",
+  "format": "learning",
+  "ages": "3-7",
+  "title": "Times of Day with Lulu | Learning Video for Kids",
+  "description": "Lulu learns the times of day: the sun comes up in the morning, she plays with Pip in the afternoon, the sky turns orange in the evening, and at night the moon and stars come out.\nAt the end, all four times of day appear in order with their names.\n\nA gentle first-words video for children aged 3 to 7.",
+  "duration": 46,
+  "seed": 136,
+  "lullaby_from": null,
+  "sfx": [
+    {"t": 0.7, "type": "sparkle"},
+    {"t": 5.3, "type": "pop"}, {"t": 8.2, "type": "ding"}, {"t": 8.4, "type": "sparkle"}, {"t": 9.6, "type": "boing_high"},
+    {"t": 13.3, "type": "pop"}, {"t": 15.4, "type": "boing_low"}, {"t": 17.0, "type": "boing_low"}, {"t": 18.6, "type": "boing_low"},
+    {"t": 21.3, "type": "pop"}, {"t": 25.0, "type": "ding"},
+    {"t": 29.3, "type": "pop"}, {"t": 32.8, "type": "sparkle"},
+    {"t": 37.4, "type": "pop"}, {"t": 38.3, "type": "pop"}, {"t": 39.2, "type": "pop"}, {"t": 40.1, "type": "pop"},
+    {"t": 41.4, "type": "sparkle"}, {"t": 42.2, "type": "boing_high"}
+  ],
+  "check_times": [3, 7, 9.6, 10.5, 15, 16.5, 17.3, 19, 23, 26, 31, 34, 41, 43, 45]
+}
