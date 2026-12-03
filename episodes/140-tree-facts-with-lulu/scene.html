@@ -1,0 +1,153 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 140 - Did you know? Tree facts, with Lulu, Little Bird and Squirrel.
+   Title (Lulu walks to a big green tree), fact 1: a tree grows from a tiny seed (an acorn drops,
+   a sprout grows), an acorn is an oak tree seed; it grows a little every year into a big oak tree;
+   fact 2: roots grow under the ground and drink water from the soil (cutaway), leaves catch the
+   sunshine and use it to make food; fact 3: trees are homes for animals (Little Bird flies into
+   her nest, Squirrel sits by the trunk); recap (seed, roots, home); bye bye. */
+const SC=[0,5.5,12,18.5,25,31.5,38,44.5,51], DUR=51;
+const NAVY='#2D2A6E', PURPLE='#7B5CFF', ORANGE='#E76F2E', GOLD='#FFE58A', GREEN='#2E9E44', BLUE='#3FA9F5';
+const lulu=(x,lt,t,o={})=>{
+  const j=jumps(lt,o.hops||[],.6,o.h||22), w=o.wave?20+20*Math.sin(lt*9):(o.wing||0), s=o.s||.95, gy=o.gy||520;
+  return shadow(x,gy+2,58*s,-j.y)+place(x,gy+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w}),{s,sx:j.sx,sy:j.sy,flip:o.flip});
+};
+const grow=(lt,t0)=>lt>t0?back(prog(lt,t0,t0+.4)):0;
+const bgT=(t,o)=>bg(t,0,'',Object.assign({noClouds:true},o))+cloud(78,92,.72,1);
+let WIN=0;
+function closeWin(x,y,r,g,inner,bgc){
+  if(g<=0)return '';
+  const id='w'+(WIN++);
+  return `<g transform="translate(${x},${y}) scale(${g})"><defs><clipPath id="${id}"><circle r="${r}"/></clipPath></defs>
+  <g clip-path="url(#${id})"><circle r="${r}" fill="${bgc}"/>${inner}</g>
+  <circle r="${r}" fill="none" stroke="#fff" stroke-width="9"/></g>`;
+}
+// roots spreading from a trunk foot at (0,0), u = 0..1 how far they have grown
+const ROOTS=[['M0,0 Q-40,40 -120,70 Q-170,90 -210,140',16],['M0,0 Q40,50 130,80 Q180,100 220,150',16],
+  ['M-6,0 Q-10,80 -30,170',14],['M6,0 Q30,90 70,180',12],['M-70,50 Q-90,90 -80,140',8],['M80,60 Q120,100 120,140',8],
+  ['M-150,85 Q-190,80 -230,95',7],['M160,95 Q200,90 240,100',7]];
+function roots(u){
+  let s='';ROOTS.forEach(([d,w])=>{s+=`<path d="${d}" stroke="#8A5A33" stroke-width="${w}" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1-u).toFixed(3)}"/>`;});
+  return s;
+}
+// the cutaway: sky, a strip of grass and brown soil below
+function cutaway(t){
+  return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5EC2FF"/><stop offset="1" stop-color="#DDF5FF"/></linearGradient></defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>`+cloud(78,92,.72,1)+
+  `<rect y="330" width="1280" height="390" fill="#9B6A3E"/><rect y="330" width="1280" height="16" fill="#7E5230" opacity=".5"/>
+  <path d="M0,300 Q320,286 640,300 T1280,298 L1280,334 L0,334Z" fill="#6CC24A"/>`+
+  [[120,420],[330,520],[560,450],[1080,560],[1200,430],[760,560]].map(([x,y],k)=>`<ellipse cx="${x}" cy="${y}" rx="${14+k%3*4}" ry="9" fill="#B98A5A" opacity=".7"/>`).join('');
+}
+// bird with a little flap, flying or sitting
+const birdC=(x,y,t,s,o={})=>place(x,y,bird({eye:blink(t,.8),wing:o.fly?-30+30*Math.sin(t*16):(o.wing||0)}),{s,flip:o.flip});
+const squirrelC=(x,t,o={})=>shadow(x,522,50*(o.s||.8))+place(x,520,squirrel({eye:blink(t,2.1),tail:Math.sin(t*2)*.6,acorn:o.acorn}),{s:o.s||.8,flip:o.flip});
+const sunRays=(x0,y0,x1,y1,lt,n=5)=>{
+  let s='';
+  for(let k=0;k<n;k++){const a=(k-(n-1)/2)*.09, dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy), ang=Math.atan2(dy,dx)+a;
+    for(let m=0;m<4;m++){const q=((lt*.45+m*.25+k*.13)%1), px=x0+Math.cos(ang)*L*(.2+.75*q), py=y0+Math.sin(ang)*L*(.2+.75*q);
+      s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="#FFE066" opacity="${(Math.sin(Math.PI*q)*clamp(lt-.4)).toFixed(2)}"/>`;}}
+  return s;
+};
+
+function render(t){
+  WIN=0;
+  const [i,lt]=sceneAt(t,SC);
+  let back_='',props='',chars='',pops='',cap='';
+  if(i===0){
+    back_=bgT(t,{noSun:true});
+    props=tree(1060,520,.9);
+    chars=lulu(lerp(80,330,eio(prog(lt,0,2.2))),lt,t,{wave:lt>2.4,hops:[2.6]});
+    pops=pop('Did you know?',560,165,96,PURPLE,lt,.3,-3);
+    cap=caption('Fun tree facts with Lulu',lt,2.0);
+  }else if(i===1){
+    // fact 1: a tree grows from a tiny seed (an acorn drops into the ground and a sprout grows)
+    back_=bgT(t);
+    const fall=prog(lt,.5,1.3), ay=lerp(250,512,fall*fall), bounce=lt>1.3&&lt<1.6?-12*Math.sin(Math.PI*prog(lt,1.3,1.6)):0;
+    const sink=prog(lt,1.8,2.4), h=lerp(0,150,eio(prog(lt,3.0,5.6)));
+    props=soil(900,522,prog(lt,1.9,2.4));
+    if(sink<1)props+=`<g opacity="${1-sink}">${acorn(900,ay+bounce+sink*14,1.5)}</g>`;
+    props+=sapling(900,520,h,t);
+    if(lt>3.4)props+=sparkle(830,420,1,Math.sin(Math.PI*prog(lt,3.4,4.6)))+sparkle(975,380,.9,Math.sin(Math.PI*prog(lt,3.9,5.1)));
+    chars=lulu(380,lt,t,{wing:lt>3.2?14:0});
+    pops=pop('Fact 1',560,160,100,ORANGE,lt,.3);
+    cap=lt<3.4?caption('A tree grows from a tiny seed.',lt,.6):caption('An acorn is an oak tree seed.',lt,3.4);
+  }else if(i===2){
+    // it grows a little every year into a big oak tree
+    back_=bgT(t);
+    const g=eio(prog(lt,.6,4.2)), s=lerp(.4,.9,g);
+    props=`<g opacity="${1-prog(lt,.5,1.1)}">${sapling(900,520,150,t)}</g>`;
+    props+=`<g opacity="${prog(lt,.5,1.1)}">${tree(900,520,s)}</g>`;
+    if(lt>4.2)props+=sparkle(760,260,1,Math.sin(Math.PI*prog(lt,4.2,5.4)))+sparkle(1040,200,.9,Math.sin(Math.PI*prog(lt,4.6,5.8)));
+    chars=lulu(380,lt,t,{hops:[4.4],wing:lt>4.2?16:0});
+    pops=lt>4.2?pop('So tall!',450,165,100,GREEN,lt,4.2,-3):'';
+    cap=lt<3.0?caption('It grows a little every year.',lt,.4):caption('Now it is a big oak tree!',lt,3.0);
+  }else if(i===3){
+    // fact 2: roots grow under the ground and drink water from the soil
+    back_=cutaway(t);
+    const ru=eio(prog(lt,.5,2.6));
+    props=`<g transform="translate(900,322)">${roots(ru)}</g>`+tree(900,330,.6);
+    if(lt>3.0){
+      const D=[[-200,130],[-120,75],[210,140],[130,82],[-30,165],[70,175]];
+      D.forEach(([dx,dy],k)=>{const q=((lt-3.0)*.45+k*.17)%1, x=900+dx*(1-q*.9), y=322+dy*(1-q*.95);
+        props+=raindrop(x,y,1.5,clamp((lt-3)*3)*clamp((1-q)*3));});
+      props+=`<rect x="888" y="${lerp(320,200,((lt-3)*.6)%1)}" width="24" height="24" rx="12" fill="#5BB8F5" opacity="${(.7*clamp((lt-3.4)*2)).toFixed(2)}"/>`;
+    }
+    chars=lulu(190,lt,t,{s:.75,wing:lt>3.4?12:0,gy:312});
+    pops=lt<4.2?pop('Fact 2',470,160,100,ORANGE,lt,.3):pop('Gulp, gulp!',470,165,90,BLUE,lt,4.2,-3);
+    cap=lt<3.0?caption('Roots grow under the ground.',lt,.6):caption('They drink water from the soil.',lt,3.0);
+  }else if(i===4){
+    // leaves catch the sunshine and use it to make food
+    back_=bgT(t,{noSun:true})+sun(t,170,330);
+    props=sunRays(170,330,850,300,lt)+tree(920,520,.95);
+    if(lt>3.4)props+=sparkle(830,230,1,Math.sin(Math.PI*prog(lt,3.4,4.6)))+sparkle(990,170,1,Math.sin(Math.PI*prog(lt,3.8,5.0)))+sparkle(1010,300,.9,Math.sin(Math.PI*prog(lt,4.2,5.4)));
+    chars=lulu(540,lt,t,{wing:lt>3.6?14:0});
+    pops=lt>3.6?pop('Sunshine!',520,175,90,ORANGE,lt,3.6,-3):'';
+    cap=lt<3.2?caption('Leaves catch the sunshine.',lt,.5):caption('They use it to make food.',lt,3.2);
+  }else if(i===5){
+    // fact 3: trees are homes for animals (Little Bird flies to her nest, Squirrel by the trunk)
+    back_=bgT(t);
+    props=tree(900,520,.95)+nestBack(830,330,.55);
+    const u=eio(prog(lt,2.8,4.4)), bx=lerp(1320,836,u), by=lerp(140,320,u)-Math.sin(Math.PI*u)*40;
+    const landed=lt>4.4;
+    chars=birdC(bx,landed?318:by,t,.42,{fly:!landed,flip:true})+nestFront(830,330,.55);
+    chars+=squirrelC(1090,t,{s:.75,acorn:true})+lulu(260,lt,t,{wing:lt>4.6?14:0,hops:[4.8]});
+    pops=lt<4.4?pop('Fact 3',450,160,100,ORANGE,lt,.3):pop('Tweet, tweet!',450,165,80,BLUE,lt,4.4,-3);
+    cap=lt<3.0?caption('Trees are homes for animals.',lt,.6):caption('Birds build nests in the branches.',lt,3.0);
+  }else if(i===6){
+    // recap: seed, roots, home
+    back_=bgT(t,{noSun:true});
+    const b=k=>1+.05*Math.sin(t*4+k*2), X=[300,640,980], Y=390;
+    props=closeWin(X[0],Y,118,grow(lt,.4)*b(0),'<rect x="-130" y="30" width="260" height="120" fill="#6CC24A"/>'+acorn(0,42,2.2),'#BFE8FF');
+    props+=closeWin(X[1],Y,118,grow(lt,1.4)*b(1),'<rect x="-130" y="-130" width="260" height="80" fill="#BFE8FF"/><rect x="-130" y="-56" width="260" height="200" fill="#9B6A3E"/><rect x="-130" y="-62" width="260" height="10" fill="#6CC24A"/>'
+      +`<g transform="translate(0,-55) scale(.5)">${roots(1)}</g><rect x="-14" y="-130" width="28" height="78" fill="#9C6B3F"/>`
+      +raindrop(-60,30,.8)+raindrop(55,40,.8),'#BFE8FF');
+    props+=closeWin(X[2],Y,118,grow(lt,2.4)*b(2),'<circle cx="0" cy="-40" r="120" fill="#52BA52"/>'+nestBack(0,70,.7)+place(4,64,bird({eye:blink(t,.8)}),{s:.5,flip:true})+nestFront(0,70,.7),'#BFE8FF');
+    pops=pop('seed',X[0],230,46,GOLD,lt,.4,0,NAVY)+pop('roots',X[1],230,46,GOLD,lt,1.4,0,NAVY)+pop('home',X[2],230,46,GOLD,lt,2.4,0,NAVY);
+    cap=caption('Trees are amazing!',lt,3.4);
+  }else{
+    back_=bgT(t,{noSun:true});
+    props=tree(960,520,.9)+nestBack(900,340,.5);
+    chars=place(905,330,bird({eye:blink(t,.8),wing:lt>.8?-20+20*Math.sin(lt*9):0}),{s:.38,flip:true})+nestFront(900,340,.5);
+    chars+=squirrelC(1150,t,{s:.7,flip:true})+lulu(lerp(220,420,eio(prog(lt,.4,2.2))),lt,t,{wave:lt>.8,hops:[2.6,3.6]});
+    pops=pop('Bye bye!',470,165,100,GOLD,lt,.4,-3,NAVY);
+    cap=caption('Bye bye from Lulu and friends!',lt,1.4);
+  }
+  svg.innerHTML=back_+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noClouds:true,noSun:true});
+  s+=tree(1110,560,.95)+nestBack(1050,390,.55)+place(1056,378,bird({}),{s:.42,flip:true})+nestFront(1050,390,.55);
+  s+=place(280,690,duck({wing:24}),{s:1.25});
+  s+=label('Did you know?',520,175,110,PURPLE,-3);
+  s+=label('Fun tree facts',520,295,100,'#fff',-2,GREEN);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
