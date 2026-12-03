@@ -1,0 +1,128 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 139 - Count with Lulu by the Pond: 1 to 5.  Title, one scene per number, finale.
+   1 boat, 2 turtles (on rocks), 3 lily pads, 4 ducklings (swimming), 5 tadpoles (in the water).
+   Counting scenes use bg(t,0,'',{noSun,noFlowers,noClouds}) and no reeds, so nothing extra can be counted. */
+const T0=.9, STEP=.7;
+const tcOf=N=>T0+(N-1)*STEP+1.0;
+const SC=[0,5];
+for(let N=1;N<=5;N++)SC.push(+(SC[SC.length-1]+tcOf(N)+3.0).toFixed(2));
+SC.push(+(SC[SC.length-1]+7.5).toFixed(2));
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const COL=['#E63946','#19B8A6','#FF9F1C','#7B5CFF','#3FA9F5'];
+const NAMES=['1 boat','2 turtles','3 lily pads','4 ducklings','5 tadpoles'];
+const G=530, PX=800, PY=560, PW=400;
+const DUCKLING={body:'#FFE066',belly:'#FFF1A8',wingCol:'#FFC93C'};
+
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0+.1,t0+.4);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="27" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="36" fill="${NAVY}">${k+1}</text></g>`;
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<9;k++){const q=lt-(t0+k*.4);if(q>0){const y=610-q*120,x=110+k*132+25*Math.sin(q*2+k),o=clamp((y-50)/140)*clamp(q*3)*.9;
+    if(y>40)s+=heart(x,y,1+(k%3)*.25,['#FF5D8F','#FF9F1C','#FFFFFF'][k%3],o);}}
+  return s;
+}
+function lulu(x,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,56*s/.95,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0}),{s,sx:j.sx,sy:j.sy});
+}
+// a duckling floating on the water: the part below the waterline is hidden
+let clipN=0;
+function floatDuck(x,wy,t,k,s,j,flip){
+  const id='fd'+(clipN++), bob=2.5*Math.sin(t*2.4+k*1.3);
+  return `<clipPath id="${id}"><rect x="${x-90}" y="0" width="180" height="${wy-1}"/></clipPath>`+
+    `<g clip-path="url(#${id})">${place(x,wy+8*s/.42+bob+j.y,duck(Object.assign({eye:blink(t,.3+k*.7),wing:j.y<-2?30:8+6*Math.sin(t*3+k)},DUCKLING)),{s,flip,sx:j.sx,sy:j.sy})}</g>`+
+    `<ellipse cx="${x}" cy="${wy}" rx="${48*s/.42}" ry="${7*s/.42}" fill="#fff" opacity=".45"/>`;
+}
+function aTurtle(x,y,t,k,s,j,flip){
+  return place(x,y+j.y,turtle({eye:blink(t,k*.9),step:0}),{s,flip,sx:j.sx,sy:j.sy});
+}
+function boat(x,y,t,s){
+  return place(x,y+3*Math.sin(t*1.8),sailboat({rock:3*Math.sin(t*1.3)}),{s})+waves(x,y+14*s,150*s,t);
+}
+const BG=t=>bg(t,0,'',{noSun:true,noFlowers:true,noClouds:true});
+const POND=()=>pond(PX,PY,PW);
+const POND_CLIP=`<clipPath id="pondclip"><ellipse cx="${PX}" cy="${PY-3}" rx="${PW*.89}" ry="${PW*.126}"/></clipPath>`;
+
+function render(t){
+  clipN=0;
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',back0=BG(t);
+  if(i===0){
+    props=pond(860,560,330)+reed(1150,540,120,t,0)+reed(1175,546,90,t,1)+lilyPad(700,560);
+    chars=boat(930,560,t,.6);
+    chars+=lulu(330,lt,t,[1.6,2.6],30,1.1,true);
+    pops=pop('Count by the Pond',640,128,84,NAVY,lt,.3)+pop('with '+LULU,640,250,110,NAVY,lt,.7,-3);
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),380+k*130,676,92,COL[k],lt,1.5+k*.3,(k%2?4:-4));
+  }else if(i<=5){
+    const N=i, col=COL[N-1], tc=tcOf(N);
+    const grow=k=>lt>T0+k*STEP?back(prog(lt,T0+k*STEP,T0+k*STEP+.35)):0;
+    const cheer=k=>jumps(lt,[tc+.2+k*.06],.55,22);
+    props=POND();
+    chars=lulu(200,lt,t,[tc+.2],12,.85,lt>tc);
+    pops=pop(String(N),200,300,290,col,lt,.3,-4);
+    let tp='';
+    for(let k=0;k<N;k++){
+      const tk=T0+k*STEP, g=grow(k);
+      if(g<=0)continue;
+      const j=cheer(k);
+      if(N===1){
+        chars+=boat(PX,PY,t,.85*g);
+        pops+=badge(PX+60,300,k,col,lt,tk);
+      }else if(N===2){
+        const x=[650,960][k];
+        props+=rock(x,580,.75*g,'#9FA3B0');
+        chars+=aTurtle(x-8,580-68*g,t,k,.85*g,j,k===1);
+        pops+=badge(x,380,k,col,lt,tk);
+      }else if(N===3){
+        const x=[610,810,1010][k], y=[548,568,548][k];
+        props+=place(x,y+j.y*.3,lilyPad(0,0),{s:g});
+        pops+=badge(x,[470,490,470][k],k,col,lt,tk);
+      }else if(N===4){
+        const x=[560,710,860,1010][k];
+        chars+=floatDuck(x,555,t,k,.58*g,j,false);
+        pops+=badge(x,405,k,col,lt,tk);
+      }else{
+        const x=[580,690,800,910,1020][k]+10*Math.sin(t*1.2+k*1.7), y=[552,572,552,572,552][k]+3*Math.sin(t*2+k);
+        tp+=place(x,y+j.y*.25,tadpole({eye:blink(t,.5+k*.6),wig:Math.sin(t*7+k*1.3)}),{s:.6*g});
+        pops+=badge([580,690,800,910,1020][k],[470,490,470,490,470][k],k,col,lt,tk);
+      }
+    }
+    if(tp)props+=POND_CLIP+`<g clip-path="url(#pondclip)">${tp}</g>`;
+    cap=caption(NAMES[N-1],lt,tc-.2);
+  }else{
+    props=hearts(lt,3.2)+POND()+reed(1180,540,120,t,0)+reed(1205,548,90,t,1)+lilyPad(1010,548);
+    props+=rock(560,582,.6,'#9FA3B0');
+    chars=aTurtle(552,582-55,t,0,.7,jumps(lt,[4.0,5.1],.55,18),false);
+    chars+=floatDuck(780,556,t,0,.45,jumps(lt,[4.3,5.4],.55,16),false)+floatDuck(880,556,t,1,.45,jumps(lt,[4.5,5.6],.55,16),false);
+    chars+=lulu(200,lt,t,[3.5,4.6,5.7],30,1.0,true);
+    const X=[180,400,620,840,1080];
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),X[k],215,170,COL[k],lt,.4+k*.5,(k%2?5:-5));
+    cap=caption('Great counting!',lt,3.2);
+  }
+  svg.innerHTML=back0+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  clipN=0;
+  let s=bg(1.2,0,'',{noSun:true,noFlowers:true});
+  s+=pond(980,640,300)+lilyPad(860,640);
+  s+=place(1060,640,sailboat({rock:2}),{s:.55});
+  s+=floatDuck(830,636,0,0,.4,{y:0,sx:1,sy:1},false);
+  s+=shadow(185,672,95)+place(175,668,duck({wing:22}),{s:1.45});
+  s+=label('1',540,330,220,COL[0],-6)+label('to',690,300,86,NAVY)+label('5',840,330,220,COL[4],4);
+  s+=label('Count with '+LULU,680,460,84,NAVY);
+  s+=label('By the Pond',680,560,74,'#fff',0,'#3FA9F5',.14);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
