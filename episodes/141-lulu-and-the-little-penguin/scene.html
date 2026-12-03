@@ -1,0 +1,173 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 141 - Lulu and the Little Penguin. Everyone is good at something.
+   On a snowy shore by the sea, Bird flies over (tweet, tweet!). Little Penguin wants to fly too:
+   hop, flap, flap! But penguins cannot fly. Lulu says: do not be sad, penguins can swim!
+   One, two, three... splash! Penguin swims so fast and jumps out of the water (whee!).
+   You swim so well! Thank you, Lulu! Everyone is good at something. The sun goes down,
+   and Lulu and Penguin sleep side by side on the snow under the moon. */
+const DUR=54, SC=[0,5,11,17,23,29,35,41,47,54];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6';
+const SEA=700;        // the sea starts here (the snowy shore is on the left)
+const SURF=492;       // top of the water
+const LX=300, PX=520; // where Lulu and Penguin stand
+
+const shade=(x,w)=>`<ellipse cx="${x}" cy="522" rx="${w}" ry="${w*.18}" fill="#7F93B0" opacity=".25"/>`;
+// the sea behind the characters
+const seaBack=(t,n)=>`<rect x="${SEA}" y="${SURF}" width="${1280-SEA}" height="${720-SURF}" fill="${mix('#3FA9E8','#20407E',n)}"/>
+  <rect x="${SEA}" y="${SURF}" width="${1280-SEA}" height="14" fill="${mix('#8FD3F7','#4C69A8',n)}"/>
+  <rect x="${SEA-18}" y="${SURF+4}" width="30" height="${716-SURF}" rx="12" fill="${mix('#CFE6F7','#8796C4',n)}"/>
+  ${waves(1000,SURF+40,230,t)}`;
+// a see-through layer of water in front (covers a swimming penguin's lower half)
+const seaFront=n=>`<rect x="${SEA+12}" y="${SURF+44}" width="${1280-SEA-12}" height="${676-SURF}" fill="${mix('#2E93D6','#1B3570',n)}" opacity=".55"/>`;
+const setting=(t,n)=>snowHills(1,n)+seaBack(t,n);
+
+const lulu=(lt,t,o={})=>{
+  const x=o.x!=null?o.x:LX, j=jumps(lt,o.hops||[],o.d||.6,o.h||20);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  const bob=o.walk?-Math.abs(Math.sin(lt*7))*8:0;
+  return shade(x,58*(1-clamp(-j.y/260)*.5))+place(x,520+j.y+bob,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),
+    {s:1,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.walk?3*Math.sin(lt*7):(o.rot||0)});
+};
+// Penguin standing: s .9, flip = facing left (towards Lulu)
+const peng=(lt,t,o={})=>{
+  const x=o.x!=null?o.x:PX, j=jumps(lt,o.hops||[],o.d||.55,o.h||20);
+  return (o.noShade?'':shade(x,50*(1-clamp(-j.y/260)*.5)))+place(x,520+j.y,penguin({eye:o.eye!=null?o.eye:blink(t,.8),flap:o.flap||0,asleep:o.asleep}),
+    {s:.9,sx:j.sx,sy:j.sy*(o.sy||1),flip:o.flip,rot:o.rot||0});
+};
+// Penguin in the water / in the air: body centre (cx,cy), a = direction of travel in degrees (0 = right, 180 = left)
+const PS=.75;
+const swimmer=(cx,cy,a,t,flap)=>{
+  const r=a*Math.PI/180, left=Math.cos(r)<0;
+  const ox=cx-Math.cos(r)*92*PS, oy=cy-Math.sin(r)*92*PS;
+  const rot=left?a-180-90:a+90;
+  return place(ox,oy,penguin({eye:blink(t,.8),flap}),{s:PS,flip:left,rot});
+};
+// an arc from (x0,y0) to (x1,y1), height H above the higher end, u = 0..1
+const arc=(x0,y0,x1,y1,H,u)=>{
+  const x=lerp(x0,x1,u), y=lerp(y0,y1,u)-H*4*u*(1-u);
+  const dx=x1-x0, dy=(y1-y0)-H*4*(1-2*u);
+  return [x,y,Math.atan2(dy,dx)*180/Math.PI];
+};
+const bubbles=(x,y,t,dir=1)=>{let s='';for(let k=0;k<3;k++){const q=(t*1.5+k/3)%1;
+  s+=bubble(x-dir*(30+q*60),y-6-q*26+6*Math.sin(t*5+k),5+3*(k%2),1-q);}return s;};
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-80*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=2)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const flyBird=(x,y,t,s=.5)=>place(x,y+6*Math.sin(t*6),bird({eye:blink(t,.4),wing:-30+30*Math.sin(t*16)}),{s});
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let n=0,bo={},behind='',chars='',water='',front='',pops='',cap='';
+  switch(i){
+  case 0:{
+    // title
+    chars=lulu(lt,t,{hops:[2.6],h:16,wave:lt>1&&lt<2.4})+peng(lt,t,{flip:true,flap:lt>1.4&&lt<3?.5+.5*Math.sin(lt*10):0,hops:[3.2],h:16});
+    pops=pop(`${LULU}<tspan fill="${NAVY}"> and the</tspan>`,600,125,90,PINK,lt,.4,-2)
+        +pop(`<tspan fill="${BLUE}">Little Penguin</tspan>`,600,240,100,BLUE,lt,.9,-2);
+    break;}
+  case 1:{
+    // Bird flies over. Penguin wants to fly too
+    if(lt<4.2) front=flyBird(lerp(-80,1360,lt/4.2),310,t);
+    const excited=lt>3.2;
+    chars=lulu(lt,t,{})+peng(lt,t,{flip:true,flap:excited?.5+.5*Math.sin(lt*12):0,hops:[3.6],h:18});
+    cap=lt<3.2?caption('Look! Bird can fly.',lt,.3):caption('I want to fly, too!',lt,3.2);
+    pops=pop('Tweet, tweet!',640,165,88,BLUE,lt,.6,-3);
+    break;}
+  case 2:{
+    // hop, flap, flap! but penguins cannot fly
+    const trying=lt<3.6, sad=prog(lt,3.8,4.4);
+    chars=lulu(lt,t,{})+peng(lt,t,{flip:true,hops:[.6,1.8,3.0],h:50,d:.7,
+      flap:trying?.5+.5*Math.sin(lt*18):-.2*sad,eye:sad>0?lerp(1,.55,sad):null,rot:-8*sad});
+    cap=lt<3.6?caption('Hop! Flap! Flap!',lt,.3):caption('Oh... I cannot fly.',lt,3.8);
+    pops=pop('Flap, flap!',640,165,92,PURPLE,lt,.5,-3);
+    break;}
+  case 3:{
+    // Lulu comforts Penguin: penguins can swim!
+    behind=hearts(lt,.6,340,400);
+    const x=lt<.3?LX:lerp(LX,330,eio(prog(lt,.3,1.4)));
+    const turn=lt>3.4;
+    chars=lulu(lt,t,{x,walk:lt>.3&&lt<1.4,wave:lt>3.2&&lt<5,hops:[3.2],h:14})
+         +peng(lt,t,{flip:!turn,eye:lt<1.6?.55:null,rot:lt<1.6?-8*(1-prog(lt,1.2,1.6)):0,hops:[4.2],h:20,flap:lt>4.2?.5+.5*Math.sin(lt*10):0});
+    cap=lt<3.2?caption('Do not be sad, Penguin.',lt,.3):caption('Penguins can swim!',lt,3.2);
+    pops=pop('Swim?',640,165,96,TEAL,lt,3.6,-3);
+    break;}
+  case 4:{
+    // waddle to the edge, one, two, three... splash!
+    const EX=SEA-70;
+    chars=lulu(lt,t,{x:320,hops:[3.6],h:18});
+    if(lt<2.6){const u=eio(prog(lt,.2,1.8)), x=lerp(PX,EX,u), walking=lt>.2&&lt<1.8;
+      chars+=peng(lt,t,{x,rot:walking?5*Math.sin(lt*11):0,flap:walking?.4*Math.sin(lt*11):(lt>2.0?.8:0),sy:lt>2.2?.94:1});}
+    else if(lt<3.2){const [x,y,a]=arc(EX+50,438,SEA+190,SURF+36,90,eio(prog(lt,2.6,3.2)));
+      chars+=swimmer(x,y,a,t,.9);}
+    else {const x=lerp(SEA+210,SEA+330,eout(prog(lt,3.2,6))), y=SURF+40+4*Math.sin(lt*3);
+      water=swimmer(x,y,0,t,.5*Math.sin(lt*8))+bubbles(x-60,y+10,t);}
+    front=splash(SEA+200,SURF+40,prog(lt,3.15,4.1),1,50);
+    cap=lt<3.2?caption('One, two, three... jump!',lt,.3):caption('Into the water!',lt,3.4);
+    pops=pop('Splash!',640,165,100,BLUE,lt,3.2,-3);
+    break;}
+  case 5:{
+    // swim, swim, swim! a jump out of the water. Whee!
+    chars=lulu(lt,t,{x:320,hops:[1.0,3.4],h:18,wave:lt>4&&lt<5.6});
+    if(lt<2.0){const x=lerp(SEA+330,1150,eio(prog(lt,0,2.0))), y=SURF+40+4*Math.sin(lt*3);
+      water=swimmer(x,y,0,t,.5*Math.sin(lt*8))+bubbles(x-60,y+10,t);}
+    else if(lt<2.4){water=swimmer(1150,SURF+40,180,t,0)+bubbles(1210,SURF+50,t,-1);}
+    else if(lt<3.6){const [x,y,a]=arc(1150,SURF+30,880,SURF+30,190,eio(prog(lt,2.4,3.6)));
+      chars+=swimmer(x,y,a,t,.8);}
+    else {const x=lerp(880,800,eout(prog(lt,3.6,6))), y=SURF+40+4*Math.sin(lt*3);
+      water=swimmer(x,y,180,t,.5*Math.sin(lt*8))+bubbles(x+60,y+10,t,-1);}
+    front=splash(880,SURF+40,prog(lt,3.55,4.5),1,50)+splash(1150,SURF+40,prog(lt,2.4,3.2),.7,40);
+    cap=lt<3.2?caption('Swim, swim, swim!',lt,.3):caption('Penguins swim so fast!',lt,3.4);
+    pops=pop('Whee!',600,165,110,PINK,lt,2.7,-3);
+    break;}
+  case 6:{
+    // Penguin hops out onto the snow. You swim so well! Thank you, Lulu!
+    behind=hearts(lt,1.8,360,400);
+    chars=lulu(lt,t,{x:320,hops:[1.4,4.2],h:18,wave:lt>2.2&&lt<3.8});
+    if(lt<.3) water=swimmer(800,SURF+40,180,t,0);
+    else if(lt<1.3){const [x,y,a]=arc(800,SURF+30,PX+30,430,120,eio(prog(lt,.3,1.3)));chars+=swimmer(x,y,a,t,.8);}
+    else chars+=peng(lt,t,{flip:true,hops:[1.3,4.4],h:20,flap:lt>3.2&&lt<4.4?.5+.5*Math.sin(lt*10):0});
+    front=splash(800,SURF+40,prog(lt,.2,1.0),.7,40);
+    cap=lt<3.2?caption('You swim so well!',lt,.4):caption('Thank you, Lulu!',lt,3.2);
+    pops=pop('Hooray!',640,165,104,ORANGE,lt,1.6,-3);
+    break;}
+  case 7:{
+    // everyone is good at something. The sun goes down
+    n=lerp(0,.5,eio(prog(lt,0,6))); bo={noMoon:true};
+    chars=lulu(lt,t,{x:320,wave:lt>.6&&lt<2})+peng(lt,t,{flip:true,flap:lt>.8&&lt<2.2?.5+.5*Math.sin(lt*10):0});
+    cap=lt<3.2?caption('Everyone is good at something.',lt,.3):caption('The sun goes down.',lt,3.2);
+    break;}
+  case 8:{
+    // night: Lulu and Penguin sleep side by side
+    n=lerp(.6,1,prog(lt,0,3.5)); bo={noSun:true};
+    const asleep=lt>1.4;
+    chars=lulu(lt,t,{x:320,asleep,eye:.45,sy:1+.025*Math.sin(lt*2.2+1),wing:-25})
+         +peng(lt,t,{flip:true,asleep,eye:.45,sy:1+.025*Math.sin(lt*2.2)});
+    pops=zzz(lt,380,330,2.0);
+    cap=caption('Good night, Penguin.',lt,.5);
+    pops+=pop('The End',640,165,112,GOLD,lt,3.8,-3,NAVY);
+    break;}
+  }
+  svg.innerHTML=bg(t,n,'',Object.assign({noFlowers:true},bo))+setting(t,n)+behind+water+seaFront(n)+chars+front+nightTint(n)+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(1,0,'',{noFlowers:true})+setting(1,0);
+  s+=seaFront(0);
+  s+=shade(260,70)+place(260,520,duck({wing:25}),{s:1.2});
+  const [x,y,a]=arc(800,SURF+30,1180,SURF+30,200,.42);
+  s+=place(x-Math.cos(a*Math.PI/180)*92*.95,y-Math.sin(a*Math.PI/180)*92*.95,penguin({flap:.9}),{s:.95,rot:a+90});
+  s+=splash(840,SURF+40,.35,.8,30);
+  s+=label(`${LULU}<tspan fill="${NAVY}"> and the</tspan>`,600,120,100,PINK,-2);
+  s+=label(`<tspan fill="${BLUE}">Little Penguin</tspan>`,600,240,110,BLUE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
