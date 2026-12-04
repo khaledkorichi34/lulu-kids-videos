@@ -2546,3 +2546,18 @@ function mouse(o={}){
   <path d="M58,-64 Q64,-59 70,-64" stroke="#7a5a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
   ${eye}`;
 }
+
+/* ---------- camping lantern (episode 143) ---------- */
+// lantern(x,y,g,s): a small battery camping lantern standing on the ground, origin at its feet,
+// about 96 tall at s=1. g = 0..1 how brightly it glows (0 = off). Draw it after nightTint() so it glows.
+function lantern(x,y,g=1,s=1){
+  g=clamp(g);
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <defs><radialGradient id="lanternGlow"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="0" cy="-36" r="70" fill="url(#lanternGlow)" opacity="${g}"/>
+  <path d="M-12,-72 Q0,-98 12,-72" stroke="#5a3418" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <rect x="-24" y="-10" width="48" height="10" rx="4" fill="#E2563F"/>
+  <rect x="-19" y="-62" width="38" height="54" rx="11" fill="${mix('#B9AE86','#FFE680',g)}"/>
+  <rect x="-11" y="-54" width="8" height="36" rx="4" fill="#fff" opacity=".55"/>
+  <path d="M-25,-60 Q0,-82 25,-60 Z" fill="#E2563F"/></g>`;
+}
