@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 142 - Count with Lulu at Night: 1 to 5.  Title, one scene per number, finale.
+   1 moon, 2 owls (on stumps), 3 hedgehogs, 4 fireflies, 5 stars (with sleepy faces).
+   NIGHT() draws a calm night sky and hills WITHOUT the background stars, moon, sun, clouds or
+   flowers of bg(), so nothing extra can be counted. */
+const T0=.9, STEP=.7;
+const tcOf=N=>T0+(N-1)*STEP+1.0;
+const SC=[0,5];
+for(let N=1;N<=5;N++)SC.push(+(SC[SC.length-1]+tcOf(N)+3.0).toFixed(2));
+SC.push(+(SC[SC.length-1]+7.5).toFixed(2));
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const COL=['#FFB703','#19B8A6','#FF7F50','#7B5CFF','#FF5D8F'];
+const NAMES=['1 moon','2 owls','3 hedgehogs','4 fireflies','5 stars'];
+const G=530;
+
+function NIGHT(){
+  return `<defs><linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix('#5EC2FF','#14153F',.8)}"/><stop offset="1" stop-color="${mix('#DDF5FF','#4A4FA3',.8)}"/></linearGradient><clipPath id="beeclip"><ellipse rx="46" ry="34"/></clipPath></defs>
+  <rect width="1280" height="720" fill="url(#nsky)"/>
+  <path d="M0,440 Q300,330 640,410 T1280,400 L1280,720 L0,720Z" fill="${mix('#9ADB6F','#3E6B5A',.7)}"/>
+  <path d="M0,500 Q380,440 760,490 T1280,470 L1280,720 L0,720Z" fill="${mix('#6CC24A','#2F5A4C',.7)}"/>`;
+}
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0+.1,t0+.4);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="27" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="36" fill="${NAVY}">${k+1}</text></g>`;
+}
+function lulu(x,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,56*s/.95,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0}),{s,sx:j.sx,sy:j.sy});
+}
+function owlOnStump(x,t,k,s,j,g){
+  return stump(x,G+8,.9*g)+place(x,G+8-65*g+j.y,owl({eye:blink(t,.4+k*.8),wing:j.y<-2?35:0,tilt:6*Math.sin(t*1.1+k*2)}),{s:s*g,sx:j.sx,sy:j.sy});
+}
+function hog(x,t,k,s,j,flip){
+  return shadow(x,G+12,60*s,-j.y)+place(x,G+10+j.y,hedgehog({eye:blink(t,.2+k*.7)}),{s,flip,sx:j.sx,sy:j.sy});
+}
+function fly(x,y,t,k,s){
+  return place(x+8*Math.sin(t*1.3+k*1.9),y+10*Math.sin(t*1.7+k*1.1),firefly({glow:.75+.25*Math.sin(t*3+k*1.6),flap:.5+.5*Math.sin(t*18+k),eye:blink(t,.3+k*.5)}),{s});
+}
+function moonAt(x,y,s){return `<g transform="translate(${x},${y}) scale(${s})">${moon(0,0)}</g>`;}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',back0=NIGHT();
+  if(i===0){
+    props=moonAt(1140,150,1);
+    chars=owlOnStump(1010,t,0,.75,jumps(lt,[2.2],.6,14),1);
+    chars+=hog(800,t,0,.75,{y:0,sx:1,sy:1},false);
+    chars+=lulu(330,lt,t,[1.6,2.6],30,1.1,true);
+    chars+=fly(600,400,t,0,.7);
+    pops=pop('Count at Night',600,128,84,NAVY,lt,.3)+pop('with '+LULU,600,250,110,NAVY,lt,.7,-3);
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),380+k*130,676,92,COL[k],lt,1.5+k*.3,(k%2?4:-4));
+  }else if(i<=5){
+    const N=i, col=COL[N-1], tc=tcOf(N);
+    const grow=k=>lt>T0+k*STEP?back(prog(lt,T0+k*STEP,T0+k*STEP+.35)):0;
+    const cheer=k=>jumps(lt,[tc+.2+k*.06],.55,22);
+    chars=lulu(200,lt,t,[tc+.2],12,.85,lt>tc);
+    pops=pop(String(N),200,300,290,col,lt,.3,-4);
+    for(let k=0;k<N;k++){
+      const tk=T0+k*STEP, g=grow(k);
+      if(g<=0)continue;
+      const j=cheer(k);
+      if(N===1){
+        props+=moonAt(800,300+j.y*.5,1.4*g);
+        pops+=badge(800,150,k,col,lt,tk);
+      }else if(N===2){
+        const x=[660,960][k];
+        chars+=owlOnStump(x,t,k,.8,j,g);
+        pops+=badge(x,262,k,col,lt,tk);
+      }else if(N===3){
+        const x=[620,820,1020][k];
+        chars+=hog(x,t,k,.9*g,j,false);
+        pops+=badge(x,392,k,col,lt,tk);
+      }else if(N===4){
+        const x=[580,730,880,1030][k], y=[340,310,340,310][k];
+        chars+=fly(x,y+j.y,t,k,.8*g);
+        pops+=badge(x,y-110,k,col,lt,tk);
+      }else{
+        const x=[580,690,800,910,1020][k], y=[250,310,250,310,250][k];
+        props+=bigStar(x,y+j.y*.5,46*g,'#FFD93B',8*Math.sin(t*1.2+k*1.4),true,blink(t,.2+k*.6));
+        pops+=badge(x,y-86,k,col,lt,tk);
+      }
+    }
+    cap=caption(NAMES[N-1],lt,tc-.2);
+  }else{
+    chars=owlOnStump(1040,t,0,.75,jumps(lt,[4.2,5.3],.55,14),1);
+    chars+=hog(820,t,0,.8,jumps(lt,[4.0,5.1],.55,18),false)+hog(620,t,1,.7,jumps(lt,[4.4,5.5],.55,16),false);
+    chars+=lulu(200,lt,t,[3.5,4.6,5.7],30,1.0,true);
+    chars+=fly(470,420,t,0,.6)+fly(720,380,t,1,.6);
+    const X=[180,400,620,840,1080];
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),X[k],215,170,COL[k],lt,.4+k*.5,(k%2?5:-5));
+    cap=caption('Great counting!',lt,3.2);
+  }
+  svg.innerHTML=back0+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=NIGHT();
+  s+=moonAt(1120,130,1.05);
+  s+=stump(1010,668,.9)+place(1010,668-65,owl({wing:20}),{s:.85});
+  s+=place(790,676,hedgehog({}),{s:.8});
+  s+=place(560,600,firefly({glow:1,flap:.6}),{s:.7});
+  s+=shadow(185,672,95)+place(175,668,duck({wing:22}),{s:1.45});
+  s+=label('1',540,330,220,COL[0],-6)+label('to',690,300,86,NAVY)+label('5',840,330,220,COL[4],4);
+  s+=label('Count with '+LULU,680,460,84,NAVY);
+  s+=label('At Night',600,560,74,'#fff',0,'#7B5CFF',.14);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
