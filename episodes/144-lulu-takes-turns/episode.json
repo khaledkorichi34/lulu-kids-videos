@@ -1,0 +1,32 @@
+{
+  "number": 144,
+  "slug": "lulu-takes-turns",
+  "format": "story",
+  "ages": "3-6",
+  "title": "Lulu Takes Turns | Bedtime Story for Kids",
+  "description": "Lulu finds a swing on the big tree. Whee! Then Bunny asks: can I have a turn?\nYes! Let's take turns. Lulu gives Bunny a push, and then it is Pip the kitten's turn.\nTaking turns is fun! The sun goes down and the three friends sleep under the tree.\nA calm bedtime story for children aged 3 to 6.",
+  "duration": 54,
+  "seed": 144,
+  "lullaby_from": 47.0,
+  "sfx": [
+    {"t": 0.4, "type": "pop"},
+    {"t": 5.7, "type": "ding"},
+    {"t": 7.6, "type": "boing_high"},
+    {"t": 11.8, "type": "sparkle"},
+    {"t": 14.0, "type": "boing_high"},
+    {"t": 14.6, "type": "boing_high"},
+    {"t": 15.2, "type": "boing_high"},
+    {"t": 17.6, "type": "boing_high"},
+    {"t": 20.6, "type": "pop"},
+    {"t": 23.4, "type": "boing_low"},
+    {"t": 24.4, "type": "boing_high"},
+    {"t": 27.0, "type": "pop"},
+    {"t": 29.9, "type": "pop"},
+    {"t": 31.6, "type": "boing_low"},
+    {"t": 32.6, "type": "boing_high"},
+    {"t": 36.6, "type": "sparkle"},
+    {"t": 43.2, "type": "boing_low"},
+    {"t": 50.8, "type": "pop"}
+  ],
+  "check_times": [2.5, 4.5, 6.5, 7.9, 9.5, 12.0, 14.3, 15.5, 18.0, 21.0, 23.8, 24.8, 26.0, 28.0, 30.0, 31.9, 33.0, 34.5, 36.5, 38.5, 40.5, 43.5, 46.0, 49.0, 52.5]
+}

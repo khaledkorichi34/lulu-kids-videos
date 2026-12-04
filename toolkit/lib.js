@@ -2561,3 +2561,18 @@ function lantern(x,y,g=1,s=1){
   <rect x="-11" y="-54" width="8" height="36" rx="4" fill="#fff" opacity=".55"/>
   <path d="M-25,-60 Q0,-82 25,-60 Z" fill="#E2563F"/></g>`;
 }
+
+/* ---------- tree swing (episode 144) ---------- */
+// swing(px,py,L,ang,rider): wooden swing seen from the side, hanging from a branch at (px,py) on ropes
+// L long. ang = swing angle in degrees (positive swings the seat to the LEFT). rider = SVG of a
+// character placed with its feet at (0,8) (e.g. place(0,8,duck(...),{s:.9})); it moves with the seat.
+// The seat top is at py+L when ang = 0. The back rope is drawn behind the rider, the front rope in front.
+function swing(px,py,L,ang=0,rider=''){
+  return `<g transform="rotate(${ang.toFixed(2)} ${px} ${py})"><g transform="translate(${px},${py+L})">
+  <path d="M-4,${-L} L-4,0" stroke="#A9834F" stroke-width="7" stroke-linecap="round"/>
+  ${rider}
+  <rect x="-66" y="0" width="132" height="18" rx="7" fill="#E2563F"/>
+  <rect x="-60" y="2" width="120" height="5" rx="2.5" fill="#FF8A6E" opacity=".8"/>
+  <path d="M5,${-L} L5,2" stroke="#D2AC72" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="5" cy="${-L}" r="7" fill="#8A5A33"/></g></g>`;
+}

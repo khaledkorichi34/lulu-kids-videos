@@ -1,0 +1,167 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 144 - Lulu Takes Turns. Sharing and taking turns on a tree swing.
+   Lulu finds a swing on the big tree and hops on (whee!). Bunny hops in: can I have a turn?
+   Yes! Let's take turns. Lulu hops off and gives Bunny a push. Pip the kitten comes too,
+   and now it is Pip's turn. Taking turns is fun! The sun goes down, bye-bye swing,
+   and the three friends sleep under the tree. */
+const DUR=54, SC=[0,5,11,17,23,29,35,41,47,54];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6';
+const TX=250, TS=1.25;          // the big tree
+const PX=540, PY=248, L=195;    // swing pivot on the branch, rope length (seat top at y=443)
+const SEATY=PY+L+8;             // where a rider's feet are when the swing is still
+const LX=300, BX=835, KX2=680;   // where Lulu, Bunny and Pip stand
+const PX_=8, POP_X=800;         // x centre of the big words (clear of the tree and the sun)
+
+const setting=()=>tree(TX,520,TS)+branch(300,258,660,240);
+const swingAng=(t,A)=>A*Math.sin(2*Math.PI*t/2.4);
+const seatShade=ang=>{const x=PX-(L+9)*Math.sin(ang*Math.PI/180);return `<ellipse cx="${x.toFixed(1)}" cy="522" rx="56" ry="10" fill="#1c4d1c" opacity=".18"/>`;};
+
+const luluSVG=(t,o={})=>duck({eye:o.eye!=null?o.eye:blink(t,0),wing:o.wing!=null?o.wing:-25+6*Math.sin(t*3),asleep:o.asleep});
+const bunnySVG=(t,o={})=>bunny({eye:o.eye!=null?o.eye:blink(t,1.7),ear:o.ear||0});
+const pipSVG=(t,o={})=>kitten({eye:o.eye!=null?o.eye:blink(t,.9),tail:o.tail!=null?o.tail:Math.sin(t*2),asleep:o.asleep});
+const SC_={lulu:.9,bunny:.8,pip:.8};
+
+// a character standing on the ground
+const stand=(who,lt,t,o={})=>{
+  const s=SC_[who], j=jumps(lt,o.hops||[],o.d||.55,o.h||18);
+  const bob=o.walk?-Math.abs(Math.sin(lt*7))*7:0;
+  const inner=who==='lulu'?luluSVG(t,o):who==='bunny'?bunnySVG(t,o):pipSVG(t,o);
+  return shadow(o.x,522,50*s,-j.y)+place(o.x,520+j.y+bob,inner,{s,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.walk?3*Math.sin(lt*7):0});
+};
+// a character sitting on the swing seat (feet at 0,8 relative to the seat)
+const rider=(who,t,o={})=>{
+  const s=SC_[who];
+  const inner=who==='lulu'?luluSVG(t,Object.assign({wing:15},o)):who==='bunny'?bunnySVG(t,o):pipSVG(t,o);
+  return place(0,8,inner,{s});
+};
+// a hop along an arc from (x0,y0) to (x1,y1), H high, u = 0..1
+const hop=(who,t,x0,y0,x1,y1,H,u,o={})=>{
+  const x=lerp(x0,x1,u), y=lerp(y0,y1,u)-H*4*u*(1-u);
+  const inner=who==='lulu'?luluSVG(t,Object.assign({wing:20},o)):who==='bunny'?bunnySVG(t,o):pipSVG(t,o);
+  return shadow(x,522,50*SC_[who],520-y)+place(x,y,inner,{s:SC_[who]});
+};
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-80*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=2)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const pushWing=ang=>ang>10?35:-20;
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let n=0,bo={},behind='',chars='',sw='',pops='',cap='',ang=0,seat='';
+  switch(i){
+  case 0:{
+    // title: Lulu by the empty swing
+    bo={noSun:true};
+    ang=swingAng(t,4);
+    chars=stand('lulu',lt,t,{x:LX,hops:[2.6],h:16,wing:lt>1&&lt<2.4?20+20*Math.sin(lt*9):null});
+    pops=pop(LULU,POP_X,120,110,PINK,lt,.4,-2)
+        +pop(`<tspan fill="${TEAL}">Takes Turns</tspan>`,POP_X,220,96,TEAL,lt,.9,-2);
+    break;}
+  case 1:{
+    // Look! A swing! Lulu walks to it and hops on
+    ang=lt<3.4?swingAng(t,4*(1-prog(lt,2,2.6))):0;
+    if(lt<2.6){const x=lerp(LX,430,eio(prog(lt,.4,1.8)));chars=stand('lulu',lt,t,{x,walk:lt>.4&&lt<1.8});}
+    else if(lt<3.4) chars=hop('lulu',t,430,520,PX,SEATY,70,eio(prog(lt,2.6,3.4)));
+    else seat=rider('lulu',t);
+    cap=lt<3.2?caption('Look! A swing!',lt,.3):caption('Lulu hops on.',lt,3.2);
+    pops=pop('Ooh!',POP_X,165,100,PURPLE,lt,.7,-3);
+    break;}
+  case 2:{
+    // Swing, swing, swing! Bunny hops in
+    ang=swingAng(t,22*prog(lt,0,1.4));
+    seat=rider('lulu',t);
+    if(lt>2.9){const x=lerp(1360,BX,eio(prog(lt,3,4.8)));chars=stand('bunny',lt,t,{x,hops:[3.0,3.6,4.2],h:22});}
+    cap=lt<3.2?caption('Swing, swing, swing!',lt,.3):caption('Here comes Bunny.',lt,3.2);
+    pops=pop('Whee!',POP_X,165,110,PINK,lt,.8,-3);
+    break;}
+  case 3:{
+    // Can I have a turn? Yes! Let's take turns.
+    ang=swingAng(t,22*(1-eio(prog(lt,0,2.6))));
+    seat=rider('lulu',t,{wing:lt>3.4&&lt<5?20+20*Math.sin(lt*9):15});
+    chars=stand('bunny',lt,t,{x:BX,hops:[.6],h:22,ear:lt>.6&&lt<1.4?10:0});
+    cap=lt<3.2?caption('Can I have a turn?',lt,.3):caption('Yes! Let’s take turns.',lt,3.2);
+    pops=pop('Sure!',POP_X,165,104,ORANGE,lt,3.6,-3);
+    break;}
+  case 4:{
+    // Lulu hops off, Bunny hops on, Lulu gives a push
+    ang=swingAng(t,16*prog(lt,2.6,4.4));
+    if(lt<.4) seat=rider('lulu',t);
+    else if(lt<1.2) chars=hop('lulu',t,PX,SEATY,LX,520,70,eio(prog(lt,.4,1.2)));
+    else chars=stand('lulu',lt,t,{x:LX,wing:lt>2.6?pushWing(ang):null});
+    if(lt<1.4) chars+=stand('bunny',lt,t,{x:BX});
+    else if(lt<2.2) chars+=hop('bunny',t,BX,520,PX,SEATY,80,eio(prog(lt,1.4,2.2)));
+    else seat=rider('bunny',t);
+    cap=lt<3.2?caption('Your turn, Bunny!',lt,.3):caption('Lulu gives a push.',lt,3.2);
+    pops=pop('Whee!',POP_X,165,110,PINK,lt,4.0,-3);
+    break;}
+  case 5:{
+    // Here comes Pip! Bunny hops off and now it is Pip's turn
+    const A=lt<4?16*(1-eio(prog(lt,.2,2.2))):12*prog(lt,5.0,6);
+    ang=swingAng(t,A);
+    chars=stand('lulu',lt,t,{x:LX,wing:lt>5.0?pushWing(ang):null});
+    if(lt<2.4) seat=rider('bunny',t);
+    else if(lt<3.2) chars+=hop('bunny',t,PX,SEATY,BX,520,80,eio(prog(lt,2.4,3.2)));
+    else chars+=stand('bunny',lt,t,{x:BX});
+    if(lt<4.4){const x=lt<3.2?lerp(1360,1000,eio(prog(lt,0,1.6))):lerp(1000,KX2,eio(prog(lt,3.2,4.3)));
+      chars+=stand('pip',lt,t,{x,walk:lt<1.6||(lt>3.2&&lt<4.3)});}
+    else if(lt<5.0) chars+=hop('pip',t,KX2,520,PX,SEATY,60,eio(prog(lt,4.4,5.0)));
+    else seat=rider('pip',t);
+    cap=lt<3.4?caption('Here comes Pip!',lt,.3):caption('Now it is Pip\u2019s turn.',lt,3.4);
+    pops=pop('Hi, Pip!',POP_X,165,96,ORANGE,lt,.9,-3);
+    break;}
+  case 6:{
+    // Taking turns is fun! Thank you, friends!
+    ang=swingAng(t,12+4*prog(lt,0,1.5));
+    behind=hearts(lt,1.8,880,420);
+    seat=rider('pip',t);
+    chars=stand('lulu',lt,t,{x:LX,wing:pushWing(ang)})+stand('bunny',lt,t,{x:BX,hops:[1.6,2.8,4.2],h:24});
+    cap=lt<3.2?caption('Taking turns is fun!',lt,.3):caption('Thank you, friends!',lt,3.2);
+    pops=pop('Hooray!',POP_X,165,104,ORANGE,lt,1.6,-3);
+    break;}
+  case 7:{
+    // the sun goes down. Pip hops off. Bye-bye, swing!
+    n=lerp(0,.5,eio(prog(lt,0,6))); bo={noMoon:true};
+    ang=swingAng(t,16*(1-eio(prog(lt,0,2))));
+    if(lt<2.2) seat=rider('pip',t);
+    else if(lt<3.0) chars=hop('pip',t,PX,SEATY,KX2,520,60,eio(prog(lt,2.2,2.8)));
+    else chars=stand('pip',lt,t,{x:KX2});
+    chars=stand('lulu',lt,t,{x:LX,wing:lt>3.4&&lt<5?20+20*Math.sin(lt*9):null})+stand('bunny',lt,t,{x:BX})+chars;
+    cap=lt<3.2?caption('The sun goes down.',lt,.3):caption('Bye-bye, swing!',lt,3.2);
+    break;}
+  case 8:{
+    // night: the three friends sleep under the tree
+    n=lerp(.6,1,prog(lt,0,3.5)); bo={noSun:true};
+    ang=swingAng(t,3);
+    const asleep=lt>1.4;
+    chars=stand('bunny',lt,t,{x:120,eye:asleep?.12:.45,sy:1+.025*Math.sin(lt*2.2+2)})
+         +stand('lulu',lt,t,{x:345,asleep,eye:.45,wing:-25,sy:1+.025*Math.sin(lt*2.2+1)})
+         +stand('pip',lt,t,{x:770,asleep,eye:.45,tail:0,sy:1+.025*Math.sin(lt*2.2)});
+    pops=zzz(lt,345,345,2.0);
+    cap=caption('Good night, friends.',lt,.5);
+    pops+=pop('The End',POP_X,165,112,GOLD,lt,3.8,-3,NAVY);
+    break;}
+  }
+  sw=seatShade(ang)+swing(PX,PY,L,ang,seat);
+  svg.innerHTML=bg(t,n,'',Object.assign({noFlowers:true},bo))+setting()+behind+sw+chars+nightTint(n)+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(1,0,'',{noFlowers:true,noSun:true})+setting();
+  s+=heart(700,380,1.1,PINK,1)+heart(745,330,.9,ORANGE,1);
+  s+=seatShade(16)+swing(PX,PY,L,16,place(0,8,duck({wing:30}),{s:.95}));
+  s+=shadow(BX,522,44)+place(BX,520,bunny({ear:8}),{s:.85});
+  s+=shadow(980,522,44)+place(980,520,kitten({tail:.6}),{s:.85});
+  s+=label(LULU,POP_X,125,130,PINK,-2);
+  s+=label(`<tspan fill="${TEAL}">Takes Turns</tspan>`,POP_X,235,104,TEAL,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
