@@ -2677,3 +2677,35 @@ function kangaroo(o={}){
   <circle cx="68" cy="-186" r="8" fill="#FF9AA2" opacity=".75"/>
   ${eye}</g>`;
 }
+
+/* ---------- episode 147: a little fox ---------- */
+// fox({eye, tail, asleep, tilt, ear}): little orange fox facing the viewer, origin at its feet
+// (about 200 tall to the ear tips at s=1; the bushy tail reaches out to about x+130 on its right).
+// tail = sway of the tail (-1..1), tilt = head tilt in degrees, ear = ears fold back a little (0..1, shy),
+// asleep = closed eyes.
+function fox(o={}){
+  const e=o.eye==null?1:o.eye, tl=o.tail||0, tilt=o.tilt||0, ea=clamp(o.ear||0)*14;
+  const C='#F27A2E', D='#D9601C', W='#FFF6EC', K='#5a3418';
+  const eye=x=>o.asleep
+    ?`<path d="M${x-8},-122 Q${x},-114 ${x+8},-122" stroke="#2b1d12" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+    :`<g transform="translate(${x},-122) scale(1,${e})"><circle r="7.5" fill="#2b1d12"/><circle cx="2.4" cy="-2.6" r="2.6" fill="#fff"/></g>`;
+  const ear=(sx,r)=>`<g transform="rotate(${r} ${sx*30} -140)"><path d="M${sx*48},-130 L${sx*46},-196 L${sx*8},-150 Z" fill="${C}"/>
+    <path d="M${sx*40},-142 L${sx*42},-180 L${sx*18},-153 Z" fill="${W}"/><path d="M${sx*46.6},-176 L${sx*46},-196 L${sx*30},-178 Z" fill="${K}"/></g>`;
+  return `
+  <g transform="rotate(${tl*12} 30 -30)">
+    <ellipse cx="74" cy="-68" rx="30" ry="66" fill="${C}" transform="rotate(34 74 -68)"/>
+    <ellipse cx="102" cy="-112" rx="20" ry="24" fill="${W}" transform="rotate(34 102 -112)"/>
+  </g>
+  <ellipse cx="-22" cy="-6" rx="19" ry="10" fill="${K}"/><ellipse cx="22" cy="-6" rx="19" ry="10" fill="${K}"/>
+  <ellipse cx="0" cy="-46" rx="44" ry="44" fill="${C}"/>
+  <ellipse cx="0" cy="-40" rx="25" ry="30" fill="${W}"/>
+  <g transform="rotate(${tilt} 0 -80)">
+  ${ear(-1,-ea)}${ear(1,ea)}
+  <ellipse cx="0" cy="-116" rx="52" ry="42" fill="${C}"/>
+  <path d="M-52,-112 Q-30,-112 -14,-100 Q0,-88 14,-100 Q30,-112 52,-112 Q46,-80 0,-76 Q-46,-80 -52,-112Z" fill="${W}"/>
+  ${eye(-20)}${eye(20)}
+  <ellipse cx="0" cy="-102" rx="8" ry="6" fill="#2b1d12"/><ellipse cx="-2" cy="-104" rx="2.4" ry="1.6" fill="#fff" opacity=".8"/>
+  <path d="M0,-96 Q-6,-88 -11,-92 M0,-96 Q6,-88 11,-92" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="-33" cy="-100" r="8" fill="#FF9AA2" opacity=".75"/><circle cx="33" cy="-100" r="8" fill="#FF9AA2" opacity=".75"/>
+  </g>`;
+}

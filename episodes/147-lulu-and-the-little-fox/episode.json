@@ -1,0 +1,32 @@
+{
+  "number": 147,
+  "slug": "lulu-and-the-little-fox",
+  "format": "story",
+  "ages": "3-6",
+  "title": "Lulu and the Little Fox | Bedtime Story for Kids",
+  "description": "Lulu and Bunny play ball. Who is behind the bush? It is Little Fox, and she is a bit shy.\nLulu asks: do you want to play? Yes, please! The three friends bounce the ball and hop, hop, hop.\nThe sun goes down and the new friends sleep under the stars.\nA calm bedtime story for children aged 3 to 6.",
+  "duration": 54,
+  "seed": 147,
+  "lullaby_from": 47.0,
+  "sfx": [
+    {"t": 0.4, "type": "pop"},
+    {"t": 6.4, "type": "boing_low"},
+    {"t": 7.1, "type": "boing_high"},
+    {"t": 9.7, "type": "boing_high"},
+    {"t": 14.7, "type": "sparkle"},
+    {"t": 20.6, "type": "pop"},
+    {"t": 26.6, "type": "boing_high"},
+    {"t": 29.9, "type": "boing_high"},
+    {"t": 32.4, "type": "boing_high"},
+    {"t": 34.6, "type": "boing_high"},
+    {"t": 35.6, "type": "boing_low"},
+    {"t": 36.6, "type": "boing_low"},
+    {"t": 37.6, "type": "boing_low"},
+    {"t": 38.4, "type": "boing_high"},
+    {"t": 39.2, "type": "boing_high"},
+    {"t": 40.0, "type": "boing_high"},
+    {"t": 44.4, "type": "sparkle"},
+    {"t": 50.8, "type": "pop"}
+  ],
+  "check_times": [2.5, 3.0, 4.8, 6.5, 7.5, 9.0, 10.0, 12.0, 14.0, 15.0, 16.5, 18.0, 19.5, 21.0, 22.5, 24.5, 27.0, 28.5, 30.5, 32.8, 34.0, 35.9, 36.9, 37.9, 38.7, 39.5, 40.3, 43.0, 45.5, 49.0, 52.5]
+}
