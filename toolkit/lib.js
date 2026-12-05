@@ -2638,3 +2638,42 @@ function partyHat(x,y,s=1,col='#7B5CFF'){
   <path d="M${-w},0 A${w},16 0 0 0 ${w},0" stroke="#FFD23F" stroke-width="8" fill="none"/>
   <circle cx="0" cy="${-h-8}" r="16" fill="#FF9F1C"/><circle cx="-5" cy="${-h-13}" r="5" fill="#fff" opacity=".6"/></g>`;
 }
+
+/* ---------- episode 146: a kangaroo and her joey ---------- */
+// kangaroo({eye, ear, joey, tuck, arm}): friendly tan kangaroo standing upright, facing right, origin at
+// its feet (about 270 tall to the ear tips at s=1; the tail reaches back to x-165 on the ground, the
+// snout to x+110). ear = ear wiggle in degrees, joey = 0..1 a baby joey's head rises out of the pouch,
+// tuck = 0..1 lifts the tail off the ground and tips the body forward (use it at the top of a hop),
+// arm = little arm wave in degrees.
+function kangaroo(o={}){
+  const e=o.eye==null?1:o.eye, ea=o.ear||0, jy=clamp(o.joey||0), tk=clamp(o.tuck||0), am=o.arm||0;
+  const C='#D9935A', D='#B87440', L='#F4D2A6', P='#F7A8BE';
+  const eye=`<g transform="translate(66,-206) scale(1,${e})"><circle r="7" fill="#2b1d12"/><circle cx="2.3" cy="-2.5" r="2.5" fill="#fff"/></g>`;
+  const ear=(x,y,a)=>`<g transform="rotate(${a} ${x} ${y+26})"><ellipse cx="${x}" cy="${y}" rx="12" ry="30" fill="${C}"/><ellipse cx="${x+1}" cy="${y+3}" rx="6" ry="20" fill="${P}"/></g>`;
+  // the joey's little head, drawn behind the front lip of the pouch
+  const jh=jy>0?`<g transform="translate(34,${-74-34*jy})">
+    <ellipse cx="-6" cy="-24" rx="6" ry="13" fill="${C}" transform="rotate(-12 -6 -24)"/><ellipse cx="6" cy="-25" rx="6" ry="13" fill="${C}" transform="rotate(14 6 -25)"/>
+    <circle cx="0" cy="0" r="19" fill="${C}"/><ellipse cx="16" cy="5" rx="11" ry="8" fill="${C}"/>
+    <ellipse cx="25" cy="3" rx="3.5" ry="2.5" fill="#2b1d12"/>
+    <circle cx="6" cy="-4" r="4.5" fill="#2b1d12"/><circle cx="7.5" cy="-5.5" r="1.6" fill="#fff"/>
+    <circle cx="4" cy="8" r="4.5" fill="#FF9AA2" opacity=".75"/></g>`:'';
+  return `
+  <g transform="rotate(${-14*tk} -20 -60)"><path d="M-24,-88 Q-92,-40 -162,-10 Q-170,0 -156,2 Q-84,-8 -6,-46 Z" fill="${D}"/></g>
+  <ellipse cx="34" cy="-9" rx="52" ry="10" fill="${D}"/>
+  <g transform="rotate(${10*tk} 0 -40)">
+  <ellipse cx="-6" cy="-58" rx="50" ry="52" fill="${C}"/>
+  <ellipse cx="22" cy="-9" rx="54" ry="11" fill="${C}"/>
+  <ellipse cx="14" cy="-112" rx="48" ry="74" fill="${C}" transform="rotate(14 14 -112)"/>
+  <ellipse cx="30" cy="-104" rx="28" ry="52" fill="${L}" transform="rotate(14 30 -104)"/>
+  ${jh}
+  <path d="M6,-90 Q30,-98 56,-92 Q58,-60 32,-52 Q8,-56 6,-90 Z" fill="${L}"/>
+  <path d="M6,-90 Q30,-98 56,-92" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(${-am} 46 -140)"><path d="M46,-140 Q66,-128 70,-110" stroke="${C}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="71" cy="-108" r="8" fill="${D}"/></g>
+  ${ear(42,-244,-14-ea)}${ear(64,-246,12+ea)}
+  <ellipse cx="56" cy="-200" rx="36" ry="30" fill="${C}"/>
+  <ellipse cx="88" cy="-190" rx="26" ry="17" fill="${C}"/>
+  <ellipse cx="110" cy="-194" rx="6" ry="4.5" fill="#2b1d12"/>
+  <path d="M92,-180 Q99,-175 106,-181" stroke="#6B4226" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="68" cy="-186" r="8" fill="#FF9AA2" opacity=".75"/>
+  ${eye}</g>`;
+}

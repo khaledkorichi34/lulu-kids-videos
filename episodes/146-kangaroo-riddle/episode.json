@@ -1,0 +1,32 @@
+{
+  "number": 146,
+  "slug": "kangaroo-riddle",
+  "format": "curious",
+  "ages": "6-10",
+  "title": "Who Am I? A Hopping Animal Riddle with Lulu | Riddle for Kids",
+  "description": "Lulu the little duck has a new riddle for you!\nRead three clues and guess who hides behind the bush.\nThen meet a baby joey in its mum's pouch and see how a kangaroo uses its strong tail.\nA gentle riddle video for children aged 6 to 10.",
+  "duration": 66,
+  "seed": 146,
+  "lullaby_from": null,
+  "sfx": [
+    {"t": 0.3, "type": "sparkle"},
+    {"t": 2.3, "type": "boing_high"},
+    {"t": 7.9, "type": "ding"},
+    {"t": 14.4, "type": "ding"},
+    {"t": 21.0, "type": "boing_low"},
+    {"t": 25.3, "type": "pop"},
+    {"t": 25.9, "type": "pop"},
+    {"t": 26.5, "type": "pop"},
+    {"t": 31.6, "type": "boing_low"},
+    {"t": 32.25, "type": "boing_low"},
+    {"t": 32.9, "type": "sparkle"},
+    {"t": 38.9, "type": "pop"},
+    {"t": 41.3, "type": "boing_low"},
+    {"t": 41.95, "type": "boing_low"},
+    {"t": 42.6, "type": "boing_low"},
+    {"t": 53.9, "type": "ding"},
+    {"t": 61.4, "type": "boing_high"},
+    {"t": 62.2, "type": "boing_high"}
+  ],
+  "check_times": [2.6, 8.5, 15.0, 21.5, 27.0, 31.4, 32.0, 33.5, 40.0, 42.0, 47.0, 49.2, 50.5, 55.0, 58.0, 61.7, 63.0]
+}
