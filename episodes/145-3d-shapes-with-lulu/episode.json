@@ -1,0 +1,115 @@
+{
+  "number": 145,
+  "slug": "3d-shapes-with-lulu",
+  "format": "learning",
+  "ages": "3-7",
+  "title": "3D Shapes with Lulu | Learn Shapes for Kids",
+  "description": "Lulu the little duck meets four 3D shapes: a sphere, a cube, a cone and a cylinder.\nA ball is a sphere, a present box is a cube, a party hat is a cone and a drum is a cylinder.\nA gentle shapes video for children aged 3 to 7.",
+  "duration": 45,
+  "seed": 145,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 1.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 2.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 5.6,
+      "type": "pop"
+    },
+    {
+      "t": 7.9,
+      "type": "boing_low"
+    },
+    {
+      "t": 8.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 13.6,
+      "type": "pop"
+    },
+    {
+      "t": 15.2,
+      "type": "pop"
+    },
+    {
+      "t": 16.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 21.6,
+      "type": "pop"
+    },
+    {
+      "t": 23.2,
+      "type": "pop"
+    },
+    {
+      "t": 24.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 26.5,
+      "type": "sparkle"
+    },
+    {
+      "t": 29.6,
+      "type": "pop"
+    },
+    {
+      "t": 31.2,
+      "type": "pop"
+    },
+    {
+      "t": 34.8,
+      "type": "boing_low"
+    },
+    {
+      "t": 35.4,
+      "type": "boing_low"
+    },
+    {
+      "t": 36.0,
+      "type": "boing_low"
+    },
+    {
+      "t": 37.4,
+      "type": "pop"
+    },
+    {
+      "t": 38.0,
+      "type": "pop"
+    },
+    {
+      "t": 38.6,
+      "type": "pop"
+    },
+    {
+      "t": 39.2,
+      "type": "pop"
+    },
+    {
+      "t": 40.6,
+      "type": "sparkle"
+    }
+  ],
+  "check_times": [
+    2.0,
+    3.1,
+    8.7,
+    11.0,
+    16.6,
+    19.0,
+    24.6,
+    27.5,
+    35.0,
+    36.5,
+    41.0,
+    43.5
+  ]
+}

@@ -2576,3 +2576,65 @@ function swing(px,py,L,ang=0,rider=''){
   <path d="M5,${-L} L5,2" stroke="#D2AC72" stroke-width="7" stroke-linecap="round"/>
   <circle cx="5" cy="${-L}" r="7" fill="#8A5A33"/></g></g>`;
 }
+
+/* ---------- 3D shapes (episode 145) ---------- */
+// solid(name,x,y,r,col,g,rot): a flat-shaded 3D shape centred at (x,y), about 2r wide and 2r tall.
+// name = 'sphere' | 'cube' | 'cone' | 'cylinder'. g = grow 0..1, rot = tilt in degrees.
+// The lit side is the top left; the darker side is the right / bottom.
+function solid(name,x,y,r,col,g=1,rot=0){
+  if(g<=0)return '';
+  const D=mix(col,'#000000',.2), L=mix(col,'#FFFFFF',.35);
+  let a='';
+  if(name==='sphere'){
+    a=`<circle r="${r}" fill="${col}"/>
+    <path d="M${r*.94},${-r*.34} A${r},${r} 0 0 1 ${-r*.7},${r*.71} A${r*1.05},${r*1.05} 0 0 0 ${r*.94},${-r*.34} Z" fill="${D}"/>
+    <ellipse cx="${-r*.36}" cy="${-r*.4}" rx="${r*.26}" ry="${r*.17}" fill="#fff" opacity=".55" transform="rotate(-35 ${-r*.36} ${-r*.4})"/>`;
+  }else if(name==='cube'){
+    const s=r*1.25, d=r*.42, x0=-r*.85, y0=-r*.55;
+    a=`<path d="M${x0},${y0} L${x0+d},${y0-d} L${x0+s+d},${y0-d} L${x0+s},${y0} Z" fill="${L}"/>
+    <path d="M${x0+s},${y0} L${x0+s+d},${y0-d} L${x0+s+d},${y0+s-d} L${x0+s},${y0+s} Z" fill="${D}"/>
+    <rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="${col}"/>
+    <rect x="${x0+s*.12}" y="${y0+s*.12}" width="${s*.28}" height="${s*.1}" rx="${s*.05}" fill="#fff" opacity=".4"/>`;
+  }else if(name==='cone'){
+    const w=r*.8, by=r*.72, ry=r*.24;
+    a=`<path d="M0,${-r} L${w},${by} A${w},${ry} 0 0 1 ${-w},${by} Z" fill="${col}"/>
+    <path d="M0,${-r} L${w},${by} A${w},${ry} 0 0 1 ${w*.25},${by+ry*.97} Z" fill="${D}"/>
+    <path d="M-4,${-r*.7} L${-w*.42},${by*.55} L${-w*.3},${by*.6} Z" fill="#fff" opacity=".4"/>`;
+  }else{
+    const w=r*.72, top=-r*.78, bot=r*.78, ry=r*.24;
+    a=`<path d="M${-w},${top} L${-w},${bot} A${w},${ry} 0 0 0 ${w},${bot} L${w},${top} Z" fill="${col}"/>
+    <path d="M${w*.35},${top} L${w*.35},${bot+ry*.94} A${w},${ry} 0 0 0 ${w},${bot} L${w},${top} Z" fill="${D}"/>
+    <ellipse cx="0" cy="${top}" rx="${w}" ry="${ry}" fill="${L}"/>
+    <rect x="${-w*.7}" y="${top+ry*1.6}" width="${w*.18}" height="${(bot-top)*.55}" rx="${w*.09}" fill="#fff" opacity=".35"/>`;
+  }
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${g})">${a}</g>`;
+}
+// giftBox(x,y,s,col,rib): a cube-shaped present seen a little from above and the right, standing on the
+// ground (origin at the bottom centre of its front face, about 190 wide and 200 tall at s=1, bow included).
+function giftBox(x,y,s=1,col='#3FA9F5',rib='#FFD23F'){
+  const w=150, d=40, D=mix(col,'#000000',.2), L=mix(col,'#FFFFFF',.3);
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M${-w/2},${-w} L${-w/2+d},${-w-d} L${w/2+d},${-w-d} L${w/2},${-w} Z" fill="${L}"/>
+  <path d="M${w/2},${-w} L${w/2+d},${-w-d} L${w/2+d},${-d} L${w/2},0 Z" fill="${D}"/>
+  <rect x="${-w/2}" y="${-w}" width="${w}" height="${w}" fill="${col}"/>
+  <rect x="-12" y="${-w}" width="24" height="${w}" fill="${rib}"/>
+  <path d="M${d/2-12},${-w-d/2} L${d/2+12},${-w-d/2} L${12},${-w} L${-12},${-w} Z" fill="${mix(rib,'#000000',.1)}"/>
+  <path d="M${-w/2+d/2},${-w-d/2} L${w/2+d/2},${-w-d/2} L${w/2+d/2},${-w-d/2+10} L${-w/2+d/2},${-w-d/2+10} Z" fill="${rib}" opacity=".9"/>
+  <ellipse cx="${d/2-24}" cy="${-w-d/2-14}" rx="26" ry="15" fill="${rib}" transform="rotate(-20 ${d/2-24} ${-w-d/2-14})"/>
+  <ellipse cx="${d/2+24}" cy="${-w-d/2-14}" rx="26" ry="15" fill="${rib}" transform="rotate(20 ${d/2+24} ${-w-d/2-14})"/>
+  <circle cx="${d/2}" cy="${-w-d/2-10}" r="11" fill="${mix(rib,'#000000',.12)}"/>
+  <rect x="${-w/2+12}" y="${-w+12}" width="40" height="12" rx="6" fill="#fff" opacity=".35"/></g>`;
+}
+// partyHat(x,y,s,col): a cone-shaped party hat with dots and a pompom, origin at the middle of its
+// round bottom edge (about 110 wide and 170 tall at s=1). On Lulu: inside place(), partyHat(42,-146,.42)
+// sits it on her head.
+function partyHat(x,y,s=1,col='#7B5CFF'){
+  const w=55, h=150, D=mix(col,'#000000',.2);
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M0,${-h} L${w},0 A${w},16 0 0 1 ${-w},0 Z" fill="${col}"/>
+  <path d="M0,${-h} L${w},0 A${w},16 0 0 1 ${w*.25},15.5 Z" fill="${D}"/>
+  <circle cx="-12" cy="-40" r="8" fill="#FFD23F"/><circle cx="14" cy="-78" r="7" fill="#FF5D8F"/>
+  <circle cx="-4" cy="-110" r="5.5" fill="#19B8A6"/><circle cx="22" cy="-20" r="7" fill="#19B8A6"/>
+  <path d="M${-w},0 A${w},16 0 0 0 ${w},0" stroke="#FFD23F" stroke-width="8" fill="none"/>
+  <circle cx="0" cy="${-h-8}" r="16" fill="#FF9F1C"/><circle cx="-5" cy="${-h-13}" r="5" fill="#fff" opacity=".6"/></g>`;
+}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 145 - 3D Shapes with Lulu: sphere, cube, cone, cylinder.
+   Each scene: the shape name pops in, a solid shape appears on the left, then a thing with
+   that shape appears on the right: a ball (rolls in), a present box, a party hat (one lands on
+   Lulu's head), a drum (Lulu taps the beat). Ending: all four shapes with their names. */
+// TIMING-START
+const SC=[0,5,13,21,29,37,45];
+const DUR=SC[SC.length-1];
+// TIMING-END
+const INK='#2D2A6E', ORG='#FF9F1C', PINK='#FF5D8F', TEAL='#19B8A6';
+const SH=[
+  {name:'sphere',  col:'#FF5D8F', c2:'A ball is a sphere!',     c3:'It is round. It can roll.'},
+  {name:'cube',    col:'#3FA9F5', c2:'This box is a cube!',     c3:'It has six flat sides.'},
+  {name:'cone',    col:'#7B5CFF', c2:'A party hat is a cone!',  c3:'It has a point on top.'},
+  {name:'cylinder',col:'#FF9F1C', c2:'A drum is a cylinder!',   c3:'Its ends are flat circles.'}
+];
+const Wc=s=>s[0].toUpperCase()+s.slice(1);
+const TX=860;
+
+function lulu(x,t,j,wing=0,s=.85,extra=''){
+  return shadow(x,522,50*s/.85,-j.y)+place(x,520+j.y,duck({eye:blink(t,.3),wing})+extra,{s,sx:j.sx,sy:j.sy});
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<8;k++){const q=lt-(t0+k*.45);if(q>0){const y=600-q*110,x=[60,1220,90,1195,70,1215][k%6]+12*Math.sin(q*2+k),o=clamp((y-330)/120)*clamp(q*3)*.9;
+    if(y>330)s+=heart(x,y,1+(k%3)*.25,[PINK,ORG,'#FFFFFF'][k%3],o);}}
+  return s;
+}
+// the thing on the right for scene k
+function thing(k,lt){
+  if(k===0){
+    // the ball rolls in from the right, then rolls a little and back in the last part
+    const r=95;
+    let x=lerp(1400,TX,eout(prog(lt,2.0,3.0)));
+    if(lt>5.6)x=TX+90*Math.sin(Math.PI*prog(lt,5.6,7.4));
+    if(lt<2.0)return '';
+    return shadow(x,522,80)+ball(x,520,r,((x-TX)/r)*57.3);
+  }
+  const g=back(prog(lt,2.2,2.65));
+  if(g<=0)return '';
+  const gr=a=>`<g transform="translate(${TX},520) scale(${g}) translate(${-TX},-520)">${a}</g>`;
+  if(k===1)return gr(shadow(TX+20,522,110)+giftBox(TX-20,520,1.15,'#3FA9F5','#FFD23F'));
+  if(k===2)return gr(shadow(TX,522,80)+partyHat(TX,505,1.35,'#7B5CFF'));
+  const hits=[5.8,6.4,7.0];let ht=9;hits.forEach(h=>{if(lt>=h)ht=lt-h;});
+  return gr(shadow(TX,522,110)+drum(TX,520,1.25,ht));
+}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',o={noClouds:true};
+  if(i===0){
+    o.noSun=true;
+    const j=jumps(lt,[1.6,2.6],.6,26);
+    props=shadow(640,522,50)+ball(640,520,50,0)+shadow(790,522,70)+giftBox(780,520,.5,'#3FA9F5','#FFD23F')
+      +shadow(930,522,40)+partyHat(930,512,.6,'#7B5CFF')+shadow(1080,522,60)+drum(1080,520,.62);
+    chars=lulu(400,t,j,lt>1.5?28*Math.abs(Math.sin(lt*10)):0,1.0);
+    pops=pop('3D Shapes with',640,128,84,INK,lt,.3)+pop(LULU,640,250,130,PINK,lt,.7,-3);
+    cap=caption("Shapes you can hold!",lt,1.6);
+  }else if(i<=SH.length){
+    const k=i-1, S=SH[k];
+    const g1=back(prog(lt,.6,1.0));
+    const wob=lt>1?Math.sin(lt*2)*4:0;
+    props+=solid(S.name,420,335,95,S.col,g1,wob);
+    props+=thing(k,lt);
+    if(lt>2.3&&lt<3.0)props+=sparkle(TX+120,250,.7,1-prog(lt,2.3,3.0));
+    // Lulu: jumps when the thing is named; in the cone scene a little party hat lands on her head
+    let extra='';
+    if(k===2&&lt>5.5){const hg=back(prog(lt,5.5,5.9));extra=`<g transform="translate(42,-146) scale(${hg}) translate(-42,146)">${partyHat(42,-146,.42,'#FF5D8F')}</g>`;}
+    const jt=k===3?[5.8,6.4,7.0]:[3.4,4.2];
+    const j=jumps(lt,jt,.5,k===3?14:24);
+    chars=lulu(150,t,j,lt>3.3?28*Math.abs(Math.sin(lt*10)):0,.85,extra);
+    if(k===2&&lt>5.5&&lt<6.2)chars+=sparkle(186,330,.5,1-prog(lt,5.5,6.2));
+    pops=pop(Wc(S.name),640,165,120,S.col,lt,.3,-2);
+    cap=lt<3.0?caption(`This is a ${S.name}.`,lt,.5):lt<5.5?caption(S.c2,lt,3.0):caption(S.c3,lt,5.5);
+  }else{
+    const XS=[200,460,800,1050];
+    props+=hearts(lt,4.2);
+    SH.forEach((S,k)=>{
+      const t0=.4+k*.6, g=back(prog(lt,t0,t0+.4));
+      const bob=lt>t0+.5?jumps(lt,[4.6+k*.15],.5,18).y:0;
+      props+=solid(S.name,XS[k],275+bob,62,S.col,g,0);
+      if(g>0)props+=label(Wc(S.name),XS[k],390,42,INK);
+    });
+    const j=jumps(lt,[4.4,5.3],.55,22);
+    chars=lulu(640,t,j,lt>4.3?28*Math.abs(Math.sin(lt*10)):0,.55);
+    pops=pop('Well done!',640,150,100,ORG,lt,3.6,-3);
+    cap=caption('Sphere, cube, cone, cylinder!',lt,.4);
+  }
+  svg.innerHTML=bg(t,0,'',o)+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=`<defs>${skyGrad('g','#4DB9FF','#DDF5FF')}${CLIP}</defs><rect width="1280" height="720" fill="url(#g)"/>`;
+  s+=`<path d="M0,500 Q300,410 640,480 T1280,470 L1280,720 L0,720Z" fill="#9ADB6F"/>`;
+  s+=`<path d="M0,580 Q380,510 760,565 T1280,550 L1280,720 L0,720Z" fill="#6CC24A"/>`;
+  s+=shadow(190,662,120)+place(190,658,duck({wing:24})+partyHat(42,-146,.42,'#FF5D8F'),{s:1.6});
+  s+=shadow(470,662,60)+ball(470,658,62,0);
+  s+=shadow(690,662,80)+giftBox(680,658,.75,'#3FA9F5','#FFD23F');
+  s+=shadow(890,662,50)+partyHat(890,648,.9,'#7B5CFF');
+  s+=shadow(1110,662,100)+drum(1110,658,1.0);
+  s+=label('3D Shapes with',640,150,90,INK,-2)+label(LULU,640,290,130,PINK,3);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
