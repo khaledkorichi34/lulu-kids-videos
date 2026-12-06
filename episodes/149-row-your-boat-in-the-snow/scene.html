@@ -1,0 +1,120 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script src="../../toolkit/rhymes.js"></script>
+<script>
+/* Episode 149 - Row, Row, Row Your Boat on a snowy winter river (sing-along).
+   Verse 1: Lulu (woolly hat) rows with Little Penguin while soft snow falls; a big sparkly snowflake
+   twirls on every "merrily"; Penguin dreams of sliding on the snow on "Life is but a dream".
+   Verse 2: Little Fox trots along the snowy bank and sits to listen.
+   Verse 3: the snow stops and the sun comes out. Ending: everyone waves, "Bye-bye, snowy river!" */
+const BPM=96, START=5.0;
+const LINES=rhymeTimes(RHYMES.row,START,3,4,BPM);
+const END=rhymeEnd(LINES);
+const DUR=61, SC=[0,DUR];
+const SPB=60/BPM;
+const V2=LINES[4].t0, V3=LINES[8].t0;
+const WATER=470, BX=600, BANK=468;
+const FL_X=[300,520,800,1000], FL_Y=[230,190,210,240];
+
+// seeded falling snow (fixed positions, no randomness)
+const FLAKES=[];{let s=149;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  for(let k=0;k<34;k++)FLAKES.push([r()*1320-20,r()*620,22+r()*20,.25+r()*.25,r()*6,r()*360]);}
+function snowfall(t,o){
+  if(o<=0)return '';let s='';
+  for(const [x0,y0,v,sc,ph,r0] of FLAKES){
+    const y=((y0+t*v)%640)-30, x=x0+14*Math.sin(t*.8+ph);
+    const fade=o*(1-clamp((y-470)/110));
+    if(fade<=0)continue;
+    s+=snowflake(x.toFixed(1),y.toFixed(1),sc,(r0+t*30)%360,fade.toFixed(2));
+  }
+  return s;
+}
+// a big sparkly snowflake twirls and shines: u = 0..1 since it appeared
+function bigFlake(x,y,u){
+  const o=Math.sin(Math.PI*clamp(u)), s=.4+1.4*o;
+  return `<circle cx="${x}" cy="${y}" r="${(34*o).toFixed(1)}" fill="#fff" opacity="${(o*.35).toFixed(2)}"/>`
+    +snowflake(x,y+20*u,s.toFixed(2),u*120,o.toFixed(2))+sparkle(x+34,y-26,.6*o,o)+sparkle(x-30,y+30,.45*o,o);
+}
+
+function render(t){
+  const singing=t>START-.4&&t<END+.3;
+  const p=t<END+.5?beatPulse(LINES,t):0;
+  const flow=singing?1:(t<START?prog(t,1,START-.4):1-.7*prog(t,END,END+2));
+  const by=585+4*Math.sin(t*2.1);
+  const sunU=eio(prog(t,V3-1,V3+4));
+  const snowO=1-prog(t,V3-1,V3+3);
+  const bye=t>END+.6, wv=bye?Math.sin((t-END)*6):0;
+  let behind='',bank='',far='',air='',chars='',front='',sky='',pops='',cap='';
+
+  // winter sky: a pale wash, soft clouds; in verse 3 the clouds drift apart and the sun comes out
+  behind+=`<rect width="1280" height="720" fill="#EAF2FA" opacity="${(.45*(1-sunU*.6)).toFixed(2)}"/>`;
+  if(sunU>0)behind+=`<g opacity="${sunU.toFixed(2)}">${sun(t,1150,100+60*(1-sunU))}</g>`;
+  behind+=cloud(170+12*Math.sin(t*.3)-90*sunU,96,.8,1)+cloud(700+10*Math.sin(t*.25),70,.6,.9)+cloud(1080+170*sunU,92,.9,1-sunU);
+
+  // the far snowy bank: two winter trees and a friendly snowman
+  bank+=winterTree(80,BANK+4,.6)+winterTree(1185,BANK+4,.52);
+  bank+=place(1035,BANK,snowman({eye:blink(t,1.2),arm:bye?.5+.5*wv:(t>V3+3?.4*p:0)}),{s:.5});
+
+  // verse 2: Little Fox trots in along the bank and sits to listen, wagging her tail
+  if(t>V2-3){
+    const u=eio(prog(t,V2-3,V2+1)), hop=u<1?Math.abs(Math.sin((t-V2)*7))*10:(bye?Math.abs(Math.sin((t-END)*5))*14:4*p);
+    far+=place(lerp(-120,235,u),BANK-hop,fox({eye:blink(t,.6),tail:Math.sin(t*4),tilt:u<1?0:5*Math.sin(t*1.3)}),{s:.5});
+  }
+
+  // falling snow (behind the characters), stops in verse 3
+  air+=snowfall(t,snowO);
+  // a big sparkly snowflake on every "merrily"
+  for(const Lx of LINES)if(Lx.index===2){
+    [0,3,6,9].forEach((wi,k)=>{const u=(t-Lx.words[wi].t0)/1.1;if(u<0||u>1)return;air+=bigFlake(FL_X[k],FL_Y[k],u);});
+  }
+
+  // Lulu rows, one stroke every one and a half beats; Little Penguin sits at the back and flaps
+  const ph=singing?2*Math.PI*(t-START)/(3*SPB):0;
+  const row=Math.sin(ph)*flow;
+  const oa=38+16*row;
+  const lw=bye?Math.sin((t-END)*6)*28*prog(t,END+.6,END+1):0;
+  chars+=boatBack(BX,by);
+  chars+=place(BX-150,by-36-5*p,penguin({eye:blink(t,2.2),flap:bye?.6+.4*wv:.5*p}),{s:.62,rot:2*Math.sin(t*1.6)});
+  chars+=place(BX+10,by-58-5*p,duck({eye:blink(t,0),wing:bye?-60+lw:-10-22*row})+woollyHat(42,-138,.62,'#FF5D8F'),{s:.95,rot:3*row});
+  front+=boatFront(BX,by)+oar(BX+138,by-66,oa);
+  const bladeX=BX+138+100*Math.sin(oa*Math.PI/180);
+  front+=`<ellipse cx="${bladeX.toFixed(1)}" cy="${by+14}" rx="${30+10*row}" ry="7" fill="#fff" opacity="${(.5*flow).toFixed(2)}"/>`;
+  for(let k=0;k<3;k++){const q=((t*.9+k/3)%1);front+=`<path d="M${BX-220-q*140},${by-4+q*10} q-20,-6 -40,0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="${((1-q)*.6*flow).toFixed(2)}"/>`;}
+
+  // a dream bubble on "Life is but a dream": Penguin dreams of sliding on the snow
+  for(const Lx of LINES)if(Lx.index===3&&t>=Lx.t0-.2&&t<Lx.t1+.7){
+    const o=prog(t,Lx.t0-.2,Lx.t0+.3)*(1-prog(t,Lx.t1+.1,Lx.t1+.7));
+    const q=((t-Lx.t0)/2.2)%1, sx=lerp(338,428,eio(q<.8?q/.8:1));
+    sky+=`<g opacity="${o.toFixed(2)}"><circle cx="470" cy="420" r="9" fill="#fff"/><circle cx="452" cy="384" r="14" fill="#fff"/>
+      <ellipse cx="420" cy="250" rx="112" ry="78" fill="#fff"/><ellipse cx="420" cy="250" rx="98" ry="64" fill="#DDEFFF"/>
+      <path d="M326,272 Q420,262 514,280 L510,296 Q420,316 330,296 Z" fill="#fff"/>
+      ${place(sx,282-60*.4,penguin({}),{s:.4,rot:90})}${sparkle(370,212,.7)}${sparkle(474,218,.6)}</g>`;
+  }
+
+  // title card, then the words of the song, then bye-bye
+  const to=1-prog(t,3.9,4.5);
+  if(to>0)pops=`<g opacity="${to}">`+pop('Row, Row, Row',640,165,96,'#FF5D8F',t,.4,-2,'#fff')+pop('Your Boat',640,285,112,'#1B7FD6',t,1.0,2,'#fff')+`</g>`;
+  cap=t<END+.6?karaoke(LINES,t,'#1B7FD6'):caption('Bye-bye, snowy river!',t-END,.6);
+
+  svg.innerHTML=bg(t,0,behind,{noFlowers:true,noClouds:true,noSun:true})+snowHills(1,0)+bank+stream(t,WATER,0,38*flow+6)+far+air+chars+front+sky+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let behind=`<rect width="1280" height="720" fill="#EAF2FA" opacity=".45"/>`+cloud(170,96,.8,1)+cloud(1080,92,.9,1);
+  let s=bg(0,0,behind,{noFlowers:true,noClouds:true,noSun:true})+snowHills(1,0);
+  s+=winterTree(80,BANK+4,.6)+winterTree(1185,BANK+4,.52)+place(1035,BANK,snowman({arm:.6}),{s:.5});
+  s+=stream(0,WATER,0,0)+place(235,BANK,fox({tail:.4}),{s:.5});
+  s+=snowfall(3,1);
+  const by=590;
+  s+=boatBack(BX,by)+place(BX-150,by-36,penguin({flap:.5}),{s:.62})+place(BX+10,by-58,duck({wing:-20})+woollyHat(42,-138,.62,'#FF5D8F'),{s:.95});
+  s+=boatFront(BX,by)+oar(BX+138,by-66,40);
+  s+=label('Row, Row, Row',620,160,110,'#FF5D8F',-3,'#fff')+label('Your Boat',620,290,128,'#1B7FD6',-2,'#fff');
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
