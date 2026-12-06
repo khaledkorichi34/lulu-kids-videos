@@ -1,0 +1,26 @@
+{
+  "number": 150,
+  "slug": "lulu-says-sorry",
+  "format": "story",
+  "ages": "3-6",
+  "title": "Lulu Says Sorry | Bedtime Story for Kids",
+  "description": "On a snowy day Bunny makes a snowman. Lulu's ball rolls into it. Bump! Oh no!\nLulu says: I am sorry, Bunny. Let's fix it together! A carrot nose, and it is a happy snowman.\nThe friends sleep by their snowman under the moon.\nA calm bedtime story for children aged 3 to 6.",
+  "duration": 56,
+  "seed": 150,
+  "lullaby_from": 49.0,
+  "sfx": [
+    {"t": 0.4, "type": "pop"},
+    {"t": 8.4, "type": "pop"},
+    {"t": 9.2, "type": "pop"},
+    {"t": 12.8, "type": "boing_low"},
+    {"t": 14.0, "type": "boing_low"},
+    {"t": 15.1, "type": "boing_low"},
+    {"t": 32.5, "type": "boing_high"},
+    {"t": 33.5, "type": "ding"},
+    {"t": 38.6, "type": "boing_high"},
+    {"t": 38.8, "type": "sparkle"},
+    {"t": 43.4, "type": "sparkle"},
+    {"t": 52.6, "type": "sparkle"}
+  ],
+  "check_times": [2.5, 7.0, 10.0, 12.0, 13.5, 14.2, 14.6, 15.0, 16.0, 18.5, 21.0, 24.0, 27.5, 30.0, 31.5, 32.6, 33.0, 33.4, 34.5, 37.5, 38.2, 39.0, 40.5, 42.0, 44.0, 47.5, 51.0, 54.5]
+}
