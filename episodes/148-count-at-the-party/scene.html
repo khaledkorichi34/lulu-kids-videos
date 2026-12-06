@@ -1,0 +1,113 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 148 (clouds: one fixed cloud top right, none in the finale, so no cloud sits behind a number)
+   Episode 148 - Count at the Party with Lulu: 1 to 5.  Title, one scene per number, finale.
+   1 cake, 2 presents, 3 party hats, 4 balloons, 5 cupcakes (new cupcake prop in lib.js).
+   bg() without the sun and the small flowers, so nothing extra can be counted.
+   Lulu wears a party hat only in the title and the finale, never in the counting scenes. */
+const T0=.9, STEP=.7;
+const tcOf=N=>T0+(N-1)*STEP+1.0;
+const SC=[0,5];
+for(let N=1;N<=5;N++)SC.push(+(SC[SC.length-1]+tcOf(N)+3.0).toFixed(2));
+SC.push(+(SC[SC.length-1]+7.5).toFixed(2));
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const COL=['#FF5D8F','#3FA9F5','#7B5CFF','#FF9F1C','#19B8A6'];
+const NAMES=['1 cake','2 presents','3 party hats','4 balloons','5 cupcakes'];
+const G=530;
+const BG=(t,c=true)=>bg(t,0,c?cloud(1150+6*Math.sin(t*.4),86,.75,1):'',{noSun:true,noFlowers:true,noClouds:true});
+
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0+.1,t0+.4);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="27" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="36" fill="${NAVY}">${k+1}</text></g>`;
+}
+function lulu(x,lt,t,hops,h,s,wave,hat){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,56*s/.95,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0})+(hat?partyHat(42,-146,.42,'#FF5D8F'):''),{s,sx:j.sx,sy:j.sy});
+}
+function bun(x,lt,t,hops,h,s){
+  const j=jumps(lt,hops,.55,h);
+  return shadow(x,G+2,60*s,-j.y)+place(x,G+j.y,bunny({eye:blink(t,.5),ear:8*Math.sin(t*2)}),{s,sx:j.sx,sy:j.sy});
+}
+function kit(x,lt,t,hops,h,s){
+  const j=jumps(lt,hops,.55,h);
+  return shadow(x,G+2,58*s,-j.y)+place(x,G+j.y,kitten({eye:blink(t,.9),tail:Math.sin(t*2)}),{s,sx:j.sx,sy:j.sy,flip:true});
+}
+const BCOL=['#FF5D8F','#FFD23F','#3FA9F5','#19B8A6'];
+const ICE=[['#FFB3C7','#7EC8F5'],['#FFF3D6','#FF8FB1'],['#C9B6FF','#FFD23F'],['#FFE58A','#19B8A6'],['#A8E6CF','#FF9F1C']];
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',back0=BG(t,i<=5);
+  if(i===0){
+    props=balloon(1120,330,42,'#FF5D8F',1150,G)+balloon(1195,360,38,'#FFD23F',1150,G);
+    chars=kit(800,lt,t,[2.2],16,.8);
+    chars+=bun(1000,lt,t,[2.6],18,.75);
+    chars+=lulu(330,lt,t,[1.6,2.6],30,1.1,true,true);
+    pops=pop('Count at the Party',600,128,84,NAVY,lt,.3)+pop('with '+LULU,600,250,110,NAVY,lt,.7,-3);
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),380+k*130,676,92,COL[k],lt,1.5+k*.3,(k%2?4:-4));
+  }else if(i<=5){
+    const N=i, col=COL[N-1], tc=tcOf(N);
+    const grow=k=>lt>T0+k*STEP?back(prog(lt,T0+k*STEP,T0+k*STEP+.35)):0;
+    const cheer=k=>jumps(lt,[tc+.2+k*.06],.55,22);
+    chars=lulu(200,lt,t,[tc+.2],12,.85,lt>tc,false);
+    pops=pop(String(N),200,300,290,col,lt,.3,-4);
+    for(let k=0;k<N;k++){
+      const tk=T0+k*STEP, g=grow(k);
+      if(g<=0)continue;
+      const j=cheer(k);
+      if(N===1){
+        props+=cake(800,G+j.y*.5,1.5*g);
+        pops+=badge(800,280,k,col,lt,tk);
+      }else if(N===2){
+        const x=[660,940][k];
+        props+=giftBox(x,G+j.y*.5,.95*g,['#3FA9F5','#FF5D8F'][k],['#FFD23F','#FFFFFF'][k]);
+        pops+=badge(x+19,290,k,col,lt,tk);
+      }else if(N===3){
+        const x=[620,820,1020][k];
+        props+=partyHat(x,G+j.y*.6,.85*g,['#7B5CFF','#FF5D8F','#19B8A6'][k]);
+        pops+=badge(x,322,k,col,lt,tk);
+      }else if(N===4){
+        const x=[600,740,890,1030][k], y=[330,280,280,330][k];
+        props+=balloon(x,y+j.y*.5,50*g,BCOL[k],815,G);
+        pops+=badge(x,y-100,k,col,lt,tk);
+      }else{
+        const x=[580,690,800,910,1020][k];
+        props+=cupcake(x,G+j.y*.5,.85*g,ICE[k][0],ICE[k][1]);
+        pops+=badge(x,378,k,col,lt,tk);
+      }
+    }
+    if(N===4)props=`<circle cx="815" cy="${G}" r="9" fill="#9C6B3F"/>`+props;
+    cap=caption(NAMES[N-1],lt,tc-.2);
+  }else{
+    props=balloon(430,360,40,'#3FA9F5',455,G)+balloon(490,385,36,'#FF5D8F',455,G);
+    props+=cake(660,G,1.15);
+    chars=kit(860,lt,t,[4.0,5.1],18,.75);
+    chars+=bun(1060,lt,t,[4.4,5.5],18,.75);
+    chars+=lulu(200,lt,t,[3.5,4.6,5.7],30,1.0,true,true);
+    const X=[180,400,620,840,1080];
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),X[k],215,170,COL[k],lt,.4+k*.5,(k%2?5:-5));
+    cap=caption('Great counting!',lt,3.2);
+  }
+  svg.innerHTML=back0+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=BG(0);
+  s+=balloon(1120,250,48,'#FF5D8F',1090,640)+balloon(1210,290,44,'#FFD23F',1090,640)+balloon(1040,300,40,'#3FA9F5',1090,640);
+  s+=cake(1075,676,1.05);
+  s+=cupcake(905,676,.9,'#FFB3C7','#7EC8F5');
+  s+=shadow(185,672,95)+place(175,668,duck({wing:22})+partyHat(42,-146,.42,'#FF5D8F'),{s:1.45});
+  s+=label('1',540,330,220,COL[0],-6)+label('to',690,300,86,NAVY)+label('5',840,330,220,COL[4],4);
+  s+=label('Count with '+LULU,680,460,84,NAVY);
+  s+=label('At the Party',600,560,74,'#fff',0,'#7B5CFF',.14);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

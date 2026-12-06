@@ -2709,3 +2709,23 @@ function fox(o={}){
   <circle cx="-33" cy="-100" r="8" fill="#FF9AA2" opacity=".75"/><circle cx="33" cy="-100" r="8" fill="#FF9AA2" opacity=".75"/>
   </g>`;
 }
+
+/* ---------- episode 148: cupcake ---------- */
+// cupcake(x,y,s,icing,cup): a cupcake in a striped paper cup with a round swirl of icing, sprinkles and
+// a cherry on top, origin at the middle of the cup bottom (about 100 wide and 130 tall at s=1).
+function cupcake(x,y,s=1,icing='#FFB3C7',cup='#7EC8F5'){
+  const D=mix(cup,'#000000',.15), I=mix(icing,'#FFFFFF',.35), M=mix(icing,'#000000',.08);
+  let st='';for(let k=-2;k<=2;k++)st+=`<path d="M${k*14-4},0 L${k*17-5},-52 L${k*17+5},-52 L${k*14+4},0 Z" fill="${D}"/>`;
+  const sp=[[-26,-78,'#FFD23F',20],[-6,-96,'#19B8A6',-30],[18,-80,'#7B5CFF',40],[30,-64,'#FF5D8F',-10],[-34,-62,'#19B8A6',60],[4,-70,'#FF9F1C',0]];
+  let sprinkles='';sp.forEach(p=>sprinkles+=`<rect x="${p[0]-5}" y="${p[1]-2}" width="10" height="4" rx="2" fill="${p[2]}" transform="rotate(${p[3]} ${p[0]} ${p[1]})"/>`);
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M-36,0 L-44,-52 L44,-52 L36,0 Z" fill="${cup}"/>${st}
+  <ellipse cx="0" cy="-56" rx="52" ry="14" fill="${M}"/>
+  <ellipse cx="0" cy="-72" rx="48" ry="24" fill="${icing}"/>
+  <ellipse cx="0" cy="-92" rx="34" ry="20" fill="${icing}"/>
+  <ellipse cx="0" cy="-106" rx="18" ry="12" fill="${I}"/>
+  <ellipse cx="-18" cy="-80" rx="12" ry="6" fill="#fff" opacity=".35"/>
+  ${sprinkles}
+  <path d="M2,-120 Q6,-134 16,-138" stroke="#4CAF50" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="0" cy="-118" r="10" fill="#E63946"/><circle cx="-3" cy="-121" r="3" fill="#fff" opacity=".6"/></g>`;
+}
