@@ -1,0 +1,400 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 153 - Lulu and the Runaway Balloon (long evening story, about 2.5 minutes).
+   Hook: whoosh! the wind takes Lulu's red balloon. Where is my balloon going? Lulu runs after it, Bunny joins.
+   It floats over the pond (Frog: hop on the stones!), comes down low (jump! too high), whoosh, up again,
+   into the woods and gets stuck in the big tree. Lulu jumps (too high), Bunny hops (too high),
+   Kangaroo hops in (almost!), then Bird flies up and pulls the string free. Down it comes. Got it!
+   Answer: over the pond, into the big tree. Home at sunset, Lulu ties the balloon to a stump; night, sleep. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', RED='#F23B3B', GREEN='#3FA34D';
+const BR=44;                       // balloon radius
+const TX=840;                      // the big tree
+const STUCK=[965,86];              // balloon centre when stuck in the tree
+const KNOT=[915,214];              // where the string is caught on a twig
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#1c4d1c" opacity=".2"/>`;
+// Lulu. o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// where Lulu's wing holds a string
+function hand(lt,o){const s=o.s||1, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);return [o.x+(o.flip?14:-14)*s,(o.y||520)+j.y-58*s];}
+// Bunny. o = {x, y, hops, h, d, eye, ear, turn, s, sy}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return shade(o.x,48*s/.9*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Kangaroo. o = {x, hops, h, flip, arm, s, joey}
+function roo(lt,t,o){
+  const s=o.s||.8, j=jumps(lt,o.hops||[],o.d||.7,o.h||40), tuck=clamp(-j.y/Math.max(1,o.h||40));
+  return shade(o.x,70*s,522)+place(o.x,520+j.y,kangaroo({eye:o.eye!=null?o.eye:blink(t,.7),ear:4*Math.sin(t*2.3),tuck,arm:o.arm||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+// Bird flying (or sitting). o = {flip, s, sit}
+function flyer(x,y,t,o={}){
+  const wing=o.sit?0:-30+34*Math.sin(t*18);
+  return place(x,y,bird({eye:blink(t,.3),wing}),{s:o.s||.45,flip:o.flip});
+}
+// a free balloon drifting, string hanging below it
+function freeBal(x,y,t,r=BR){
+  return balloon(x,y,r,RED,x-8+10*Math.sin(t*2.2),y+r*1.18+120);
+}
+function wind(lt,t0,y0,dir=1,o=1){
+  const q=lt-t0; if(q<0||q>2)return '';
+  let s='';
+  for(let k=0;k<3;k++){const u=clamp((q-k*.15)/1.6); if(u<=0||u>=1)continue;
+    const x=dir>0?lerp(-200,1400,u):lerp(1480,-120,u), y=y0+k*70, op=Math.sin(Math.PI*u)*.85*o;
+    s+=`<path d="M${x-110*dir},${y} Q${x-50*dir},${y-26} ${x},${y} T${x+90*dir},${y-6} q${22*dir},-18 ${4*dir},-30" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`;}
+  return s;
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o)=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="#FFD23F" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=60+90*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1.1-.5*u,1-u);}
+  return s;
+}
+// scrolling meadow for running scenes (things slide to the left as the friends run right)
+function runway(lt,speed,woods=false){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    if(woods){ s+=tree(x,540,.95+(k%2)*.12); }
+    else if(k%2==0) s+=bush(x,556,.42);
+    else s+=flower(x,590,80,['#FF7FB0','#B58CFF','#FFFFFF'][k%3],lt,k,.6);
+  }
+  return s;
+}
+function backTrees(n=0){
+  let s='';[[90,.62],[300,.55],[520,.6],[760,.55],[1000,.62],[1210,.55]].forEach(([x,sc])=>{s+=`<g opacity=".55">${tree(x,470,sc)}</g>`;});
+  return s;
+}
+// the big tree with the little twig where the string gets caught
+function bigTree(){
+  return tree(TX,520,1.15)+branch(TX+30,250,KNOT[0]+6,KNOT[1]-4);
+}
+function stuckBalloon(t,wob=1){
+  const x=STUCK[0]+4*Math.sin(t*1.6)*wob, y=STUCK[1]+3*Math.sin(t*2.1)*wob;
+  return balloon(x,y,BR,RED,KNOT[0],KNOT[1])+`<circle cx="${KNOT[0]}" cy="${KNOT[1]}" r="7" fill="none" stroke="#7A7A9A" stroke-width="2.5"/>`;
+}
+function pondScene(t,w=380){
+  let s=pond(640,555,w);
+  [[270,568,110],[305,574,140],[985,574,120],[1020,566,95]].forEach((r,i)=>{s+=reed(r[0],r[1],r[2],t,i);});
+  return s;
+}
+function home(){return bush(220,560,.6)+stump(940,522,.8);}
+function nest(){return '';}
+
+/* ---------- scenes ---------- */
+// each returns {w: world (camera applies), pops, cap, n, z, cx, cy, o: bg options, behind}
+const S=[];
+// 0: hook, the wind takes the balloon
+S.push((lt,t)=>{
+  const L={x:520,hops:lt>1.2?[1.3,2.6]:[],h:22};
+  const h=hand(lt,L);
+  let w='',b;
+  const u=prog(lt,.7,4);
+  if(u<=0) b=balloon(600,250+4*Math.sin(t*2),BR,RED,h[0],h[1]);
+  else {const x=lerp(600,1080,eio(u)), y=lerp(250,40,u)-20*Math.sin(Math.PI*u); b=freeBal(x,y,t);}
+  w=flower(320,560,80,'#FF7FB0',t,1,.6)+bush(900,556,.5)+b+lulu(lt,t,{...L,wing:lt>.9?30+15*Math.sin(lt*8):undefined});
+  return {w:w+wind(lt,.4,250),pops:pop('Whoosh!',300,165,100,BLUE,lt,.5,-3),cap:caption('Where is my balloon going?',lt,.2)};
+});
+// 1: close-up of the balloon rising, clouds slide down
+S.push((lt,t)=>{
+  let w='';
+  for(let k=0;k<4;k++){const y=((k*260+lt*150)%1040)-160; w+=cloud(200+((k*390)%900),y,1.2+(k%2)*.3,.95);}
+  w+=freeBal(700+30*Math.sin(lt*1.3),300+10*Math.sin(t*2),t,80);
+  return {w,o:{noSun:true,noFlowers:true,noClouds:true,skyOnly:true},pops:pop('Up, up, up!',330,170,96,ORANGE,lt,.5,-3),cap:caption('Up, up it goes!',lt,.3)};
+});
+// 2: wide, title; Lulu looks up, small balloon high up
+S.push((lt,t)=>{
+  const w=bush(220,556,.5)+freeBal(900+20*lt,150-10*lt,t,26)+lulu(lt,t,{x:760,s:.8,hops:[1.6],h:14,wing:20+15*Math.sin(lt*7)});
+  const pops=pop(LULU+' and the',600,130,84,PINK,lt,.3,-2,undefined)+pop(`<tspan fill="${RED}">Runaway Balloon</tspan>`,600,230,86,RED,lt,.8,-2);
+  return {w,pops,cap:caption('Come back, balloon!',lt,.4)};
+});
+// 3: Lulu runs after it
+S.push((lt,t)=>{
+  const w=runway(lt,300)+freeBal(900+15*Math.sin(lt),120,t,34)+lulu(lt,t,{x:560,hops:every(0,4,.42),h:14,d:.4,wing:-5});
+  return {w,pops:pop('Run, run!',330,170,96,TEAL,lt,.4,-3),cap:caption('Lulu runs after it.',lt,.3)};
+});
+// 4: Bunny hops in
+S.push((lt,t)=>{
+  const bx=lerp(1400,860,eout(prog(lt,0,1.4)));
+  const w=bush(1100,556,.5)+freeBal(1000,100,t,30)+lulu(lt,t,{x:480,hops:[2.2],h:12,wing:lt>2?15+10*Math.sin(lt*6):undefined})+bun(lt,t,{x:bx,hops:[0,.6,1.2],h:24});
+  return {w,pops:pop('Hi, Bunny!',640,165,96,PURPLE,lt,1.3,-3),cap:caption('My balloon flew away!',lt,.5)};
+});
+// 5: close-up on Bunny looking up
+S.push((lt,t)=>{
+  const w=bush(1100,556,.5)+freeBal(1000,100,t,30)+lulu(lt,t,{x:480})+bun(lt,t,{x:860,ear:lt>1?-10:0,turn:lt>1?10:0,hops:[2.4],h:16});
+  return {w,o:{noSun:true},z:1.7,cx:860,cy:330,pops:pop('Look!',420,165,100,ORANGE,lt,.6,-3),cap:caption("Let's follow it!",lt,.3)};
+});
+// 6: both run right
+S.push((lt,t)=>{
+  const w=runway(lt+3,320)+freeBal(920+12*Math.sin(lt),110,t,32)+bun(lt,t,{x:640,hops:every(.1,4,.42),h:16,d:.4})+lulu(lt,t,{x:400,hops:every(0,4,.42),h:14,d:.4,wing:-5});
+  return {w,pops:pop('Run, run, run!',420,165,92,TEAL,lt,.4,-3),cap:caption('They follow the balloon.',lt,.3)};
+});
+// 7: over the pond (wide)
+S.push((lt,t)=>{
+  const bx=lerp(380,880,lt/4), by=300+12*Math.sin(t*2);
+  let w=pondScene(t);
+  w+=freeBal(bx,by,t,40)+lulu(lt,t,{x:110,s:.8,wing:15});
+  w+=bun(lt,t,{x:205,s:.72,ear:12});
+  return {w,pops:pop('A pond!',640,165,100,BLUE,lt,1.0,-3),cap:caption('It floats over the pond.',lt,.3)};
+});
+// 8: Frog on a lily pad (close-up)
+S.push((lt,t)=>{
+  const j=jumps(lt,[.6,2.6],.5,26);
+  let w=pondScene(t)+lilyPad(700,566);
+  w+=place(700,566+j.y,frog({eye:blink(t,.2)}),{s:.9,sx:j.sx,sy:j.sy});
+  return {w,z:1.8,cx:700,cy:470,pops:pop('Ribbit!',470,165,100,GREEN,lt,.6,-3),cap:caption('Hop on the stones!',lt,1.0)};
+});
+// 9: hop over the stepping stones
+S.push((lt,t)=>{
+  let w=pondScene(t);
+  const ST=[400,640,880];
+  ST.forEach(x=>{w+=rock(x,578,.42);});
+  const SY=578-105*.42+6;
+  const path=[[150,520],[400,SY],[640,SY],[880,SY],[1100,520]];
+  const at=(q)=>{const k=clamp(Math.floor(q),0,3), u=clamp(q-k);const a=path[k],b=path[k+1];return [lerp(a[0],b[0],u),lerp(a[1],b[1],u)-70*Math.sin(Math.PI*u)];};
+  const ql=clamp((lt-.3)/.75,0,4), qb=clamp((lt-.75)/.75,0,4);
+  const pl=at(ql), pb=at(qb);
+  w+=shade(1210,30)+place(1210,520,frog({eye:blink(t,.2)}),{s:.55});
+  w+=bun(lt,t,{x:pb[0],y:pb[1],s:.72})+lulu(lt,t,{x:pl[0],y:pl[1],s:.8,wing:20});
+  return {w,pops:pop('Hop, hop, hop!',640,165,96,GREEN,lt,.4,-3),cap:caption('Thank you, Frog!',lt,.3)};
+});
+// 10: the balloon comes down low
+S.push((lt,t)=>{
+  const by=lerp(100,250,eio(prog(lt,.2,3.2)));
+  const w=bush(1080,556,.5)+freeBal(800+10*Math.sin(t*1.5),by,t,44)+bun(lt,t,{x:420,ear:-6})+lulu(lt,t,{x:600,wing:20+10*Math.sin(lt*6)});
+  return {w,pops:pop('It is coming down!',640,160,80,ORANGE,lt,.6,-3),cap:caption('Look! Down, down...',lt,.3)};
+});
+// 11: Lulu jumps (close-up), too high
+S.push((lt,t)=>{
+  const L={x:620,hops:[1.0],h:60,d:.8,wing:lt>.8&&lt<2?40:undefined};
+  const w=freeBal(800+10*Math.sin(t*1.5),lerp(250,190,prog(lt,1.0,2.0)),t,44)+bun(lt,t,{x:420,ear:-6,hops:[1.4],h:12})+lulu(lt,t,L);
+  return {w,z:1.45,cx:640,cy:350,pops:pop('Jump!',330,180,96,PINK,lt,.9,-3),cap:caption('Oh! It is too high!',lt,1.4)};
+});
+// 12: whoosh, up again
+S.push((lt,t)=>{
+  const u=prog(lt,.6,3.8);
+  const w=bush(1080,556,.5)+freeBal(lerp(800,1000,eio(u)),lerp(190,30,u),t,44)+bun(lt,t,{x:420,ear:lt>1?16:0})+lulu(lt,t,{x:620,hops:[1.6],h:12,wing:lt>1?30:undefined});
+  return {w:w+wind(lt,.3,240),pops:pop('Whoosh!',330,165,100,BLUE,lt,.5,-3),cap:caption('Up it goes again!',lt,.3)};
+});
+// 13: into the woods
+S.push((lt,t)=>{
+  const w=backTrees()+runway(lt,300,true)+freeBal(1060,80,t,28)+bun(lt,t,{x:640,hops:every(.1,4,.42),h:16,d:.4})+lulu(lt,t,{x:420,hops:every(0,4,.42),h:14,d:.4,wing:-5});
+  return {w,o:{noSun:true},pops:'',cap:caption('Into the woods they go.',lt,.3)};
+});
+// 14: the big tree (wide)
+S.push((lt,t)=>{
+  const bx=lerp(560,STUCK[0],eio(prog(lt,0,1.4))), by=lerp(30,STUCK[1],eio(prog(lt,0,1.4)));
+  let w=backTrees()+bigTree();
+  w+= lt<1.4?freeBal(bx,by,t):stuckBalloon(t);
+  w+=lulu(lt,t,{x:lerp(-100,560,eout(prog(lt,.2,1.6))),hops:lt<1.6?every(.2,1.6,.42):[2.6],h:14,d:.4})+bun(lt,t,{x:lerp(-260,380,eout(prog(lt,.4,1.8))),hops:lt<1.8?every(.4,1.8,.42):[],h:16,d:.4});
+  return {w,o:{noSun:true},pops:pop('There!',300,165,100,ORANGE,lt,1.5,-3),cap:caption('In the big tree!',lt,1.5)};
+});
+// 15: close-up of the stuck balloon
+S.push((lt,t)=>{
+  const tug=lt>1.2&&lt<3?1:0;
+  const w=backTrees()+bigTree()+stuckBalloon(t,1+2*tug);
+  return {w,o:{noSun:true},z:2.1,cx:930,cy:150,pops:'',cap:caption('Oh no! It is stuck!',lt,.3)};
+});
+// 16-18 share the tree set
+function treeSet(lt,t,o){
+  let w=backTrees()+bigTree()+stuckBalloon(t);
+  w+=lulu(lt,t,{x:620,...(o.L||{})})+bun(lt,t,{x:420,...(o.B||{})});
+  return w;
+}
+// 16: try one, Lulu jumps
+S.push((lt,t)=>({w:treeSet(lt,t,{L:{hops:[1.0],h:70,d:.8,wing:lt>.9&&lt<1.9?40:undefined}}),o:{noSun:true},pops:pop('Jump!',300,165,100,PINK,lt,.9,-3),cap:caption('Lulu jumps. It is too high!',lt,.3)}));
+// 17: try two, Bunny hops higher
+S.push((lt,t)=>({w:treeSet(lt,t,{B:{hops:[1.0],h:110,d:.9}}),o:{noSun:true},pops:pop('Boing!',250,165,100,PURPLE,lt,1.1,-3),cap:caption('Bunny hops. Still too high!',lt,.3)}));
+// 18: who can help? (close-up on the two friends)
+S.push((lt,t)=>({w:treeSet(lt,t,{L:{wing:5},B:{ear:10,turn:-8}}),o:{noSun:true},z:1.6,cx:520,cy:380,pops:pop('Hmm...',330,165,100,TEAL,lt,.6,-3),cap:caption('Who can help us?',lt,.3)}));
+// 19: Kangaroo hops in
+S.push((lt,t)=>{
+  const kx=lerp(-200,200,clamp(lt/2.6));
+  let w=backTrees()+bigTree()+stuckBalloon(t)+lulu(lt,t,{x:620,wing:lt>2.8?10+15*Math.sin(lt*8):undefined})+bun(lt,t,{x:420,hops:[2.9],h:14});
+  w+=roo(lt,t,{x:kx,hops:every(0,2.6,.65),h:40,d:.6,arm:lt>2.8?30*Math.sin(lt*6):0});
+  return {w,o:{noSun:true},pops:pop('Boing, boing!',400,165,84,ORANGE,lt,.3,-3),cap:caption('I can hop high!',lt,1.4)};
+});
+// 20: Kangaroo hops very high: almost!
+S.push((lt,t)=>{
+  let w=backTrees()+bigTree()+stuckBalloon(t)+lulu(lt,t,{x:1080,flip:true,s:.85})+bun(lt,t,{x:420,s:.8});
+  w+=roo(lt,t,{x:700,hops:[.8],h:130,d:1.1});
+  return {w,o:{noSun:true},pops:pop('Almost!',270,165,100,PINK,lt,1.5,-3),cap:caption('So close! Still too high.',lt,.3)};
+});
+// 21: tweet! Bird flies down
+S.push((lt,t)=>{
+  const u=eout(prog(lt,.2,2));
+  const bx=lerp(1350,760,u), by=lerp(60,330,u)-40*Math.sin(Math.PI*u);
+  let w=backTrees()+bigTree()+stuckBalloon(t)+lulu(lt,t,{x:540,wing:lt>2.2?20:undefined})+bun(lt,t,{x:360})+roo(lt,t,{x:150,flip:true,s:.75});
+  w+=flyer(bx,by,t,{flip:true});
+  return {w,o:{noSun:true},pops:pop('Tweet!',380,165,100,BLUE,lt,.4,-3),cap:caption('I can fly up there!',lt,1.6)};
+});
+// 22: close-up: Bird pulls the string
+S.push((lt,t)=>{
+  const u=eio(prog(lt,0,1.4));
+  const bx=lerp(780,KNOT[0]-46,u), by=lerp(300,KNOT[1]+38,u);
+  const tug=lt>1.6?6*Math.max(0,Math.sin((lt-1.6)*7)):0;
+  let w=backTrees()+bigTree()+stuckBalloon(t,1+tug*.4);
+  w+=flyer(bx-tug,by+tug*.5,t,{});
+  return {w,o:{noSun:true},z:2.1,cx:930,cy:160,pops:pop('Tug, tug!',300,170,96,ORANGE,lt,1.6,-3),cap:caption('Bird pulls the string.',lt,.3)};
+});
+// 23: free! down it comes, slowly, Bird holds the string
+S.push((lt,t)=>{
+  const u=eio(prog(lt,.3,3.8));
+  const ax=lerp(KNOT[0],720,u), ay=lerp(KNOT[1],330,u);
+  const x=lerp(STUCK[0],790,u)+6*Math.sin(t*2), y=lerp(STUCK[1],170,u);
+  let w=backTrees()+tree(TX,520,1.15)+balloon(x,y,BR,RED,ax,ay)+flyer(ax-30,ay+45,t,{})+lulu(lt,t,{x:640,wing:20+10*Math.sin(lt*6)})+bun(lt,t,{x:440,hops:[.5],h:20})+roo(lt,t,{x:180,flip:true,s:.75});
+  return {w,o:{noSun:true},pops:pop('Free!',300,165,100,TEAL,lt,.3,-3)+burst(lt,.3,KNOT[0],KNOT[1]),cap:caption('Down it comes, slowly.',lt,.6)};
+});
+// 24: Got it! (close-up on Lulu)
+S.push((lt,t)=>{
+  const L={x:640,hops:[.4],h:30,d:.7,wing:lt>.3&&lt<1.4?40:undefined};
+  const h=hand(lt,L);
+  let w=backTrees()+tree(TX,520,1.15)+balloon(700+6*Math.sin(t*2),220+5*Math.sin(t*1.7),BR,RED,h[0],h[1])+lulu(lt,t,L);
+  if(lt<.4)w+=flyer(690,370,t,{});
+  else w+=flyer(lerp(690,1000,prog(lt,.4,2.4)),lerp(370,120,prog(lt,.4,2.4)),t,{});
+  return {w,o:{noSun:true},z:1.5,cx:680,cy:320,pops:pop('Got it!',360,165,100,PINK,lt,.5,-3),cap:caption('Lulu holds it tight.',lt,.6)};
+});
+// 25: Hooray!
+S.push((lt,t)=>{
+  const L={x:640,hops:[.4,1.4,2.4],h:20};
+  const h=hand(lt,L);
+  let w=backTrees()+tree(TX,520,1.15)+hearts(lt,.6,560,380)+balloon(700+6*Math.sin(t*2),220+5*Math.sin(t*1.7),BR,RED,h[0],h[1])+lulu(lt,t,L)+bun(lt,t,{x:440,hops:[.6,1.6,2.6],h:24})+roo(lt,t,{x:220,hops:[.8,2.0],h:40,s:.75});
+  w+=place(1010,240,bird({eye:1,wing:0}),{s:.4,flip:true});
+  return {w,o:{noSun:true},pops:pop('Hooray!',300,165,100,ORANGE,lt,.4,-3),cap:caption('The balloon is back!',lt,.3)};
+});
+// 26: thank you, friends (close-up on Lulu and the balloon)
+S.push((lt,t)=>{
+  const L={x:640,wing:lt>.5&&lt<2.5?20+15*Math.sin(lt*7):undefined};
+  const h=hand(lt,L);
+  let w=backTrees()+tree(TX,520,1.15)+hearts(lt,1.0,600,340)+balloon(700+6*Math.sin(t*2),220+5*Math.sin(t*1.7),BR,RED,h[0],h[1])+lulu(lt,t,L)+bun(lt,t,{x:440})+roo(lt,t,{x:220,s:.75});
+  w+=place(1010,240,bird({eye:blink(t,.2),wing:0}),{s:.4,flip:true});
+  return {w,o:{noSun:true},z:1.6,cx:620,cy:330,pops:'',cap:caption('Thank you, friends!',lt,.3)};
+});
+// 27: where did my balloon go? (Bunny asks, close-up)
+S.push((lt,t)=>{
+  const L={x:760,flip:true};
+  const h=hand(lt,L);
+  let w=bush(220,556,.5)+balloon(700+6*Math.sin(t*2),220+5*Math.sin(t*1.7),BR,RED,h[0],h[1])+lulu(lt,t,L)+bun(lt,t,{x:540,turn:8,hops:[1.2],h:12});
+  return {w,o:{noSun:true},z:1.4,cx:650,cy:330,pops:pop('?',420,175,120,PURPLE,lt,.5,-3),cap:caption('Where did it go?',lt,.3)};
+});
+// 28: the answer: over the pond, into the big tree (a little map)
+S.push((lt,t)=>{
+  let w=`<rect x="0" y="0" width="1280" height="720" fill="#FFF8E7" opacity=".35"/>`;
+  w+=pond(460,560,170)+tree(1020,520,.62)+place(170,520,duck({eye:blink(t,0)}),{s:.5});
+  const P=u=>{const x=lerp(200,1020,u), y=lerp(420,320,u)-120*Math.sin(Math.PI*u); return [x,y];};
+  let d='';for(let k=0;k<=40;k++){const p=P(k/40);d+=(k?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1);}
+  const u=eio(prog(lt,.3,3.2)), p=P(u);
+  w+=`<path d="${d}" stroke="#fff" stroke-width="7" stroke-dasharray="4 18" stroke-linecap="round" fill="none" opacity=".95"/>`;
+  w+=balloon(p[0],p[1]-30,26,RED,p[0]-4,p[1]+40);
+  return {w,o:{noSun:true},pops:pop('Over the pond,',330,125,66,BLUE,lt,.6,-2)+pop('into the tree!',930,125,66,GREEN,lt,2.2,-2),cap:caption('Over the pond, into the tree!',lt,.3)};
+});
+// 29: time to go home (sunset begins)
+S.push((lt,t)=>{
+  const L={x:620,hops:every(0,4,.5),h:10,d:.45};
+  const h=hand(lt,L);
+  const w=runway(lt+6,160)+balloon(690+6*Math.sin(t*2),230+5*Math.sin(t*1.7),BR,RED,h[0],h[1])+bun(lt,t,{x:820,hops:every(.2,4,.5),h:14,d:.45})+lulu(lt,t,L)+roo(lt,t,{x:330,hops:every(.1,4,.7),h:26,s:.75});
+  return {w,n:.12,pops:'',cap:caption("Let's go home now.",lt,.3)};
+});
+// 30: bye-bye, Kangaroo
+S.push((lt,t)=>{
+  const L={x:760,wave:lt>.6&&lt<3};
+  const h=hand(lt,L);
+  let w=home()+balloon(830+6*Math.sin(t*2),230,BR,RED,h[0],h[1])+bun(lt,t,{x:1000})+lulu(lt,t,L);
+  w+=roo(lt,t,{x:lerp(420,-260,eio(prog(lt,1.0,3.8))),flip:true,hops:every(1.0,3.8,.7),h:40,s:.75,arm:lt<1?30*Math.sin(lt*8):0});
+  return {w,n:.18,pops:'',cap:caption('Bye-bye, Kangaroo!',lt,.3)};
+});
+// 31: Bird flies to her nest
+S.push((lt,t)=>{
+  const u=eio(prog(lt,.2,2.6));
+  let w=tree(640,520,1.15)+nestBack(640+70,250,.5);
+  const bx=lerp(1200,710,u), by=lerp(120,236,u)-50*Math.sin(Math.PI*u);
+  w+=flyer(bx,by,t,{flip:true,sit:u>=1,s:.42})+nestFront(640+70,252,.5);
+  return {w,n:.24,o:{noSun:true},z:1.5,cx:720,cy:300,pops:'',cap:caption('Good night, Bird!',lt,.3)};
+});
+// 32: Lulu ties the balloon to the stump
+S.push((lt,t)=>{
+  const u=eio(prog(lt,.4,2.0));
+  const L={x:820,flip:true,wing:lt<2?30:undefined};
+  const h=hand(lt,L);
+  const ax=lerp(h[0],940,u), ay=lerp(h[1],464,u);
+  let w=home()+balloon(lerp(760,960,u)+6*Math.sin(t*2),lerp(240,270,u),BR,RED,ax,ay)+bun(lt,t,{x:560})+lulu(lt,t,L);
+  if(u>=1)w+=`<path d="M928,458 q12,-10 24,0 q-12,10 -24,0Z" fill="none" stroke="#7A7A9A" stroke-width="3"/>`;
+  return {w,n:.3,o:{noSun:true},z:1.45,cx:860,cy:380,pops:pop('Stay!',560,170,96,PINK,lt,2.1,-3),cap:caption('Lulu ties it to the stump.',lt,.3)};
+});
+// 33: the sun goes down
+S.push((lt,t)=>{
+  const n=lerp(.3,.6,prog(lt,0,4));
+  let w=home()+balloon(960+6*Math.sin(t*2),270,BR,RED,940,464)+bun(lt,t,{x:560,eye:lt>2.5?.5:undefined})+lulu(lt,t,{x:760,flip:true,eye:lt>2.5?.5:undefined});
+  return {w,n,pops:pop('Yawn!',380,165,100,PURPLE,lt,2.4,-3),cap:caption('The sun goes down.',lt,.3)};
+});
+// 34: night, moon and stars (wide)
+S.push((lt,t)=>{
+  const n=lerp(.6,1,eio(prog(lt,0,3)));
+  let w=home()+balloon(960+6*Math.sin(t*2),270,BR,RED,940,464)+bun(lt,t,{x:560,eye:.45})+lulu(lt,t,{x:760,flip:true,eye:.45});
+  return {w,n,moon:true,pops:'',cap:caption('Hello, moon! Hello, stars!',lt,.3)};
+});
+// 35: close-up: the balloon sleeps too
+S.push((lt,t)=>{
+  let w=home()+balloon(960+4*Math.sin(t*1.4),270,BR,RED,940,464)+bun(lt,t,{x:560,eye:.12})+lulu(lt,t,{x:760,flip:true,asleep:true});
+  return {w,n:1,moon:true,z:1.8,cx:930,cy:250,pops:'',cap:caption('The balloon sleeps too.',lt,.3)};
+});
+// 36: friends asleep
+S.push((lt,t)=>{
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  let w=home()+balloon(960+4*Math.sin(t*1.4),270,BR,RED,940,464)+bun(lt,t,{x:560,eye:.12,sy:br(1)})+lulu(lt,t,{x:760,flip:true,asleep:true,sy:br(0),wing:-25});
+  return {w,n:1,moon:true,z:1.3,cx:680,cy:400,pops:zzz(lt,600,330,.6)+zzz(lt,700,320,1.2),cap:caption('Good night, friends.',lt,.3)};
+});
+// 37: the end
+S.push((lt,t)=>{
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  let w=home()+balloon(960+4*Math.sin(t*1.4),270,BR,RED,940,464)+bun(lt,t,{x:560,eye:.12,sy:br(1)})+lulu(lt,t,{x:760,flip:true,asleep:true,sy:br(0),wing:-25});
+  return {w,n:1,moon:true,pops:zzz(lt,600,330,.2)+pop('The End',560,160,112,GOLD,lt,.6,-3,NAVY),cap:''};
+});
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0, o=Object.assign({noFlowers:true,noMoon:!r.moon},r.o||{});
+  let world;
+  if(o.skyOnly){
+    world=`<defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5EC2FF"/><stop offset="1" stop-color="#DDF5FF"/></linearGradient></defs><rect width="1280" height="720" fill="url(#sky2)"/>`+r.w;
+  } else world=bg(t,n,r.behind||'',o)+r.w+nightTint(n);
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true,noSun:true})+backTrees()+tree(1110,520,1.15);
+  s+=heart(740,380,1.1,PINK,1);
+  const L={x:880};
+  const h=hand(0,L);
+  s+=balloon(990,300,62,RED,h[0],h[1])+lulu(0,0,{...L,eye:1,wing:10})+bun(0,0,{x:620,eye:1});
+  s+=label(LULU+' and the',380,115,92,PINK,-2);
+  s+=label(`<tspan fill="${RED}">Runaway Balloon</tspan>`,450,222,96,RED,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
