@@ -137,8 +137,9 @@ def main():
     print(f"video: {mp4} ({size:.1f} MB, {dur:.0f}s)")
     print("thumbnail:", thumb if os.path.exists(thumb) else "none (scene has no renderThumb)")
     print("check sheets (LOOK at every one before publishing):", " ".join(made))
-    if size > 20:
-        print("WARNING: file is large; keep videos under 20 MB")
+    limit = 60 if cfg.get("long") else 20
+    if size > limit:
+        print(f"WARNING: file is large; keep this video under {limit} MB")
 
 
 if __name__ == "__main__":

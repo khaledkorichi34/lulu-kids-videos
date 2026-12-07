@@ -49,7 +49,27 @@ Vary the topic and the cast from day to day. Never repeat a topic that is alread
   share anything about themselves. No links in titles or descriptions.
 - Title: at most 70 characters, plain and honest, no ALL CAPS, pattern `Topic | Kind of video`.
   Description: 2 to 4 short lines saying what happens and "for children aged X to Y".
-- Length 40 to 75 seconds (rhymes up to 90).
+- Length 40 to 75 seconds (rhymes up to 90). Exception: the evening story is long (see below).
+
+## Long evening story (trial, asked by the owner on 2026-12-07)
+
+Only the **evening** slot makes a long video. Morning and afternoon videos stay short, as above.
+
+- Length 120 to 180 seconds (aim for about 150). `episode.json` gets `"long": true`.
+- **Hook, first 4 seconds:** start in the middle of something surprising or curious that is
+  happening on screen (something falls, hides, glows or goes missing) with one short question,
+  for example "Who took the moon?". No title card first, no slow opening. The video must answer
+  the question honestly, near the end.
+- **A new scene about every 4 seconds** (`SC` steps of 3.5 to 4.5 s). Each change must be visible:
+  new place, new camera framing (close-up, wide), new friend, new object or new action. Never the
+  same picture with only the words changed. Text may be very short so it is readable in time
+  (at least 2.5 s on screen).
+- Keep it from getting boring: a small problem, three or more tries to solve it, a new surprise
+  about every 20 to 30 seconds, then the solution and a calm night ending (`lullaby_from`).
+- Lively but never frantic or scary: gentle transitions, no flashing.
+- Up to 60 `sfx`. List one `check_times` moment for **every** scene and look at all of them.
+- The full build takes about 6 minutes: run it with a 10 minute command timeout or in the background.
+- Record `"long": true` and `duration` in the log entry, so results can be compared later.
 
 ## The stage
 
@@ -61,7 +81,7 @@ Vary the topic and the cast from day to day. Never repeat a topic that is alread
   `episodes/001-lulu-the-little-duck/scene.html` (story) as a starting point.
 - Scenes: `SC=[0, 5, 11, ...]` lists scene start times and ends with the total duration.
   `sceneAt(t,SC)` gives `[sceneIndex, timeInScene]`; `fades(t,SC,DUR)` draws the scene changes.
-  A scene lasts 4 to 8 seconds; leave text on screen at least 2.5 seconds.
+  A scene lasts 4 to 8 seconds (long evening story: about 4); leave text on screen at least 2.5 seconds.
 - Layout: ground line `y=520` (characters stand there), caption bar `y=606..698`,
   big animated words `pop()` at `y=150..170`, x centres `300 / 590 / 880` for three words.
   The background sun sits at `(1150,100)` and covers `x=1062..1238, y=12..188`.
@@ -135,7 +155,7 @@ white highlight, pink cheeks, origin at the feet. Check a new character with `--
   Rhyme episodes add the `rhyme` block (the rhyme's melody then replaces the generated tune).
 - `lullaby_from`: time when a slow bedtime ending starts (use the start of the night scene), or `null`.
 - `sfx` types: `pop`, `ding`, `boing_low`, `boing_high`, `buzz`, `sparkle`. Place them on the
-  exact moment of the action. Do not overdo it: 25 at most.
+  exact moment of the action. Do not overdo it: 25 at most (long story: 60).
 - `check_times`: extra moments to inspect, namely the top of every jump near text and the busiest frames.
 
 ## Build and check
