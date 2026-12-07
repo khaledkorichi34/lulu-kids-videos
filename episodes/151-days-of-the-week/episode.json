@@ -1,0 +1,122 @@
+{
+  "number": 151,
+  "slug": "days-of-the-week",
+  "format": "learning",
+  "ages": "3-7",
+  "title": "Days of the Week with Lulu | Learning Video for Kids",
+  "description": "Learn the seven days of the week with Lulu the little duck!\nMonday, Tuesday, Wednesday, Thursday, Friday, Saturday and Sunday, with something fun to do on each day.\nSay the days out loud together. For children aged 3 to 7.",
+  "duration": 65,
+  "seed": 151,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 1.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 2.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 5.9,
+      "type": "pop"
+    },
+    {
+      "t": 9.0,
+      "type": "ding"
+    },
+    {
+      "t": 11.2,
+      "type": "pop"
+    },
+    {
+      "t": 15.6,
+      "type": "sparkle"
+    },
+    {
+      "t": 17.2,
+      "type": "pop"
+    },
+    {
+      "t": 18.2,
+      "type": "boing_low"
+    },
+    {
+      "t": 19.4,
+      "type": "boing_low"
+    },
+    {
+      "t": 20.6,
+      "type": "boing_low"
+    },
+    {
+      "t": 23.2,
+      "type": "pop"
+    },
+    {
+      "t": 26.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 29.2,
+      "type": "pop"
+    },
+    {
+      "t": 32.7,
+      "type": "sparkle"
+    },
+    {
+      "t": 35.2,
+      "type": "pop"
+    },
+    {
+      "t": 35.8,
+      "type": "boing_high"
+    },
+    {
+      "t": 41.2,
+      "type": "pop"
+    },
+    {
+      "t": 43.3,
+      "type": "pop"
+    },
+    {
+      "t": 47.2,
+      "type": "pop"
+    },
+    {
+      "t": 48.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 58.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 61.2,
+      "type": "ding"
+    }
+  ],
+  "check_times": [
+    3.5,
+    9.5,
+    12.6,
+    15.7,
+    18.6,
+    21.7,
+    24.6,
+    27.7,
+    30.6,
+    33.7,
+    36.6,
+    39.7,
+    42.6,
+    45.7,
+    48.6,
+    51.7,
+    57.5,
+    61.5,
+    64.5
+  ]
+}

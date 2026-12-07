@@ -1,0 +1,169 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 151 - Days of the Week with Lulu.
+   Title, "A week has seven days" (seven dots counted 1 to 7), one scene per day, recap.
+   Monday paints, Tuesday drum, Wednesday kite, Thursday plants a flower, Friday ball with Pip,
+   Saturday picnic with Bunny, Sunday bubbles. A strip of seven dots under the day name shows
+   where we are in the week. No sun and no drifting clouds, so nothing sits behind the words. */
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DCOL=['#E63946','#FF8C1A','#E3A21A','#2BA84A','#3FA9F5','#7B5CFF','#FF5D8F'];
+const CAPS=['Lulu paints a picture.','Lulu plays the drum.','Lulu flies her kite.','Lulu grows a flower.',
+  'Lulu plays ball with Pip.','Lulu has a picnic.','Lulu blows bubbles.'];
+const DAYLEN=6.0;
+const SC=[0,5,11];
+for(let d=0;d<7;d++)SC.push(+(11+(d+1)*DAYLEN).toFixed(2));
+SC.push(SC[SC.length-1]+12);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const G=520;
+const hsh=k=>{const v=Math.sin(k*12.9898+34.7)*43758.5453;return v-Math.floor(v);};
+const BG=(t,c=true)=>bg(t,0,c?cloud(150+8*Math.sin(t*.4),92,.7,1):'',{noSun:true,noClouds:true});
+
+function lulu(x,lt,t,hops,h,s=1,wing=0,flip=false){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,58*s,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing}),{s,sx:j.sx,sy:j.sy,flip});
+}
+function bun(x,lt,t,hops,h,s=.9){
+  const j=jumps(lt,hops,.55,h);
+  return shadow(x,G+2,54*s,-j.y)+place(x,G+j.y,bunny({eye:blink(t,.5),ear:8*Math.sin(t*2)}),{s,sx:j.sx,sy:j.sy});
+}
+function pip(x,lt,t,hops,h,s=.9){
+  const j=jumps(lt,hops,.55,h);
+  return shadow(x,G+2,56*s,-j.y)+place(x,G+j.y,kitten({eye:blink(t,.9),tail:Math.sin(t*2)}),{s,sx:j.sx,sy:j.sy});
+}
+// strip of seven dots under the day name: days done are coloured, today is big
+function strip(d,lt){
+  let s='';
+  for(let k=0;k<7;k++){
+    const x=640+(k-3)*54, y=232;
+    if(k<d)s+=`<circle cx="${x}" cy="${y}" r="15" fill="${DCOL[k]}" stroke="#fff" stroke-width="4"/>`;
+    else if(k===d){const u=back(prog(lt,.5,.9));
+      s+=`<circle cx="${x}" cy="${y}" r="${(15+7*u).toFixed(1)}" fill="${DCOL[k]}" stroke="#fff" stroke-width="5"/>`;}
+    else s+=`<circle cx="${x}" cy="${y}" r="13" fill="#fff" opacity=".6"/>`;
+  }
+  return s;
+}
+
+// ---------- the seven activities ----------
+function monday(lt,t){
+  // easel scaled .85 at x=880: Lulu draws a rainbow, three arcs, one after another
+  const EX=880, ES=.85, A=[[90,'#E63946',1.0],[66,'#FFD23F',2.0],[42,'#3FA9F5',3.0]];
+  let pic='', cr='';
+  for(const [r,c,t0] of A){
+    const u=prog(lt,t0,t0+.9);
+    pic+=crayonLine(`M${-r},-125 A${r},${r} 0 0 1 ${r},-125`,u,c,13);
+    if(lt>=t0-.15&&lt<=t0+1.05){const a=Math.PI-Math.PI*clamp(u);cr=heldCrayon(r*Math.cos(a),-125-r*Math.sin(a),c,38);}
+  }
+  const sm=prog(lt,4.1,4.5);
+  if(sm>0)pic+=`<g opacity="${sm}">${cloud(-92,-120,.45,1)}${cloud(92,-120,.45,1)}</g>`;
+  let s=place(EX,G,easel(0,0,0)+pic+cr,{s:ES});
+  s=lulu(650,lt,t,[4.6],22,.95,lt>4.5?25:0)+s;
+  return {props:'',chars:s,hearts:lt>4.6?sparkle(EX-70,330,1.1*back(prog(lt,4.6,5)))+sparkle(EX+90,300,.8*back(prog(lt,4.8,5.2))):''};
+}
+const DHITS=[1.2,1.8,2.4,3.0,3.6,4.2];
+function tuesday(lt,t){
+  let last=-9;for(const h of DHITS)if(lt>=h)last=h;
+  const ht=lt-last;
+  // stick lifts between hits
+  let lift=0;for(const h of DHITS){if(lt>h-.3&&lt<h)lift=Math.max(lift,Math.sin(Math.PI*(h-lt)/.3)*30);}
+  let s=drum(860,G,1.1,ht<1?ht:9);
+  let notes='';
+  DHITS.forEach((h,k)=>{const a=lt-h;if(a>0&&a<1.6){notes+=musicNote(940+(k%3)*45+a*40,360-a*70,.8,DCOL[(k+3)%7],Math.min(1,(1.6-a)*1.5));}});
+  const ch=lulu(640,lt,t,[],0,.95,lt>1&&lt<4.5?12:0)+drumStick(800,388-lift,1.1,58);
+  return {props:s,chars:ch,hearts:notes};
+}
+function wednesday(lt,t){
+  const u=eout(prog(lt,.4,2.2));
+  const kx=lerp(520,880,u)+14*Math.sin(lt*1.3), ky=lerp(440,330,u)+10*Math.sin(lt*1.9);
+  const r=-8+8*Math.sin(lt*1.4);
+  const bx=kx-Math.sin(r*Math.PI/180)*85*.8, by=ky+Math.cos(r*Math.PI/180)*85*.8;
+  const hx=505, hy=455;
+  const str=`<path d="M${hx},${hy} Q${(hx+bx)/2},${Math.max(hy,by)+30} ${bx},${by}" stroke="#fff" stroke-width="3" fill="none" opacity=".9"/>`;
+  return {props:'',chars:lulu(440,lt,t,[3.6,4.4],16,.95,20)+str+kite(kx,ky,.8,r,Math.sin(lt*3)),hearts:''};
+}
+function thursday(lt,t){
+  const h=170*eout(prog(lt,1.0,3.2)), op=prog(lt,3.2,3.9);
+  let s=`<ellipse cx="820" cy="${G+4}" rx="70" ry="16" fill="#8B5A2B"/>`;
+  s+=growFlower(820,G,h,op,'#FF5D8F',t,{s:1,face:op>.5});
+  const sp=lt>3.7?sparkle(760,300,back(prog(lt,3.7,4.1)))+sparkle(890,330,.8*back(prog(lt,3.9,4.3))):'';
+  return {props:s,chars:lulu(580,lt,t,[4.2],22,.95,lt>4.1?25:0),hearts:sp};
+}
+function friday(lt,t){
+  // the ball rolls to Pip, Pip pushes it back
+  const A=420, B=860;
+  let x;
+  if(lt<1.0)x=A;else if(lt<2.4)x=lerp(A,B,eio(prog(lt,1.0,2.4)));else if(lt<3.0)x=B;
+  else if(lt<4.4)x=lerp(B,A,eio(prog(lt,3.0,4.4)));else x=A;
+  const rot=(x-A)/34*57.3;
+  return {props:'',chars:lulu(330,lt,t,[.8,4.6],18,.95)+pip(960,lt,t,[2.6],18)+shadow(x,G+2,34)+ball(x,G,34,rot),hearts:''};
+}
+function saturday(lt,t){
+  let s=picnicBlanket(640,588,eout(prog(lt,.2,1.2)));
+  s+=picnicBasket(700,560,.8,prog(lt,1.6,2.2));
+  if(lt>2.3)s+=watermelon(860,566,.5*back(prog(lt,2.3,2.7)));
+  return {props:s,chars:lulu(470,lt,t,[3.2],18,.95,lt>3?20:0)+bun(1060,lt,t,[3.6],18),hearts:lt>4?heart(780,380,.7*back(prog(lt,4,4.4)),'#FF5D8F',.9):''};
+}
+function sunday(lt,t){
+  const X=420, RX=X+145, RY=420;
+  let bub='';
+  for(let k=0;k<9;k++){const tb=1.0+k*.45, age=lt-tb, life=3.6;if(age<0||age>life)continue;
+    const r=(20+14*hsh(k))*eout(clamp(age/.35));
+    const x=RX+28+age*(90+50*hsh(k+.5)), y=RY-age*(14+22*hsh(k+.25))+14*Math.sin(age*2.2+k);
+    const o=Math.min(1,(life-age)/.6);
+    if(y-r<265)continue;
+    bub+=soapBubble(x,y,r,o,t+k);}
+  return {props:'',chars:lulu(X,lt,t,[],0,.95)+bubbleWand(RX,RY,.8,35),hearts:bub};
+}
+const ACT=[monday,tuesday,wednesday,thursday,friday,saturday,sunday];
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',top='';
+  if(i===0){
+    chars=lulu(300,lt,t,[1.6,2.6],30,1.1,lt>1.4&&lt<3.4?25:0);
+    chars+=bun(1000,lt,t,[2.2],18,.8);
+    pops=pop('Days of the Week',640,130,88,NAVY,lt,.3)+pop('with '+LULU,640,250,104,NAVY,lt,.7,-3);
+    for(let k=0;k<7;k++){const u=back(prog(lt,1.4+k*.25,1.75+k*.25));if(u>0)pops+=`<circle cx="${400+k*80}" cy="660" r="${(22*u).toFixed(1)}" fill="${DCOL[k]}" stroke="#fff" stroke-width="5"/>`;}
+  }else if(i===1){
+    chars=lulu(150,lt,t,[4.6],22,.9,lt>4.4?25:0);
+    for(let k=0;k<7;k++){
+      const t0=.9+k*.45, u=back(prog(lt,t0,t0+.35));if(u<=0)continue;
+      const x=310+k*130, j=jumps(lt,[4.4+k*.08],.5,18);
+      pops+=`<g transform="translate(${x},${360+j.y}) scale(${u})"><circle r="46" fill="${DCOL[k]}" stroke="#fff" stroke-width="6"/><text y="17" text-anchor="middle" font-size="50" fill="#fff">${k+1}</text></g>`;
+    }
+    pops+=pop('7 days',640,190,110,NAVY,lt,4.0,-3);
+    cap=caption('A week has seven days.',lt,.4);
+  }else if(i<=8){
+    const d=i-2, r=ACT[d](lt,t);
+    props=r.props;chars=r.chars;
+    top=r.hearts||'';
+    pops=pop(DAYS[d],640,150,110,DCOL[d],lt,.2,d%2?3:-3)+strip(d,lt);
+    cap=caption(CAPS[d],lt,.8);
+  }else{
+    const POS=[[276,120],[583,120],[947,120],[440,210],[800,210],[450,300],[810,300]];
+    for(let k=0;k<7;k++)pops+=pop(DAYS[k],POS[k][0],POS[k][1],64,DCOL[k],lt,.3+k*.6,k%2?3:-3);
+    chars=pip(1150,lt,t,[5.4,6.6],18,.8)+bun(1000,lt,t,[5.2,6.4],18,.8)+lulu(170,lt,t,[5.0,6.2,7.4],26,.9,20);
+    if(lt>8.2)top=heart(560,420,.7*back(prog(lt,8.2,8.6)),'#FF5D8F',.9)+heart(690,400,.6*back(prog(lt,8.4,8.8)),'#E63946',.9);
+    cap=caption('Seven days in a week!',lt,5.0);
+  }
+  svg.innerHTML=BG(t,i<=8)+props+top+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,cloud(150,92,.7,1),{noSun:true,noClouds:true});
+  s+=shadow(230,672,95)+place(230,668,duck({wing:22}),{s:1.4});
+  s+=place(1060,668,easel(0,0,0)+crayonLine('M-90,-125 A90,90 0 0 1 90,-125',1,'#E63946',13)+crayonLine('M-66,-125 A66,66 0 0 1 66,-125',1,'#FFD23F',13)+crayonLine('M-42,-125 A42,42 0 0 1 42,-125',1,'#3FA9F5',13),{s:.9});
+  s+=label('Days of',640,170,120,NAVY,-3);
+  s+=label('the Week',640,310,120,NAVY,2);
+  for(let k=0;k<7;k++)s+=`<circle cx="${430+k*70}" cy="400" r="24" fill="${DCOL[k]}" stroke="#fff" stroke-width="5"/>`;
+  s+=label('with '+LULU,640,530,84,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
