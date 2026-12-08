@@ -1,0 +1,123 @@
+{
+  "number": 154,
+  "slug": "duck-body-parts",
+  "format": "learning",
+  "ages": "3-7",
+  "title": "Duck Body Parts with Lulu | First Words for Kids",
+  "description": "Learn first words with Lulu the little duck: eyes, beak, wings, feet and tail!\nLulu blinks, says quack, flaps her wings, hops and wiggles her tail.\nSay the words out loud together. For children aged 3 to 7.",
+  "duration": 58,
+  "seed": 154,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 1.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 2.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 6.2,
+      "type": "pop"
+    },
+    {
+      "t": 9.0,
+      "type": "ding"
+    },
+    {
+      "t": 9.6,
+      "type": "ding"
+    },
+    {
+      "t": 14.2,
+      "type": "pop"
+    },
+    {
+      "t": 16.2,
+      "type": "pop"
+    },
+    {
+      "t": 18.4,
+      "type": "pop"
+    },
+    {
+      "t": 22.2,
+      "type": "pop"
+    },
+    {
+      "t": 24.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 30.2,
+      "type": "pop"
+    },
+    {
+      "t": 32.8,
+      "type": "boing_low"
+    },
+    {
+      "t": 33.6,
+      "type": "boing_low"
+    },
+    {
+      "t": 34.4,
+      "type": "boing_low"
+    },
+    {
+      "t": 35.2,
+      "type": "boing_low"
+    },
+    {
+      "t": 38.2,
+      "type": "pop"
+    },
+    {
+      "t": 40.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 46.4,
+      "type": "pop"
+    },
+    {
+      "t": 47.3,
+      "type": "pop"
+    },
+    {
+      "t": 48.2,
+      "type": "pop"
+    },
+    {
+      "t": 49.1,
+      "type": "pop"
+    },
+    {
+      "t": 50.0,
+      "type": "pop"
+    },
+    {
+      "t": 54.0,
+      "type": "sparkle"
+    }
+  ],
+  "check_times": [
+    3.5,
+    9.1,
+    12.0,
+    16.5,
+    18.7,
+    24.6,
+    26.0,
+    32.5,
+    33.1,
+    36.0,
+    40.5,
+    42.0,
+    50.5,
+    52.5,
+    55.0,
+    57.0
+  ]
+}

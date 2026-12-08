@@ -30,7 +30,8 @@ function shadow(x,y,w,lift=0){
 }
 
 /* ---------- characters (origin at feet) ---------- */
-// duck({wing,eye,asleep,body,belly,wingCol}): Lulu by default. body/belly/wingCol = optional colours
+// duck({wing,eye,asleep,body,belly,wingCol,tail,quack}): Lulu by default. tail = tail wiggle in degrees,
+// quack = 0..1 opens the beak (episode 154). body/belly/wingCol = optional colours
 // (episode 87 draws a white Mummy Duck with body '#FFFFFF', belly '#F1F4F8', wingCol '#DDE3EC').
 function duck(o={}){
   const wing=o.wing||0, e=o.eye==null?1:o.eye, B=o.body||'#FFD23F', BL=o.belly||'#FFE785', W=o.wingCol||'#F5B301';
@@ -39,14 +40,16 @@ function duck(o={}){
     :`<g transform="translate(56,-120) scale(1,${e})"><circle r="8.5" fill="#2b1d12"/><circle cx="2.8" cy="-3" r="3" fill="#fff"/></g>`;
   return `
   <ellipse cx="-16" cy="-5" rx="17" ry="8" fill="#FF8C1A"/><ellipse cx="18" cy="-5" rx="17" ry="8" fill="#FF8C1A"/>
-  <path d="M-48,-82 Q-98,-108 -74,-50 Z" fill="${B}"/>
+  <g transform="rotate(${o.tail||0} -50 -70)"><path d="M-48,-82 Q-98,-108 -74,-50 Z" fill="${B}"/></g>
   <ellipse cx="0" cy="-56" rx="62" ry="50" fill="${B}"/>
   <ellipse cx="8" cy="-40" rx="40" ry="28" fill="${BL}" opacity=".75"/>
   <path d="M34,-150 Q28,-174 45,-160 Q52,-178 56,-152 Z" fill="${B}"/>
   <circle cx="42" cy="-114" r="40" fill="${B}"/>
   <g transform="rotate(${wing} 14 -66)"><ellipse cx="-10" cy="-56" rx="30" ry="21" fill="${W}"/></g>
-  <ellipse cx="88" cy="-104" rx="21" ry="10" fill="#FF8C1A"/>
-  <path d="M70,-104 Q88,-98 107,-104" stroke="#D96B00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  ${o.quack>0
+    ?`<ellipse cx="84" cy="-104" rx="17" ry="${(3+8*o.quack).toFixed(1)}" fill="#8A2E1A"/><ellipse cx="88" cy="${(-107-5*o.quack).toFixed(1)}" rx="21" ry="7" fill="#FF8C1A"/><ellipse cx="85" cy="${(-100+5*o.quack).toFixed(1)}" rx="18" ry="6" fill="#F07D0E"/>`
+    :`<ellipse cx="88" cy="-104" rx="21" ry="10" fill="#FF8C1A"/>
+  <path d="M70,-104 Q88,-98 107,-104" stroke="#D96B00" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}
   <circle cx="38" cy="-95" r="9" fill="#FF9AA2" opacity=".75"/>
   ${eye}`;
 }

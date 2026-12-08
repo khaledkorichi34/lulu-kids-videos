@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 154 - Duck Body Parts with Lulu (first words).
+   Title, then one scene per part: eyes (a butterfly flies by, Lulu blinks), beak (Quack!, the beak opens),
+   wings (flap, flap), feet (hop, hop), tail (wiggle). A pulsing ring shows the part.
+   Recap: big Lulu with the five words and pointer lines, then "Well done!".
+   No sun and no drifting clouds, so nothing sits behind the words. */
+const NAVY='#2D2A6E';
+const G=520;
+const SC=[0,6,14,22,30,38,46,58];
+const DUR=SC[SC.length-1];
+const PARTS=['eyes','beak','wings','feet','tail'];
+const PCOL=['#3FA9F5','#FF8C1A','#7B5CFF','#2BA84A','#FF5D8F'];
+const CAPS=['I see with my eyes.','My beak says quack!','My wings go flap, flap!','My feet go hop, hop!','My tail goes wiggle!'];
+// highlight ring for each part, in duck coordinates: [cx, cy, rx, ry]
+const RING=[[56,-120,24,24],[90,-104,32,26],[-10,-56,42,32],[1,-5,50,20],[-74,-82,34,34]];
+const BG=(t)=>bg(t,0,cloud(150+8*Math.sin(t*.4),92,.7,1),{noSun:true,noClouds:true});
+
+function ring(k,lt,t0){
+  const u=back(prog(lt,t0,t0+.4));if(u<=0)return '';
+  const [cx,cy,rx,ry]=RING[k], p=1+.08*Math.sin((lt-t0)*5);
+  return `<g transform="translate(${cx},${cy}) scale(${(u*p).toFixed(3)})"><ellipse rx="${rx}" ry="${ry}" fill="none" stroke="#fff" stroke-width="9"/><ellipse rx="${rx}" ry="${ry}" fill="none" stroke="${PCOL[k]}" stroke-width="5" stroke-dasharray="12 8"/></g>`;
+}
+function lulu(x,lt,t,o={}){
+  const s=o.s||1, j=jumps(lt,o.hops||[],.6,o.h||0);
+  const inner=duck({eye:o.eye==null?blink(t,0):o.eye,wing:o.wing||0,tail:o.tail||0,quack:o.quack||0})+(o.extra||'');
+  return shadow(x,G+2,58*s,-j.y)+place(x,G+j.y,inner,{s,sx:j.sx,sy:j.sy,rot:o.rot||0});
+}
+const X=560, S=1.6;
+
+function partScene(k,lt,t){
+  let o={s:S,extra:ring(k,lt,.6)}, top='', props='';
+  if(k===0){
+    // a butterfly flies in from the right, loops past Lulu's eye; Lulu blinks twice on purpose
+    const u=prog(lt,1.0,3.0);
+    const bx=lerp(1220,920,eout(u))+50*Math.sin(lt*1.4), by=320+35*Math.sin(lt*2.1);
+    if(lt>1.0)top=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) scale(2)">${butterfly(0,0,.5+.5*Math.sin(lt*14))}</g>`;
+    const bl=[3.0,3.6];let e=blink(t,0);for(const b of bl)if(lt>b&&lt<b+.18)e=.12;
+    o.eye=e;
+  }else if(k===1){
+    let q=0;for(const a of [2.2,4.4]){const v=lt-a;if(v>0&&v<.7)q=Math.max(q,Math.sin(Math.PI*v/.7));}
+    o.quack=q;
+    for(const a of [2.2,4.4]){const v=lt-a;if(v>0&&v<1.6){const u=back(prog(lt,a,a+.3)), op=Math.min(1,(1.6-v)*3);
+      top+=`<g opacity="${op.toFixed(2)}" transform="translate(960,290) scale(${u.toFixed(3)}) translate(-960,-290)">${speech(960,290,125,62,X+110*S,G-108*S,'Quack!',58,'#FF8C1A')}</g>`;}}
+  }else if(k===2){
+    const f=lt>2&&lt<5.6?Math.max(0,Math.sin((lt-2)*9)):0;
+    o.wing=-38*f;
+    if(lt>2&&lt<5.8){for(let m=0;m<3;m++){const a=((lt-2)*1.3+m/3)%1;
+      top+=`<path d="M${X-190-a*60},${G-150+m*40} q-30,-8 -60,0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity="${(Math.sin(Math.PI*a)*.85).toFixed(2)}"/>`;}}
+  }else if(k===3){
+    o.hops=[2.2,3.0,3.8,4.6];o.h=30;
+  }else{
+    o.tail=lt>2&&lt<5.8?22*Math.sin((lt-2)*8):0;
+    if(lt>2&&lt<5.8)top=sparkle(X-190,G-170,1.3+.3*Math.sin(lt*6))+sparkle(X-215,G-95,1.0+.3*Math.sin(lt*6+2));
+  }
+  return {props,chars:lulu(X,lt,t,o),top};
+}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',top='';
+  if(i===0){
+    chars=lulu(300,lt,t,{s:1.1,hops:[1.6,2.6],h:30,wing:lt>1.4&&lt<3.4?25:0});
+    pops=pop('Duck Body Parts',640,130,92,NAVY,lt,.3)+pop('with '+LULU,640,250,104,NAVY,lt,.7,-3);
+    PARTS.forEach((p,k)=>{const u=back(prog(lt,2.0+k*.3,2.35+k*.3));if(u>0)pops+=`<circle cx="${480+k*80}" cy="380" r="${(20*u).toFixed(1)}" fill="${PCOL[k]}" stroke="#fff" stroke-width="5"/>`;});
+    cap=caption('Hello! I am Lulu.',lt,1.2);
+  }else if(i<=5){
+    const k=i-1, r=partScene(k,lt,t);
+    props=r.props;chars=r.chars;top=r.top;
+    pops=pop(PARTS[k],640,150,120,PCOL[k],lt,.2,k%2?3:-3);
+    cap=caption(CAPS[k],lt,1.0);
+  }else{
+    // recap: big Lulu with the five words and pointer lines
+    const XR=600, LB=[[930,250,0],[1060,395,1],[300,480,2],[930,560,3],[290,330,4]];
+    let lines='', words='';
+    LB.forEach(([lx,ly,k],m)=>{
+      const t0=.4+m*.9, u=prog(lt,t0,t0+.4);if(u<=0)return;
+      const [cx,cy]=RING[k], px=XR+cx*S, py=G+cy*S;
+      const sx=lx+(px<lx?-60:60), sy=ly-18, ex=lerp(sx,px,u), ey=lerp(sy,py,u);
+      lines+=`<line x1="${sx}" y1="${sy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#fff" stroke-width="10" stroke-linecap="round"/><line x1="${sx}" y1="${sy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${PCOL[k]}" stroke-width="5" stroke-linecap="round"/>`;
+      if(u>=1)lines+=`<circle cx="${px}" cy="${py}" r="8" fill="${PCOL[k]}" stroke="#fff" stroke-width="3"/>`;
+      words+=pop(PARTS[k],lx,ly,64,PCOL[k],lt,t0);
+    });
+    chars=lulu(XR,lt,t,{s:S,wing:lt>8.4?22*Math.max(0,Math.sin((lt-8.4)*6)):0})+lines;
+    pops=words;
+    if(lt>8.2)top=heart(830,330,1.3*back(prog(lt,8.2,8.6)),'#FF5D8F',.9)+heart(430,300,1.1*back(prog(lt,8.4,8.8)),'#E63946',.9);
+    pops+=pop('Well done!',640,150,110,'#FF5D8F',lt,8.0,-3);
+    cap=lt<8?caption('Eyes, beak, wings, feet, tail!',lt,5.0):caption('Well done!',lt,8.2);
+  }
+  svg.innerHTML=BG(t)+props+top+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,cloud(150,92,.7,1),{noSun:true,noClouds:true});
+  s+=shadow(930,672,110)+place(930,668,duck({wing:-25,quack:.8}),{s:1.9});
+  s+=label('Duck',380,200,140,NAVY,-3);
+  s+=label('Body Parts',380,350,110,NAVY,2);
+  PARTS.forEach((p,k)=>{s+=`<circle cx="${220+k*80}" cy="440" r="26" fill="${PCOL[k]}" stroke="#fff" stroke-width="5"/>`;});
+  s+=label('with '+LULU,380,580,84,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
