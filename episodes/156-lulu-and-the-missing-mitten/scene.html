@@ -1,0 +1,387 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 156 - Lulu and the Missing Mitten (long evening story, about 2.5 minutes, snowy day).
+   Hook: Lulu's red mitten hangs on the fence, wiggles and slides away behind the snow. Who took my mitten?
+   Lulu and Bunny follow tiny footprints in the snow. Is it on the snowman? No, that is his red scarf.
+   Did Squirrel take it? Not me, I have my acorn! The leaf pile wiggles: Hedgehog, sleepy (hedgehogs sleep
+   all winter), shh. Squeak! The footprints go into a little hole by the big tree: the mitten pokes out.
+   Answer: Little Mouse took it. She was cold, and it is soft and warm. Lulu says: keep it, it can be your bed.
+   One for me, one for Mouse! Home at sunset; night: Mouse sleeps in the mitten, everyone sleeps. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', RED='#F23B3B', GREEN='#3FA34D', GREY='#8A86A0';
+const FX=760;          // fence post where the mitten hangs (home)
+const HX=960;          // the little hole by the big tree
+const TX=1140;         // big tree
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#7F93B0" opacity=".28"/>`;
+// Lulu with her pink woolly hat. o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave, mit}
+function hand(lt,o){const s=o.s||1, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);return [o.x+(o.flip?14:-14)*s,(o.y||520)+j.y-58*s];}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  let r=shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep})+woollyHat(42,-138,.62,PINK),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+  if(o.mit){const h=hand(lt,o); r+=mitten(h[0],h[1]+34*s,.3*s,RED,!!o.flip);}
+  return r;
+}
+// Bunny. o = {x, y, hops, h, d, eye, ear, turn, s, sy}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return shade(o.x,48*s/.9*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Squirrel. o = {x, y, hops, h, d, flip, acorn, chew, s}
+function squ(lt,t,o){
+  const s=o.s||.7, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.5,o.h||24);
+  return (o.noShade?'':shade(o.x,44*s/.7,y+2))+place(o.x,y+j.y,squirrel({eye:o.eye!=null?o.eye:blink(t,.9),tail:Math.sin(t*2.4),acorn:o.acorn!==false,chew:o.chew||0,teeth:o.teeth,step:o.step||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+// Little Mouse. o = {x, y, hops, h, d, flip, s, ear, asleep}
+function mou(lt,t,o){
+  const s=o.s||.55, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.45,o.h||16);
+  return (o.noShade?'':shade(o.x,34*s/.55,y+2))+place(o.x,y+j.y,mouse({eye:o.eye!=null?o.eye:blink(t,2.4),asleep:o.asleep,ear:o.ear||0,tail:Math.sin(t*3)}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+// the mitten hanging upside down from the fence rail by a little peg (cuff at the top)
+function hangMitten(x,y,s,rot=0){
+  return `<g transform="translate(${x},${y}) rotate(${180+rot})">${mitten(0,0,s,RED,true)}</g><rect x="${x-7}" y="${y-14}" width="14" height="24" rx="4" fill="#C68B59"/><rect x="${x-7}" y="${y-14}" width="14" height="6" rx="3" fill="#A86E40"/>`;
+}
+function peg(x,y){return `<rect x="${x-7}" y="${y-14}" width="14" height="24" rx="4" fill="#C68B59"/><rect x="${x-7}" y="${y-14}" width="14" height="6" rx="3" fill="#A86E40"/>`;}
+// the mitten lying on its side on the ground (cuff opening at x, fingers to the left), gy = ground
+function lieMitten(x,gy,s){
+  return `<g transform="translate(${x},${gy-60*s}) rotate(-90)">${mitten(0,0,s,RED,true)}</g>`;
+}
+// Little Mouse snug inside the lying mitten, only her head peeks out of the cuff
+function mouseBed(lt,t,x,gy,s,o={}){
+  const ms=s*.9, my=gy+(o.dy||0);
+  return place(x-34*ms,my,mouse({eye:o.asleep?1:blink(t,2.4),asleep:o.asleep,ear:o.ear||0,tail:0}),{s:ms})+lieMitten(x,gy,s);
+}
+// tiny mouse footprints in the snow, pairs of dots from x0 to x1; u = how far they have appeared
+function mprints(x0,x1,y,u=1,op=1){
+  let s='';const n=Math.floor((x1-x0)/34);
+  for(let k=0;k<=n;k++){if(k/n>u)break;const x=x0+k*34, dy=(k%2?7:-7);
+    s+=`<ellipse cx="${x}" cy="${y+dy}" rx="5" ry="3" fill="#9FB3CC" opacity="${op}"/><ellipse cx="${x+8}" cy="${y+dy-1}" rx="3" ry="2" fill="#9FB3CC" opacity="${op}"/>`;}
+  return s;
+}
+function snowfall(t,o=1,count=22){
+  if(o<=0)return '';
+  let s='';for(let k=0;k<count;k++){const x0=(k*97+30)%1280, sp=30+(k%5)*7, y=((t*sp+k*61)%640)-30, x=x0+18*Math.sin(t*.9+k);
+    s+=snowflake(x,y,.5+(k%3)*.18,t*20+k*30,o*.9);}
+  return s;
+}
+function snowyBush(x,y,s=1){
+  return bush(x,y,s)+`<g transform="translate(${x},${y}) scale(${s})" fill="#fff">
+  <ellipse cx="0" cy="-142" rx="52" ry="15"/><ellipse cx="-62" cy="-130" rx="40" ry="12"/><ellipse cx="62" cy="-130" rx="40" ry="12"/>
+  <ellipse cx="-118" cy="-94" rx="30" ry="9"/><ellipse cx="118" cy="-94" rx="30" ry="9"/></g>`;
+}
+function snowyLeaves(x,y,s=1){
+  return leafPile(x,y,1,s)+`<g transform="translate(${x},${y}) scale(${s})" fill="#fff"><ellipse cx="-10" cy="-104" rx="58" ry="14"/><ellipse cx="-80" cy="-70" rx="38" ry="10"/><ellipse cx="74" cy="-74" rx="40" ry="11"/></g>`;
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o)=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="#FFD23F" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=50+70*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+// scrolling snowy land for walking scenes (things slide left as the friends go right)
+function runway(lt,speed,woods=false,prints=true){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    if(woods||k%2==0) s+=k%2==0?winterTree(x,520,.75,1):snowyBush(x,556,.45);
+    else s+=snowyBush(x,556,.42);
+  }
+  if(prints){const off=((lt*speed)%68+68)%68; s+=mprints(-40-off,1320-off,598,1,.9);}
+  return s;
+}
+function home(n=0){return fence(560,1240,505,115)+snowyBush(200,556,.5);}
+function holeSet(){
+  return winterTree(TX,520,1.1,1)+burrowBack(HX,540,.62);
+}
+function holeFront(){return burrowFront(HX,540,.62);}
+
+/* ---------- scenes ---------- */
+const S=[];
+// 0: hook: the mitten on the fence wiggles and slides away behind the snow
+S.push((lt,t)=>{
+  let w=home();
+  const wig=lt<1.4?8*Math.sin(lt*14)*prog(lt,.1,.4):0;
+  const drop=eio(prog(lt,1.4,2.0));
+  if(drop<1) w+=hangMitten(FX,445+drop*90,.55,wig);
+  else w+=peg(FX,445);
+  // a little grey tail slides away to the right behind the snow
+  const q=prog(lt,2.0,3.6);
+  if(q>0&&q<1){const tx=lerp(FX+30,FX+330,q);
+    w+=`<path d="M${tx},498 q-22,-26 -6,-44 q14,-12 22,4" stroke="#F7A8BE" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    w+=lieMitten(tx+110,520,.5);}
+  w+=snowDrift(FX+140,560,.55)+snowDrift(FX+420,566,.5);
+  w+=lulu(lt,t,{x:330,hops:lt>2.0?[2.1]:[],h:22,wing:lt>2?30+12*Math.sin(lt*8):undefined,eye:lt>2?1:undefined});
+  return {w,pops:pop('Wiggle!',FX,170,96,ORANGE,lt,.2,-3)+pop('Oh!',330,190,96,PINK,lt,2.1,-3),cap:caption('Who took my mitten?',lt,1.2)};
+});
+// 1: title, wide: the empty peg; Lulu holds her other mitten
+S.push((lt,t)=>{
+  const w=home()+peg(FX,445)+lulu(lt,t,{x:420,mit:true,hops:[2.6],h:12});
+  const pops=pop(LULU+' and the',640,130,84,PINK,lt,.3,-2)+pop(`<tspan fill="${RED}">Missing Mitten</tspan>`,640,232,86,RED,lt,.8,-2);
+  return {w,pops,cap:caption('My red mitten is gone!',lt,.4)};
+});
+// 2: close-up: tiny footprints in the snow
+S.push((lt,t)=>{
+  const w=home()+peg(FX,445)+mprints(FX-10,1240,560,eout(prog(lt,.3,2.4)));
+  return {w,z:2,cx:930,cy:470,pops:pop('Look!',330,165,100,BLUE,lt,.4,-3),cap:caption('Tiny footprints!',lt,.6)};
+});
+// 3: Bunny hops in
+S.push((lt,t)=>{
+  const bx=lerp(1400,860,eout(prog(lt,0,1.4)));
+  const w=home()+peg(FX,445)+mprints(FX-10,1240,560)+lulu(lt,t,{x:440,mit:true,hops:[2.2],h:12})+bun(lt,t,{x:bx,hops:[0,.6,1.2],h:24});
+  return {w,pops:pop('Hi, Bunny!',640,165,96,PURPLE,lt,1.3,-3),cap:caption('My mitten is gone!',lt,.5)};
+});
+// 4: close-up on Bunny
+S.push((lt,t)=>{
+  const w=home()+peg(FX,445)+mprints(FX-10,1240,560)+lulu(lt,t,{x:440,mit:true})+bun(lt,t,{x:860,ear:lt>1?-10:0,turn:lt>1?10:0,hops:[2.4],h:16});
+  return {w,z:1.7,cx:860,cy:340,pops:pop('Hmm!',420,165,100,ORANGE,lt,.4,-3),cap:caption("Let's follow them!",lt,.3)};
+});
+// 5: follow the footprints (walking right)
+S.push((lt,t)=>{
+  const w=runway(lt,240)+bun(lt,t,{x:700,hops:every(.1,4,.45),h:14,d:.42})+lulu(lt,t,{x:440,mit:true,hops:every(0,4,.45),h:12,d:.42,wing:-5});
+  return {w,pops:pop('Tip, tap!',330,165,96,TEAL,lt,.4,-3),cap:caption('Follow the footprints.',lt,.3)};
+});
+// 6: something red on the snowman!
+S.push((lt,t)=>{
+  const w=snowyBush(180,556,.45)+mprints(-40,760,598)+place(920,520,snowman({eye:blink(t,.4)}))+lulu(lt,t,{x:560,mit:true,hops:[1.4],h:16,wing:lt>1.4?20+15*Math.sin(lt*7):undefined})+bun(lt,t,{x:360,ear:8});
+  return {w,pops:pop('Red!',330,165,100,RED,lt,.6,-3),cap:caption('Is that my mitten?',lt,1.0)};
+});
+// 7: close-up: no, it is the snowman's red scarf
+S.push((lt,t)=>{
+  const w=snowyBush(180,556,.45)+place(920,520,snowman({eye:blink(t,.4),arm:clamp(Math.sin(lt*3))*.7}))+lulu(lt,t,{x:560,mit:true});
+  return {w,z:2,cx:900,cy:360,pops:pop('Hee hee!',350,165,96,PINK,lt,1.6,-3),cap:caption("No, it is a red scarf!",lt,.3)};
+});
+// 8: Squirrel hops down from the winter tree with an acorn
+S.push((lt,t)=>{
+  const u=prog(lt,.3,1.5);
+  const sx=lerp(980,860,u), sy=lerp(330,520,u)-70*Math.sin(Math.PI*u);
+  let w=winterTree(1040,520,1,1)+mprints(-40,1300,598)+lulu(lt,t,{x:520,mit:true})+bun(lt,t,{x:330});
+  w+=squ(lt,t,{x:sx,y:sy,flip:true,noShade:u<1});
+  return {w,pops:pop('Hello, Squirrel!',420,165,84,ORANGE,lt,1.4,-3),cap:caption('Did you take my mitten?',lt,1.6)};
+});
+// 9: close-up Squirrel: not me!
+S.push((lt,t)=>{
+  let w=winterTree(1040,520,1,1)+mprints(-40,1300,598)+lulu(lt,t,{x:520,mit:true})+bun(lt,t,{x:330});
+  w+=squ(lt,t,{x:860,flip:true,chew:lt>2?(Math.sin(lt*12)+1)/2:0,hops:[.6],h:14});
+  return {w,z:1.9,cx:820,cy:400,pops:pop('Not me!',360,165,100,ORANGE,lt,.4,-3),cap:caption('I have my acorn!',lt,1.0)};
+});
+// 10: Squirrel: the footprints go that way (a twinkle runs along them)
+S.push((lt,t)=>{
+  let w=winterTree(1040,520,1,1)+mprints(-40,1300,598)+lulu(lt,t,{x:520,mit:true,hops:[2.4],h:12})+bun(lt,t,{x:330,hops:[2.6],h:12});
+  w+=squ(lt,t,{x:820,hops:[.4,1.0],h:18});
+  const q=prog(lt,.8,3.2); if(q>0&&q<1) w+=twinkle(lerp(860,1260,q),590,1.1,Math.sin(Math.PI*q));
+  return {w,pops:pop('That way!',400,165,96,TEAL,lt,.6,-3),cap:caption('Come with us, Squirrel!',lt,1.4)};
+});
+// 11: on through the snowy woods
+S.push((lt,t)=>{
+  const w=runway(lt+5,240,true)+squ(lt,t,{x:180,hops:every(0,4,.4),h:22,d:.36,step:Math.floor(lt*6)%2,s:.62})+bun(lt,t,{x:680,hops:every(.1,4,.45),h:14,d:.42})+lulu(lt,t,{x:440,mit:true,hops:every(0,4,.45),h:12,d:.42,wing:-5});
+  return {w,fall:1.2,pops:'',cap:caption('On through the snow.',lt,.3)};
+});
+// 12: the leaf pile wiggles!
+S.push((lt,t)=>{
+  const wig=lt>.6?3*Math.sin(lt*16)*(lt<2.6?1:0):0;
+  let w=mprints(-40,620,598)+`<g transform="rotate(${wig} 860 520)">${snowyLeaves(860,520,1)}</g>`;
+  w+=squ(lt,t,{x:150,s:.62})+bun(lt,t,{x:320,ear:lt>.8?12:0})+lulu(lt,t,{x:520,mit:true,wing:lt>1?20:undefined});
+  return {w,pops:pop('Wiggle, wiggle!',420,165,84,ORANGE,lt,.6,-3),cap:caption('Is my mitten in there?',lt,1.2)};
+});
+// 13: close-up: Hedgehog peeks out, sleepy
+S.push((lt,t)=>{
+  const up=eout(prog(lt,.3,1.3));
+  let w=place(880,560-up*118,hedgehog({eye:.5,yawn:lt>1.6&&lt<3?Math.sin(Math.PI*(lt-1.6)/1.4):0}),{s:.9,flip:true})+snowyLeaves(860,520,1);
+  w+=lulu(lt,t,{x:520,mit:true});
+  return {w,z:2,cx:820,cy:400,pops:pop('Yawn!',360,165,100,PURPLE,lt,1.6,-3),cap:caption('Not me. I am sleepy.',lt,.9)};
+});
+// 14: hedgehogs sleep all winter, shh
+S.push((lt,t)=>{
+  const dn=eio(prog(lt,1.2,2.6));
+  let w=place(880,442+dn*70,hedgehog({eye:.12,asleep:true}),{s:.9,flip:true})+snowyLeaves(860,520,1);
+  w+=squ(lt,t,{x:150,s:.62})+bun(lt,t,{x:320,ear:-6})+lulu(lt,t,{x:520,mit:true,wing:5});
+  return {w,pops:pop('Shh!',360,165,100,TEAL,lt,.4,-3),cap:caption('Hedgehogs sleep all winter.',lt,.8)};
+});
+// 15: tiptoe away
+S.push((lt,t)=>{
+  const off=lt*70;
+  let w=snowyLeaves(860-off,520,1)+mprints(-40,1300,598);
+  w+=squ(lt,t,{x:200,s:.62,hops:every(.2,4,.7),h:6,d:.5})+bun(lt,t,{x:380,hops:every(.1,4,.7),h:6,d:.5})+lulu(lt,t,{x:580,mit:true,hops:every(0,4,.7),h:5,d:.5,wing:-5});
+  return {w,pops:pop('Tiptoe...',420,165,92,PURPLE,lt,.4,-3),cap:caption('Sleep well, Hedgehog!',lt,.6)};
+});
+// 16: where can it be? (close-up on Lulu)
+S.push((lt,t)=>{
+  const w=snowyBush(1050,556,.5)+mprints(-40,1300,598)+bun(lt,t,{x:420,ear:6})+lulu(lt,t,{x:640,mit:true,wing:-5+8*Math.sin(lt*2)});
+  return {w,z:1.7,cx:600,cy:360,pops:pop('Hmm...',330,165,100,TEAL,lt,.5,-3),cap:caption('Where can it be?',lt,.3)};
+});
+// 17: squeak! Bunny's ears go up (close-up on Bunny)
+S.push((lt,t)=>{
+  const w=snowyBush(1050,556,.5)+mprints(-40,1300,598)+bun(lt,t,{x:420,ear:lt>.6?-14:6,turn:lt>.6?12:0,hops:[.6],h:10})+lulu(lt,t,{x:640,mit:true});
+  return {w,z:1.9,cx:420,cy:380,pops:pop('Squeak, squeak!',700,165,80,PINK,lt,.5,-3),cap:caption('Listen! A tiny squeak!',lt,1.0)};
+});
+// 18: the footprints go into a little hole by the big tree (wide)
+S.push((lt,t)=>{
+  let w=holeSet()+mprints(-40,HX-70,598,1)+holeFront();
+  w+=squ(lt,t,{x:lerp(-120,150,eout(prog(lt,0,1.2))),s:.62})+bun(lt,t,{x:lerp(-60,320,eout(prog(lt,0,1.2)))})+lulu(lt,t,{x:lerp(80,520,eout(prog(lt,0,1.2))),mit:true,hops:[1.6],h:14});
+  const q=prog(lt,1.2,3.0); if(q>0&&q<1) w+=twinkle(lerp(560,HX-60,q),600,1.1,Math.sin(Math.PI*q));
+  return {w,pops:pop('There!',360,165,100,ORANGE,lt,1.6,-3),cap:caption('They go in a little hole!',lt,1.0)};
+});
+// 19: close-up: the red mitten pokes out of the hole and wiggles
+S.push((lt,t)=>{
+  const up=eout(prog(lt,.5,1.3))*50, wig=lt>1.3?6*Math.sin(lt*10):0;
+  let w=holeSet()+mprints(-40,HX-70,598,1)+burrowClip('hc',HX,540,.62)+`<g clip-path="url(#hc)"><g transform="translate(${HX},${600-up}) rotate(${wig})">${mitten(0,0,.4,RED,true)}</g></g>`+holeFront();
+  return {w,z:2.4,cx:HX,cy:470,pops:pop('My mitten!',360,165,96,RED,lt,1.0,-3),cap:caption('It is in the hole!',lt,1.4)};
+});
+// 20: hello? who is in there? (Lulu leans in)
+S.push((lt,t)=>{
+  const wig=4*Math.sin(lt*8);
+  let w=holeSet()+burrowClip('hc',HX,540,.62)+`<g clip-path="url(#hc)"><g transform="translate(${HX},550) rotate(${wig})">${mitten(0,0,.4,RED,true)}</g></g>`+holeFront();
+  w+=bun(lt,t,{x:560,ear:10})+lulu(lt,t,{x:760,mit:true,wing:lt>.4?15:undefined});
+  return {w,z:1.5,cx:840,cy:390,pops:pop('Hello?',360,165,100,PURPLE,lt,.5,-3),cap:caption('Who is in there?',lt,.3)};
+});
+// 21: Little Mouse comes out, pulling the mitten: peek-a-boo!
+S.push((lt,t)=>{
+  const up=eout(prog(lt,.2,1.2)), out=eio(prog(lt,1.6,3.0));
+  let w=holeSet()+burrowClip('hc',HX,540,.62);
+  if(out<=0) w+=`<g clip-path="url(#hc)">${mou(lt,t,{x:HX-10,y:600-70*up,noShade:true})}</g>`+holeFront();
+  else {w+=holeFront()+lieMitten(lerp(HX,HX+40,out),548,.6)+mou(lt,t,{x:lerp(HX-10,HX+90,out),y:lerp(530,548,out)});}
+  w+=bun(lt,t,{x:560,ear:lt>.6?14:0,hops:[1.0],h:12})+lulu(lt,t,{x:760,mit:true,wing:lt>.8?25:undefined,hops:[.9],h:12});
+  return {w,z:1.5,cx:860,cy:390,pops:pop('Peek-a-boo!',380,165,92,PINK,lt,.5,-3),cap:caption('It is Little Mouse!',lt,1.2)};
+});
+// 22: close-up: Little Mouse says sorry
+S.push((lt,t)=>{
+  let w=holeSet()+holeFront()+lieMitten(HX+40,548,.6)+mou(lt,t,{x:HX+90,y:548,ear:lt>.4&&lt<1.4?8:0});
+  w+=lulu(lt,t,{x:760,mit:true});
+  return {w,z:2.2,cx:HX,cy:440,pops:pop('Squeak!',350,165,96,PINK,lt,.3,-3),cap:caption('I was cold. I am sorry!',lt,.7)};
+});
+// 23: she snuggles into the mitten: so soft and warm
+S.push((lt,t)=>{
+  const inn=prog(lt,.3,1.2);
+  let w=holeSet()+holeFront();
+  if(inn<1) w+=lieMitten(HX+40,548,.6)+mou(lt,t,{x:lerp(HX+90,HX+30,inn),y:548,s:.55*(1-inn*.2)});
+  else w+=mouseBed(lt,t,HX+40,548,.6,{dy:2*Math.sin(lt*2)});
+  w+=lulu(lt,t,{x:760,mit:true});
+  return {w,z:2.2,cx:HX,cy:440,pops:pop('Ahh...',350,165,100,PURPLE,lt,1.3,-3),cap:caption('It is so soft and warm.',lt,1.0)};
+});
+// 24: Lulu has an idea (a twinkle)
+S.push((lt,t)=>{
+  let w=holeSet()+holeFront()+mouseBed(lt,t,HX+40,548,.6)+bun(lt,t,{x:560})+lulu(lt,t,{x:760,mit:true,hops:[1.5],h:16,wing:lt>1.5?30:undefined});
+  w+=burst(lt,1.4,760,250);
+  return {w,z:1.5,cx:760,cy:390,pops:pop('Ooh!',360,165,100,ORANGE,lt,1.4,-3),cap:caption('Lulu has an idea.',lt,.3)};
+});
+// 25: keep it, Little Mouse!
+S.push((lt,t)=>{
+  let w=holeSet()+holeFront()+mouseBed(lt,t,HX+40,548,.6,{ear:lt>1.5?8:0})+squ(lt,t,{x:200,s:.62})+bun(lt,t,{x:400})+lulu(lt,t,{x:640,mit:true,wave:lt>.5&&lt<2.5});
+  return {w,pops:pop('Keep it!',360,165,100,PINK,lt,.4,-3),cap:caption('It can be your bed!',lt,1.0)};
+});
+// 26: thank you, Lulu! (Mouse hops out and back, hearts)
+S.push((lt,t)=>{
+  let w=holeSet()+holeFront()+hearts(lt,.6,900,420)+lieMitten(HX+40,548,.6)+mou(lt,t,{x:HX+100,y:548,hops:[.4,1.2,2.0],h:26})+squ(lt,t,{x:200,s:.62,hops:[1.0],h:16})+bun(lt,t,{x:400,hops:[.8],h:16})+lulu(lt,t,{x:640,mit:true,hops:[.6],h:14});
+  return {w,pops:pop('Hooray!',360,165,100,ORANGE,lt,.3,-3),cap:caption('Thank you, Lulu!',lt,.6)};
+});
+// 27: Bunny: now you have one mitten! (close-up two-shot)
+S.push((lt,t)=>{
+  let w=holeSet()+holeFront()+mouseBed(lt,t,HX+40,548,.6)+bun(lt,t,{x:420,turn:8,hops:[.8],h:12})+lulu(lt,t,{x:640,mit:true});
+  return {w,z:1.6,cx:540,cy:380,pops:pop('Oh!',330,165,100,PURPLE,lt,.4,-3),cap:caption('Now you have one mitten!',lt,.4)};
+});
+// 28: Lulu laughs: one for me, one for Mouse!
+S.push((lt,t)=>{
+  let w=holeSet()+holeFront()+mouseBed(lt,t,HX+40,548,.6)+bun(lt,t,{x:420})+lulu(lt,t,{x:640,mit:true,hops:[.5,1.3],h:16,wing:20+12*Math.sin(lt*7)});
+  return {w,z:1.35,cx:780,cy:400,pops:pop('Hee hee!',330,165,100,PINK,lt,.3,-3),cap:caption('One for me, one for Mouse!',lt,.6)};
+});
+// 29: the answer: who took the mitten? a little map of the trip
+S.push((lt,t)=>{
+  let w=`<rect x="0" y="0" width="1280" height="720" fill="#FFF8E7" opacity=".3"/>`;
+  w+=fence(80,300,505,110)+place(470,520,snowman({eye:1}),{s:.5})+winterTree(680,520,.55,1)+snowyLeaves(860,520,.45)+burrowBack(1080,540,.5)+burrowFront(1080,540,.5);
+  const P=u=>[lerp(190,1080,u),560+18*Math.sin(u*Math.PI*6)];
+  let d='';for(let k=0;k<=60;k++){const p=P(k/60);d+=(k?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1);}
+  const u=eio(prog(lt,.3,3.0)), p=P(u);
+  w+=`<path d="${d}" stroke="#9FB3CC" stroke-width="7" stroke-dasharray="4 18" stroke-linecap="round" fill="none"/>`;
+  w+=lieMitten(p[0]-6,p[1]+8,.32)+place(p[0]+22,p[1]+8,mouse({eye:1,tail:Math.sin(t*3)}),{s:.3});
+  return {w,pops:pop('Little Mouse!',640,165,96,PURPLE,lt,1.0,-3),cap:caption('She wanted a warm bed.',lt,.3)};
+});
+// 30: bye-bye, Squirrel (he hops up into his tree), the sun starts to go down
+S.push((lt,t)=>{
+  const u=prog(lt,1.0,2.6);
+  const sx=lerp(560,700,u), sy=lerp(520,300,u)-60*Math.sin(Math.PI*u);
+  let w=winterTree(760,520,1,1)+squ(lt,t,{x:sx,y:sy,noShade:u>0})+bun(lt,t,{x:1080,flip:true})+lulu(lt,t,{x:900,flip:true,mit:true,wave:lt>.4&&lt<3});
+  return {w,n:.12,fall:.5,pops:'',cap:caption('Bye-bye, Squirrel!',lt,.3)};
+});
+// 31: time to go home
+S.push((lt,t)=>{
+  const w=runway(lt+9,160,false,false)+bun(lt,t,{x:760,hops:every(.2,4,.5),h:14,d:.45})+lulu(lt,t,{x:520,mit:true,hops:every(0,4,.5),h:10,d:.45});
+  return {w,n:.2,fall:.3,pops:'',cap:caption('Time to go home.',lt,.3)};
+});
+// 32: Lulu hangs her one mitten back on the fence
+S.push((lt,t)=>{
+  const u=eio(prog(lt,.4,1.8));
+  const L={x:620,wing:lt<2?30:undefined};
+  let w=home()+peg(FX,445)+bun(lt,t,{x:420});
+  if(u<1){const h=hand(lt,L); w+=lulu(lt,t,L)+`<g transform="translate(${lerp(h[0],FX,u)},${lerp(h[1]+34,445,u)}) rotate(${180*u})">${mitten(0,0,lerp(.3,.55,u),RED,true)}</g>`;}
+  else w+=lulu(lt,t,L)+hangMitten(FX,445,.55,3*Math.sin(t*1.5));
+  return {w,n:.3,fall:0,z:1.5,cx:700,cy:400,pops:pop('There!',360,170,96,PINK,lt,2.0,-3),cap:caption('Good night, mitten!',lt,.3)};
+});
+// 33: the sun goes down
+S.push((lt,t)=>{
+  const n=lerp(.3,.6,prog(lt,0,4));
+  const w=home()+hangMitten(FX,445,.55,3*Math.sin(t*1.5))+bun(lt,t,{x:380,eye:lt>2.5?.5:undefined})+lulu(lt,t,{x:580,eye:lt>2.5?.5:undefined});
+  return {w,n,fall:0,pops:pop('Yawn!',360,165,100,PURPLE,lt,2.4,-3),cap:caption('The sun goes down.',lt,.3)};
+});
+// 34: night: Mouse sleeps in her mitten bed (close-up)
+S.push((lt,t)=>{
+  const n=lerp(.7,1,eio(prog(lt,0,2)));
+  const w=holeSet()+holeFront()+mouseBed(lt,t,HX+40,548,.6,{asleep:true,dy:1.5*Math.sin(lt*2.2)});
+  return {w,n,moon:true,fall:0,z:2.2,cx:HX,cy:420,pops:'',cap:caption('Mouse is warm and cosy.',lt,.3)};
+});
+// 35: Hedgehog sleeps in the leaves
+S.push((lt,t)=>{
+  const w=winterTree(560,520,.8,1)+snowyLeaves(860,520,1)+place(870,470,hedgehog({curled:true}),{s:.8})+snowyBush(240,556,.45);
+  return {w,n:1,moon:true,fall:0,z:1.7,cx:860,cy:400,pops:zzz(lt,900,380,.6),cap:caption('Hedgehog sleeps, too.',lt,.3)};
+});
+// 36: Lulu and Bunny asleep by the fence
+S.push((lt,t)=>{
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  const w=home()+hangMitten(FX,445,.55,2*Math.sin(t*1.2))+bun(lt,t,{x:380,eye:.12,sy:br(1)})+lulu(lt,t,{x:580,asleep:true,sy:br(0),wing:-25});
+  return {w,n:1,moon:true,fall:0,z:1.3,cx:560,cy:400,pops:zzz(lt,430,330,.6)+zzz(lt,620,320,1.2),cap:caption('Good night, friends.',lt,.3)};
+});
+// 37: the end
+S.push((lt,t)=>{
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  const w=home()+hangMitten(FX,445,.55,2*Math.sin(t*1.2))+bun(lt,t,{x:380,eye:.12,sy:br(1)})+lulu(lt,t,{x:580,asleep:true,sy:br(0),wing:-25});
+  return {w,n:1,moon:true,fall:0,pops:zzz(lt,430,330,.2)+pop('The End',640,160,112,GOLD,lt,.6,-3,NAVY),cap:''};
+});
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0, o=Object.assign({noFlowers:true,noSun:true,noClouds:n>0,noMoon:!r.moon},r.o||{});
+  const fall=r.fall!=null?r.fall:.7;
+  const world=bg(t,n,'',o)+snowHills(1,n)+r.w+nightTint(n)+snowfall(t,fall);
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true,noSun:true})+snowHills(1,0)+winterTree(1130,520,1,1)+burrowBack(1000,560,.7)+burrowFront(1000,560,.7);
+  s+=heart(820,380,1.1,PINK,1);
+  s+=mouseBed(0,0,1010,580,.9)+lulu(0,0,{x:740,eye:1,wing:10,mit:true})+bun(0,0,{x:520,eye:1})+snowfall(3,.8,16);
+  s+=label(LULU+' and the',400,115,92,PINK,-2);
+  s+=label(`<tspan fill="${RED}">Missing Mitten</tspan>`,450,222,96,RED,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
