@@ -2732,3 +2732,21 @@ function cupcake(x,y,s=1,icing='#FFB3C7',cup='#7EC8F5'){
   <path d="M2,-120 Q6,-134 16,-138" stroke="#4CAF50" stroke-width="3" fill="none" stroke-linecap="round"/>
   <circle cx="0" cy="-118" r="10" fill="#E63946"/><circle cx="-3" cy="-121" r="3" fill="#fff" opacity=".6"/></g>`;
 }
+
+/* ---------- episode 155: moon phases ---------- */
+// moonPhase(x,y,r,f,o): a plain moon disc (no face) showing how much of it is lit, centre at (x,y).
+// f = 0..1 lit part (0 = all dark, .5 = half moon, 1 = full moon). o.wane = true lights the LEFT side
+// (waning) instead of the right (waxing). o.dark = colour of the unlit part (default soft night blue,
+// pass 'none' to hide it), o.lit = colour of the lit part, o.glow = 0..1 soft halo, o.op = opacity.
+// o.id = unique clip id when several are drawn in one frame (craters are clipped to the lit part).
+function moonPhase(x,y,r,f,o={}){
+  f=clamp(f);const lit=o.lit||'#FFF3B8', dark=o.dark||'#3B3F7A', id=o.id||'mp', rx=(r*Math.abs(1-2*f)).toFixed(1);
+  const d=f>=.999?`M0,${-r} A${r},${r} 0 1 1 0,${r} A${r},${r} 0 1 1 0,${-r}Z`
+    :`M0,${-r} A${r},${r} 0 0 1 0,${r} A${rx},${r} 0 0 ${f>.5?1:0} 0,${-r}Z`;
+  const cr=[[-.35,-.3,.16],[.3,-.42,.1],[.42,.3,.14],[-.15,.4,.1],[.05,-.02,.08]].map(([a,b,c])=>`<circle cx="${(a*r).toFixed(1)}" cy="${(b*r).toFixed(1)}" r="${(c*r).toFixed(1)}" fill="#F0DD8E"/>`).join('');
+  return `<g transform="translate(${x},${y})" opacity="${o.op==null?1:o.op}">
+  ${o.glow?`<circle r="${r*1.5}" fill="${lit}" opacity="${(.15*o.glow*f).toFixed(2)}"/>`:''}
+  ${dark!=='none'?`<circle r="${r}" fill="${dark}"/>`:''}
+  <g transform="scale(${o.wane?-1:1},1)"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>
+  <path d="${d}" fill="${lit}"/><g clip-path="url(#${id})">${cr}</g></g></g>`;
+}

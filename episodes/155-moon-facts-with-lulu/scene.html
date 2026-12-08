@@ -1,0 +1,138 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 155 - Did you know? Moon facts, with Lulu and Owl.
+   Title (night hill, Lulu walks in, Owl on a stump, the moon shines); fact 1: the moon does not glow
+   by itself, sunshine makes it bright (space view: a dark moon lights up when the sun's rays reach it);
+   so moonlight is really sunlight, it bounces off the moon to us; fact 2: the moon seems to change its
+   shape (big moon goes from round to half to a thin crescent), round, thin and round again takes about
+   one month (row of five moons); fact 3: sometimes you can see the moon in the day (pale moon in the
+   blue sky, Owl asleep); recap (sunlight, shapes, by day); bye bye. */
+const SC=[0,5.5,12,18.5,25,31.5,38,44.5,51], DUR=51;
+const NAVY='#2D2A6E', PURPLE='#7B5CFF', ORANGE='#E76F2E', GOLD='#FFE58A', GREEN='#2E9E44', BLUE='#3FA9F5', PINK='#FF5D8F';
+const lulu=(x,lt,t,o={})=>{
+  const j=jumps(lt,o.hops||[],.6,o.h||22), w=o.wave?20+20*Math.sin(lt*9):(o.wing||0), s=o.s||.95, gy=o.gy||520;
+  return shadow(x,gy+2,58*s,-j.y)+place(x,gy+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w}),{s,sx:j.sx,sy:j.sy,flip:o.flip});
+};
+// Owl sitting on a tree stump
+const owlStump=(x,t,o={})=>stump(x,522,.9)+place(x,522-72*.9,owl({eye:o.asleep?1:blink(t,.7),asleep:o.asleep,wing:o.wing||0,tilt:o.tilt||0}),{s:.68,flip:o.flip});
+const grow=(lt,t0)=>lt>t0?back(prog(lt,t0,t0+.4)):0;
+const night=(t,o)=>bg(t,1,'',Object.assign({noSun:true,noMoon:true},o));
+let WIN=0, MID=0;
+const mp=(x,y,r,f,o={})=>moonPhase(x,y,r,f,Object.assign({id:'mp'+(MID++)},o));
+function closeWin(x,y,r,g,inner,bgc){
+  if(g<=0)return '';
+  const id='w'+(WIN++);
+  return `<g transform="translate(${x},${y}) scale(${g})"><defs><clipPath id="${id}"><circle r="${r}"/></clipPath></defs>
+  <g clip-path="url(#${id})"><circle r="${r}" fill="${bgc}"/>${inner}</g>
+  <circle r="${r}" fill="none" stroke="#fff" stroke-width="9"/></g>`;
+}
+// deep space: dark blue with twinkling stars
+function space(t){
+  let s='<rect width="1280" height="720" fill="#14153F"/>';
+  STARS.forEach(p=>{s+=`<circle cx="${p[0]}" cy="${(p[1]*1.6).toFixed(1)}" r="${p[2]}" fill="#FFF8D6" opacity="${(.55+.45*Math.sin(t*3+p[3])).toFixed(2)}"/>`;});
+  return s;
+}
+// little sunshine dots travelling from (x0,y0) to (x1,y1)
+const rays=(x0,y0,x1,y1,lt,t0,n=5,spread=.12,col='#FFE066')=>{
+  let s='';
+  for(let k=0;k<n;k++){const a=(k-(n-1)/2)*spread, dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy), ang=Math.atan2(dy,dx)+a;
+    for(let m=0;m<4;m++){const q=(((lt-t0)*.5+m*.25+k*.13)%1+1)%1, px=x0+Math.cos(ang)*L*(.1+.88*q), py=y0+Math.sin(ang)*L*(.1+.88*q);
+      s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${col}" opacity="${(Math.sin(Math.PI*q)*clamp((lt-t0)*2)).toFixed(2)}"/>`;}}
+  return s;
+};
+// a soft beam of moonlight from the moon down to the ground
+const beam=(x,y,x1,w,o)=>`<path d="M${x-30},${y} L${x+30},${y} L${x1+w},520 L${x1-w},520 Z" fill="#FFF3B8" opacity="${(o*.18).toFixed(2)}"/>`;
+const arrow=(x,y,o=1)=>`<path d="M${x-22},${y} L${x+14},${y} M${x+4},${y-12} L${x+18},${y} L${x+4},${y+12}" stroke="${GOLD}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
+
+function render(t){
+  WIN=0;MID=0;
+  const [i,lt]=sceneAt(t,SC);
+  let back_='',props='',chars='',pops='',cap='';
+  if(i===0){
+    back_=night(t)+moon(1050,170);
+    chars=owlStump(880,t,{wing:lt>3?15+15*Math.sin(lt*6):0});
+    chars+=lulu(lerp(60,330,eio(prog(lt,0,2.2))),lt,t,{wave:lt>2.4,hops:[2.6]});
+    pops=pop('Did you know?',520,165,96,PURPLE,lt,.3,-3);
+    cap=caption('Fun moon facts with Lulu',lt,2.0);
+  }else if(i===1){
+    // fact 1: the moon does not glow by itself; sunshine makes it bright
+    back_=space(t);
+    props=sun(t,170,380);
+    if(lt>2.8)props+=rays(260,378,800,372,lt,2.8,5,.1);
+    const L=eio(prog(lt,3.4,4.6));
+    props+=moonPhase(900,370,120,1,{lit:'#6E7299',dark:'none'})+`<g opacity="${L.toFixed(2)}">${mp(900,370,120,1,{glow:1,dark:'none'})}</g>`;
+    if(lt>4.6)props+=sparkle(1050,250,1,Math.sin(Math.PI*prog(lt,4.6,5.8)))+sparkle(770,240,.8,Math.sin(Math.PI*prog(lt,5.0,6.2)));
+    pops=lt<4.4?pop('Fact 1',560,160,100,ORANGE,lt,.3):pop('Sunshine!',560,165,90,GOLD,lt,4.4,-3,NAVY);
+    cap=lt<3.2?caption('The moon does not glow by itself.',lt,.6):caption('Sunshine makes the moon bright!',lt,3.2);
+  }else if(i===2){
+    // so moonlight is really sunlight: it bounces off the moon to us
+    back_=night(t)+moon(1020,165);
+    const b=prog(lt,.6,1.6);
+    props=beam(1020,215,560,190,b);
+    chars=owlStump(820,t,{tilt:-8});
+    chars+=lulu(360,lt,t,{wing:lt>3?14:0,hops:[3.2]});
+    pops=lt>3.0?pop('Wow!',470,170,110,GOLD,lt,3.0,-4,NAVY):'';
+    cap=lt<3.2?caption('So moonlight is really sunlight!',lt,.5):caption('It bounces off the moon to us.',lt,3.2);
+  }else if(i===3){
+    // fact 2: the moon seems to change its shape (round, half, thin crescent)
+    const f=lt<3.4?lerp(1,.5,eio(prog(lt,2.6,3.2))):lerp(.5,.15,eio(prog(lt,4.0,4.6)));
+    back_=bg(t,1,mp(700,300,100,f,{glow:1,wane:true}),{noSun:true,noMoon:true});
+    chars=lulu(220,lt,t,{wing:lt>4?12:0});
+    pops=lt<2.6?pop('Fact 2',700,140,90,ORANGE,lt,.3):'';
+    {const k=lt<2.6?0:lt<4.0?1:2, ts=[1.4,3.2,4.6][k];if(lt<2.6||lt>=ts)pops+=pop(['round','half','thin'][k],1000,190,70,GOLD,lt,ts,-3,NAVY);}
+    cap=lt<3.0?caption('The moon seems to change its shape.',lt,.5):caption('Round, then half, then thin.',lt,3.0);
+  }else if(i===4){
+    // round, thin and round again takes about one month
+    back_=night(t);
+    const X=[200,420,640,860,1080], F=[.2,.5,1,.5,.2], W=[false,false,false,true,true], Y=300;
+    X.forEach((x,k)=>{const g=grow(lt,.3+k*.5);if(g>0)props+=`<g transform="translate(${x},${Y}) scale(${g.toFixed(3)}) translate(${-x},${-Y})">${mp(x,Y,70,F[k],{glow:1,wane:W[k]})}</g>`;
+      if(k<4&&lt>.6+k*.5)props+=arrow(x+110,Y,clamp((lt-.6-k*.5)*3));});
+    const WD=['thin','half','round','half','thin'];
+    X.forEach((x,k)=>{pops+=pop(WD[k],x,425,44,GOLD,lt,.4+k*.5,0,NAVY);});
+    pops+=lt>3.4?pop('About one month!',640,165,80,PINK,lt,3.4,-2):'';
+    cap=lt<3.2?caption('It goes round, thin, and round again.',lt,.4):caption('That takes about one month.',lt,3.2);
+  }else if(i===5){
+    // fact 3: sometimes you can see the moon in the day
+    back_=bg(t,0,'',{noClouds:true})+cloud(560,300,.8,1)+mp(250,170,62,.5,{dark:'none',lit:'#FFFFFF',op:.75});
+    if(lt>3.6)props+=sparkle(340,110,.8,Math.sin(Math.PI*prog(lt,3.6,4.8)));
+    chars=owlStump(1000,t,{asleep:true});
+    chars+=lulu(560,lt,t,{wing:lt>3.4?16:0,hops:[3.6],flip:true});
+    pops=lt<3.4?pop('Fact 3',700,165,100,ORANGE,lt,.3):pop('Hello, moon!',720,170,90,BLUE,lt,3.4,-3);
+    cap=lt<3.2?caption('Sometimes the moon is out by day!',lt,.6):caption('Look for it in the blue sky.',lt,3.2);
+  }else if(i===6){
+    // recap: sunlight, shapes, by day
+    back_=night(t);
+    const b=k=>1+.05*Math.sin(t*4+k*2), X=[300,640,980], Y=370;
+    props=closeWin(X[0],Y,118,grow(lt,.4)*b(0),sun(t,-62,-10).replace('<g transform','<g transform="scale(.6)"><g transform')+'</g>'+mp(48,20,44,1,{glow:1,dark:'none'}),'#14153F');
+    props+=closeWin(X[1],Y,118,grow(lt,1.4)*b(1),mp(-64,0,28,.2)+mp(0,0,28,.5)+mp(64,0,28,1),'#2B2F7A');
+    props+=closeWin(X[2],Y,118,grow(lt,2.4)*b(2),'<circle r="130" fill="#8FD3FF"/>'+mp(-20,-20,46,.5,{dark:'none',lit:'#FFFFFF',op:.85})+cloud(40,60,.55,1),'#8FD3FF');
+    pops=pop('sunlight',X[0],215,46,GOLD,lt,.4,0,NAVY)+pop('shapes',X[1],215,46,GOLD,lt,1.4,0,NAVY)+pop('by day',X[2],215,46,GOLD,lt,2.4,0,NAVY);
+    cap=caption('The moon is amazing!',lt,3.4);
+  }else{
+    back_=night(t)+moon(1050,160);
+    chars=owlStump(860,t,{wing:lt>.8?15+15*Math.sin(lt*7):0});
+    chars+=lulu(lerp(200,420,eio(prog(lt,.4,2.2))),lt,t,{wave:lt>.8,hops:[2.6,3.6]});
+    pops=pop('Bye bye!',470,165,100,GOLD,lt,.4,-3,NAVY);
+    cap=caption('Bye bye from Lulu and Owl!',lt,1.4);
+  }
+  svg.innerHTML=back_+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  MID=0;
+  let s=bg(0,1,'',{noSun:true,noMoon:true});
+  s+=mp(1160,140,92,1,{glow:1,dark:'none'});
+  s+=stump(1060,690,1.1)+place(1060,610,owl({wing:30}),{s:1.0});
+  s+=place(250,690,duck({wing:24}),{s:1.25});
+  s+=label('Did you know?',560,200,110,PURPLE,-3);
+  s+=label('Fun moon facts',560,320,100,'#fff',-2,BLUE);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
