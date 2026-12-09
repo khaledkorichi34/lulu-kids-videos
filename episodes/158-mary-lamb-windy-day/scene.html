@@ -1,0 +1,135 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script src="../../toolkit/rhymes.js"></script>
+<script>
+/* Episode 158 - Mary Had a Little Lamb on a windy day (sing-along, fifth time for this rhyme,
+   new setting and cast). Soft wind curls drift across a sunny hill; Mary flies her kite, her
+   white lamb hops on every "little lamb", and on "white as snow" sparkles twinkle round its
+   fleece and it says "Baa!".
+   Verse 2: Lulu's kite rises up in the wind (she holds the string in her beak).
+   Verse 3: Hedgehog walks in to watch, and both kites do a happy loop in the sky.
+   Ending: the lamb snuggles up to Mary - "Bye-bye, little lamb!" */
+const BPM=108, START=5.0;
+const LINES=rhymeTimes(RHYMES.mary,START,3,4,BPM);
+const END=rhymeEnd(LINES);
+const DUR=68, SC=[0,DUR];
+const VS=[0,4,8].map(i=>LINES[i].t0);      // verse starts
+const MX=310, LX0=600, DX=800, HX=1150;    // Mary, lamb, Lulu, Hedgehog
+const SNOW=LINES.filter(L=>L.index===3).map(L=>L.words[5].t0);
+const WHITE=LINES.filter(L=>L.index===3).map(L=>L.words[3].t0);
+const HOPS=[];LINES.forEach(L=>{if(L.index===1)HOPS.push(L.words[2].t0,L.words[5].t0);});
+const LK_UP=[VS[1]-3.4,VS[1]-.6];           // Lulu's kite rises
+const HH_IN=[VS[2]-3.6,VS[2]-.4];           // Hedgehog walks in
+const LOOP=[VS[2]+.2,VS[2]+2.0];            // both kites loop once
+
+function lineAt(t){const li=currentLine(LINES,t);return li>=0&&t<LINES[li].t1+.05?LINES[li]:null;}
+function lambHop(t){for(const h of HOPS){const j=jump(t,h,.45,38);if(j)return j;}return {y:0,sx:1,sy:1};}
+const back_=u=>u<=0?0:back(u);
+
+// kite at (kx,ky) with rotation r; string from (hx,hy) to the bottom of the kite
+function kiteOn(kx,ky,s,r,sway,hx,hy,sag=30){
+  const bx=kx-Math.sin(r*Math.PI/180)*85*s, by=ky+Math.cos(r*Math.PI/180)*85*s;
+  return `<path d="M${hx},${hy} Q${((hx+bx)/2).toFixed(1)},${(Math.max(hy,by)+sag).toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" stroke="#fff" stroke-width="3" fill="none" opacity=".95"/>`+kite(kx.toFixed(1),ky.toFixed(1),s,r.toFixed(1),sway);
+}
+const loopRot=t=>360*eio(prog(t,LOOP[0],LOOP[1]));
+
+// soft white curls of wind drifting right across the sky
+function windLine(x,y,s,o){
+  return `<g transform="translate(${x.toFixed(1)},${y}) scale(${s})" opacity="${o.toFixed(3)}"><path d="M-120,0 Q-40,-14 30,0 Q80,10 80,-22 Q78,-46 54,-40" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/></g>`;
+}
+function windy(t){
+  let s='';
+  for(let k=0;k<3;k++){const u=((t*.16+k/3)%1), x=lerp(-150,1430,u);s+=windLine(x,[300,400,240][k],.9,Math.sin(u*Math.PI)*.7);}
+  return s;
+}
+
+// sparkles twinkling round the lamb's white fleece on "white as snow"
+function fleeceSparkles(t,lx){
+  let s='';
+  WHITE.forEach(w=>{const a=t-w;if(a<0||a>3.2)return;
+    const o=Math.min(1,a*3)*(1-prog(a,2.4,3.2));
+    for(let k=0;k<6;k++){const ang=k*Math.PI/3+a*.9, r=105+8*Math.sin(a*5+k);
+      s+=sparkle((lx+Math.cos(ang)*r).toFixed(1),(450+Math.sin(ang)*r*.7).toFixed(1),1.3+.4*Math.sin(a*7+k),o);}
+  });
+  return s;
+}
+
+// Mary's raised hand (she is drawn flipped, so her waving arm is on the viewer's left)
+function maryHand(wv,my){
+  const a=lerp(20,-130,wv)*Math.PI/180, vx=.5, vy=50;
+  const x=26+vx*Math.cos(a)-vy*Math.sin(a), y=-108+vx*Math.sin(a)+vy*Math.cos(a);
+  return [MX-x, my+y];
+}
+
+function render(t){
+  const p=t>START-.2&&t<END+.4?beatPulse(LINES,t):0;
+  const L=lineAt(t), li=L?L.index:-1;
+  let back='',kites='',chars='',pops='',cap='';
+
+  // soft hearts behind everyone at the end
+  if(t>END+1.9)for(let k=0;k<4;k++){const q=((t-END-1.9)*.35+k*.25)%1;
+    back+=heart(460+k*150,330-q*110,1.5,'#FF8FB1',Math.sin(Math.PI*q)*.8);}
+  back+=windy(t)+fleeceSparkles(t,LX0);
+
+  // Mary flies her kite and sways with the music
+  let sway=0,my=520;
+  if(L){sway=5*Math.sin((t-L.t0)*3);my-=4*p;}
+  const wv=.78;
+  const [hx,hy]=maryHand(wv,my);
+  {const r=loopRot(t), kx=150+14*Math.sin(t*1.1), ky=255+10*Math.sin(t*1.7)-8*p;
+   kites+=kiteOn(kx,ky,.8,-8+7*Math.sin(t*1.3)+r,Math.sin(t*3),hx,hy);}
+
+  // Lulu's kite: rises before verse 2, then flies (string held in her beak)
+  const ly=520-(L?5*p:0), bx=DX+88*.82, by=ly-104*.82;
+  if(t>LK_UP[0]){const u=eout(prog(t,LK_UP[0],LK_UP[1]));
+    const r=loopRot(t), kx=lerp(bx+40,1045,u)+12*Math.sin(t*1.3)*u, ky=lerp(by-20,285,u)+10*Math.sin(t*1.9+1)*u-6*p;
+    kites+=kiteOn(kx,ky,lerp(.35,.7,u),8+7*Math.sin(t*1.5+2)+r,Math.sin(t*3+1),bx,by,lerp(0,26,u));}
+
+  // Hedgehog walks in before verse 3 and bobs with the music
+  if(t>HH_IN[0]){const u=prog(t,HH_IN[0],HH_IN[1]), x=lerp(1400,HX,eio(u));
+    const step=u<1?Math.abs(Math.sin(t*9))*6:0, by2=u>=1&&t<END+.4?4*p:0;
+    chars+=shadow(x,524,52,0)+place(x,520-step-by2,hedgehog({eye:blink(t,1.7)}),{s:.8,flip:true});}
+
+  // Lulu (facing right, looking at her kite) bobs and flaps with the beat
+  {const wing=t>END+.8?30+30*Math.sin((t-END-.8)*5):(L?-26*p:0);
+   chars+=shadow(DX,524,56,520-ly)+place(DX,ly,duck({eye:blink(t,2.9),wing}),{s:.82});}
+
+  // the lamb: bobs with the music, hops on "lamb", fluffs up on "snow"; at the end it snuggles to Mary
+  const lx=lerp(LX0,MX+175,eio(prog(t,END+.4,END+1.6)));
+  const h=lambHop(t);
+  let fluff=0;SNOW.forEach(s0=>{const a=t-s0;if(a>0&&a<1.2)fluff=Math.sin(a*Math.PI*4)*(1-a/1.2);});
+  const bob=(li===0||li===2)?5*p:0;
+  chars+=shadow(lx,524,70,-h.y)+place(lx,520+h.y-bob,lamb({eye:blink(t,2.3),fluff,ear:li>=0?14*p:0}),{s:1,sx:h.sx,sy:h.sy,flip:true});
+
+  chars+=shadow(MX,524,54,520-my)+place(MX,my,mary({eye:blink(t,0),wave:wv,sway}),{s:1,flip:true});
+
+  // "Baa!" from the lamb on "snow"
+  SNOW.forEach(s0=>{const a=t-s0;if(a<0||a>4.1)return;
+    const u=back_(prog(a,0,.35)), o=1-prog(a,3.7,4.1);
+    pops+=`<g opacity="${o}" transform="translate(${LX0+30},285) scale(${u}) translate(${-(LX0+30)},-285)">`+speech(LX0+30,285,95,52,LX0-20,360,'Baa!',58,'#3FA9F5')+`</g>`;});
+
+  // title card, then the words of the song, then goodbye
+  const to=1-prog(t,3.9,4.5);
+  if(to>0)pops+=`<g opacity="${to}">`+pop('Mary Had a',640,115,92,'#FF5D8F',t,.4,-2,'#fff')+pop('Little Lamb',640,205,100,'#3FA9F5',t,1.0,2,'#fff')+`</g>`;
+  cap=t<END+.6?karaoke(LINES,t,'#3FA9F5'):caption('Bye-bye, little lamb!',t-END,.7);
+
+  svg.innerHTML=bg(t,0,'',{})+back+kites+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{})+windLine(400,400,.9,.7)+windLine(900,240,.9,.6);
+  const [hx,hy]=maryHand(.78,520);
+  s+=kiteOn(150,255,.85,-6,0,hx,hy)+kiteOn(1045,285,.75,8,.5,DX+30+88*.85,520-104*.85,26);
+  s+=shadow(DX+30,524,56,0)+place(DX+30,520,duck({wing:-30}),{s:.85});
+  s+=shadow(LX0+20,524,70,0)+place(LX0+20,520,lamb({}),{s:1.05,flip:true});
+  s+=shadow(MX,524,54,0)+place(MX,520,mary({wave:.78}),{s:1,flip:true});
+  s+=label('Mary Had a',640,105,92,'#FF5D8F',-3,'#fff')+label('Little Lamb',640,200,100,'#3FA9F5',-1,'#fff');
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
