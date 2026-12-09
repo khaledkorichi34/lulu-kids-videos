@@ -1,0 +1,388 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 159 - Lulu and the Secret Gift (long evening story, about 2.5 minutes, snowy day).
+   Hook: whoosh! A blue gift box slides out from behind the snow and stops by Lulu. Who left this gift?
+   The tag says "For Lulu". Lulu and Bunny look for clues: a blue feather (Bird: hee hee, it is a secret!),
+   bits of yellow ribbon (Squirrel has ribbon on her tail: it is a secret!), a blue paper ball (Pip the kitten:
+   shh, it is a secret!). Back at the gift: who left it? "We did!" Bird, Squirrel and Pip made it together,
+   because Lulu always helps them. Inside: a big, soft, cosy blanket, big enough for all. Sunset, and at night
+   all the friends sleep together under the new blanket. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', RED='#F23B3B', GREEN='#3FA34D';
+const BOX='#3FA9F5', RIB='#FFD23F';
+const BX=840;          // where the gift box stands at home
+const GS=.72;          // gift box scale
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#7F93B0" opacity=".28"/>`;
+// Lulu with her pink woolly hat. o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep})+woollyHat(42,-138,.62,PINK),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Bunny. o = {x, y, hops, h, d, eye, ear, turn, s, sy}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return shade(o.x,48*s/.9*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// a little curl of yellow ribbon (local coords)
+function curl(x,y,s=1,rot=0){
+  return `<path transform="translate(${x},${y}) rotate(${rot}) scale(${s})" d="M-24,6 Q-14,-16 0,0 Q14,16 24,-6" stroke="${RIB}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+}
+// Squirrel. o = {x, y, hops, h, d, flip, acorn, s, ribbon, asleep}
+function squ(lt,t,o){
+  const s=o.s||.66, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.5,o.h||24);
+  const rib=o.ribbon?curl(-74,-170,1.3,-20)+curl(-96,-110,1.1,30):'';
+  return (o.noShade?'':shade(o.x,44*s/.7,y+2))+place(o.x,y+j.y,squirrel({eye:o.eye!=null?o.eye:blink(t,.9),tail:o.asleep?0:Math.sin(t*2.4),acorn:!!o.acorn,asleep:o.asleep,teeth:o.teeth,step:o.step||0})+rib,{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Pip the kitten. o = {x, y, hops, h, d, tilt, asleep, s, sy}
+function pip(lt,t,o){
+  const s=o.s||.75, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.55,o.h||20);
+  return shade(o.x,46*s/.75*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,kitten({eye:o.eye!=null?o.eye:blink(t,1.7),tail:Math.sin(t*2),tilt:o.tilt||0,asleep:o.asleep}),{s,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Bird. o = {x, y, s, fly, flip, eye, hops, h, d, sy}
+function brd(lt,t,o){
+  const s=o.s||.55, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.45,o.h||16);
+  const wing=o.fly?-40+40*Math.sin(lt*16):(o.wing||0);
+  return (o.shade?shade(o.x,40*s/.55,o.shade):'')+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.1),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// a bare snowy branch sticking out of the winter tree, the bird perches at (PX,PY)
+const PX=1160, PY=318;
+function perch(){
+  return `<path d="M1010,342 Q1100,330 1236,312" stroke="#7A4A26" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M1060,330 Q1140,316 1230,302" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+}
+// a blue feather (the first clue)
+const bFeather=(x,y,s,rot)=>feather(x,y,s,rot,BLUE);
+// little tag hanging from the bow: "For Lulu"
+function tag(x,y,s=1,rot=0){
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><path d="M0,0 L0,26" stroke="${RIB}" stroke-width="4"/>
+  <path d="M-46,26 L46,26 L46,86 L-46,86 Z" fill="#fff" stroke="#E7D7B5" stroke-width="3"/><circle cx="0" cy="34" r="4" fill="#E7D7B5"/>
+  <text x="0" y="60" text-anchor="middle" font-size="20" fill="${NAVY}">For</text><text x="0" y="80" text-anchor="middle" font-size="20" fill="${PINK}">Lulu</text></g>`;
+}
+// crumpled blue paper ball (the third clue)
+function paperBall(x,y,r=26,rot=0){
+  return `<g transform="translate(${x},${y}) rotate(${rot})"><circle r="${r}" fill="${BOX}"/>
+  <path d="M${-r*.6},${-r*.2} L${-r*.1},${r*.1} L${r*.2},${-r*.5} M${-r*.2},${r*.5} L${r*.3},${r*.2} L${r*.6},${r*.4}" stroke="#2B8BD4" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="${-r*.35}" cy="${-r*.4}" r="${r*.2}" fill="#fff" opacity=".35"/></g>`;
+}
+// the gift with an open lid: u = 0..1 lid lifts and flies to the side; blanket = 0..1 folded blanket rises out
+function openGift(x,y,s,u,bl=0){
+  const w=150, d=40, D=mix(BOX,'#000000',.2), L=mix(BOX,'#FFFFFF',.3);
+  let r=`<g transform="translate(${x},${y}) scale(${s})">`;
+  r+=`<path d="M${w/2},${-w} L${w/2+d},${-w-d} L${w/2+d},${-d} L${w/2},0 Z" fill="${D}"/>`;
+  r+=`<path d="M${-w/2},${-w} L${-w/2+d},${-w-d} L${w/2+d},${-w-d} L${w/2},${-w} Z" fill="#1F6FA8"/>`;
+  if(bl>0){const by=-w-d/2-110*eout(bl);
+    r+=`<g transform="translate(${d/2},${by})"><rect x="-62" y="-30" width="124" height="70" rx="14" fill="#FF8FB1"/><rect x="-62" y="-6" width="124" height="8" fill="#fff" opacity=".7"/>
+    <circle cx="-34" cy="-14" r="6" fill="#fff" opacity=".8"/><circle cx="6" cy="-18" r="6" fill="#fff" opacity=".8"/><circle cx="38" cy="-10" r="6" fill="#fff" opacity=".8"/><circle cx="-12" cy="22" r="6" fill="#fff" opacity=".8"/><circle cx="30" cy="24" r="6" fill="#fff" opacity=".8"/></g>`;}
+  r+=`<rect x="${-w/2}" y="${-w}" width="${w}" height="${w}" fill="${BOX}"/><rect x="-12" y="${-w}" width="24" height="${w}" fill="${RIB}"/>`;
+  r+=`<rect x="${-w/2+12}" y="${-w+12}" width="40" height="12" rx="6" fill="#fff" opacity=".35"/>`;
+  // lid
+  const lx=d/2+170*eio(u), ly=-w-d/2-120*Math.sin(Math.PI*Math.min(u,1)*.75)+(u>.7?0:0), rot=50*u;
+  r+=`<g transform="translate(${lx},${ly}) rotate(${rot})"><path d="M-104,-6 L84,-6 L104,10 L-84,10 Z" fill="${L}"/><rect x="-98" y="10" width="190" height="22" fill="${BOX}"/><rect x="-12" y="-6" width="24" height="38" fill="${RIB}"/></g>`;
+  return r+`</g>`;
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o)=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="#FFD23F" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=50+70*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+function snowfall(t,o=1,count=22){
+  if(o<=0)return '';
+  let s='';for(let k=0;k<count;k++){const x0=(k*97+30)%1280, sp=30+(k%5)*7, y=((t*sp+k*61)%640)-30, x=x0+18*Math.sin(t*.9+k);
+    s+=snowflake(x,y,.5+(k%3)*.18,t*20+k*30,o*.9);}
+  return s;
+}
+function snowyBush(x,y,s=1){
+  return bush(x,y,s)+`<g transform="translate(${x},${y}) scale(${s})" fill="#fff">
+  <ellipse cx="0" cy="-142" rx="52" ry="15"/><ellipse cx="-62" cy="-130" rx="40" ry="12"/><ellipse cx="62" cy="-130" rx="40" ry="12"/>
+  <ellipse cx="-118" cy="-94" rx="30" ry="9"/><ellipse cx="118" cy="-94" rx="30" ry="9"/></g>`;
+}
+// yellow ribbon bits lying on the snow along a path
+function ribbonBits(x0,x1,y,u=1){
+  let s='';const n=Math.floor((x1-x0)/150);
+  for(let k=0;k<=n;k++){if(n>0&&k/n>u)break;s+=curl(x0+k*150,y+(k%2?10:-6),.8,k*40-20);}
+  return s;
+}
+// scrolling snowy land for walking scenes (things slide left as the friends go right)
+function runway(lt,speed,woods=false,extra=''){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    if(woods||k%2==0) s+=k%2==0?winterTree(x,520,.75,1):snowyBush(x,556,.45);
+    else s+=snowyBush(x,556,.42);
+  }
+  if(extra==='ribbon'){const off=((lt*speed)%300+300)%300; for(let k=0;k<6;k++)s+=curl(80+k*300-off,548+(k%2?8:-6),.8,k*50);}
+  return s;
+}
+function home(){return fence(40,700,505,115);}
+// the flat new blanket spread on the snow, unrolling from the left (u = 0..1)
+function flatBlanket(x0,x1,y,u=1){
+  const xe=lerp(x0+30,x1,u);
+  let s=`<path d="M${x0+20},${y-26} L${xe-20},${y-26} L${xe},${y+26} L${x0},${y+26} Z" fill="#FF8FB1"/>`;
+  s+=`<path d="M${x0+8},${y} L${xe-8},${y}" stroke="#fff" stroke-width="6" opacity=".6"/>`;
+  for(let k=0;x0+40+k*70<xe-30;k++)s+=`<ellipse cx="${x0+50+k*70}" cy="${y+(k%2?13:-13)}" rx="9" ry="5" fill="#fff" opacity=".8"/>`;
+  if(u<1)s+=`<ellipse cx="${xe}" cy="${y+4}" rx="16" ry="30" fill="#E86E96"/>`;
+  return s;
+}
+
+/* ---------- scenes ---------- */
+const S=[];
+// 0: hook: whoosh! a gift box slides out from behind the snow drift and stops by Lulu
+S.push((lt,t)=>{
+  const u=eout(prog(lt,.2,1.4)), bx=lerp(1060,BX,u);
+  const wob=u<1?0:3*Math.sin((lt-1.4)*12)*Math.max(0,1-(lt-1.4));
+  let w=home();
+  w+=`<g transform="rotate(${wob} ${bx} 520)">${giftBox(bx,520,GS,BOX,RIB)}</g>`;
+  w+=snowDrift(1080,566,.6);
+  const q=prog(lt,.1,1.0); if(q>0&&q<1) for(let k=0;k<4;k++) w+=`<circle cx="${1000+k*30}" cy="${500-40*q-k*6}" r="${10+6*q}" fill="#fff" opacity="${(1-q)*.9}"/>`;
+  w+=lulu(lt,t,{x:470,hops:[1.5],h:24,wing:lt>1.5?30+12*Math.sin(lt*8):undefined,eye:lt>1.5?1:undefined});
+  return {w,pops:pop('Whoosh!',640,165,100,BLUE,lt,.2,-3)+pop('Oh!',250,310,80,PINK,lt,1.6,-3),cap:caption('Who left this gift?',lt,1.3)};
+});
+// 1: title (wide): Lulu looks at the gift
+S.push((lt,t)=>{
+  const w=home()+giftBox(BX,520,GS,BOX,RIB)+lulu(lt,t,{x:560,hops:[2.6],h:12});
+  const pops=pop(LULU+' and the',640,130,84,PINK,lt,.3,-2)+pop(`<tspan fill="${BLUE}">Secret Gift</tspan>`,640,232,90,BLUE,lt,.8,-2);
+  return {w,pops,cap:caption('A gift for me?',lt,.4)};
+});
+// 2: close-up: the tag says "For Lulu"
+S.push((lt,t)=>{
+  const sw=4*Math.sin(lt*2.2);
+  const w=home()+giftBox(BX,520,GS,BOX,RIB)+tag(BX+14,398,1,sw)+lulu(lt,t,{x:560});
+  return {w,z:2.4,cx:BX,cy:420,pops:pop('Look!',330,165,100,ORANGE,lt,.4,-3),cap:caption('It says: For Lulu!',lt,.8)};
+});
+// 3: Bunny hops in
+S.push((lt,t)=>{
+  const bx=lerp(-120,330,eout(prog(lt,0,1.4)));
+  const w=home()+giftBox(BX,520,GS,BOX,RIB)+tag(BX+14,398,.8,2*Math.sin(t))+bun(lt,t,{x:bx,hops:[0,.6,1.2],h:24})+lulu(lt,t,{x:560,hops:[1.5],h:12});
+  return {w,pops:pop('Hi, Bunny!',640,165,96,PURPLE,lt,1.3,-3),cap:caption('Who is it from?',lt,.5)};
+});
+// 4: close-up on Bunny: let's find out
+S.push((lt,t)=>{
+  const w=home()+giftBox(BX,520,GS,BOX,RIB)+tag(BX+14,398,.8,2*Math.sin(t))+bun(lt,t,{x:330,ear:lt>1?-10:0,turn:lt>1?10:0,hops:[2.4],h:16})+lulu(lt,t,{x:560});
+  return {w,z:1.8,cx:420,cy:360,pops:pop('Hmm!',900,165,100,ORANGE,lt,.4,-3),cap:caption("Let's find out!",lt,.3)};
+});
+// 5: close-up: a blue feather on the bow
+S.push((lt,t)=>{
+  const w=home()+giftBox(BX,520,GS,BOX,RIB)+tag(BX+14,398,.8,2*Math.sin(t))+bFeather(BX-8,364,.55,-30+5*Math.sin(lt*2))+bun(lt,t,{x:330})+lulu(lt,t,{x:560,wing:lt>1?20:undefined})+burst(lt,.8,BX-8,364);
+  return {w,z:2.2,cx:BX-40,cy:400,pops:pop('Ooh!',330,165,100,BLUE,lt,.5,-3),cap:caption('A blue feather!',lt,.8)};
+});
+// 6: off they go (walking right)
+S.push((lt,t)=>{
+  const w=runway(lt,220)+bun(lt,t,{x:440,hops:every(.1,4,.45),h:14,d:.42})+lulu(lt,t,{x:700,hops:every(0,4,.45),h:12,d:.42,wing:-5})+`<g transform="translate(${700+24},${330+6*Math.sin(lt*3)})">${bFeather(0,0,.4,-40)}</g>`;
+  return {w,fall:.8,pops:pop('Tip, tap!',330,165,96,TEAL,lt,.4,-3),cap:caption('Who has blue feathers?',lt,.6)};
+});
+// 7: Bird on her branch (wide)
+S.push((lt,t)=>{
+  const w=winterTree(1040,520,1,1)+perch()+brd(lt,t,{x:PX,y:PY,flip:true,hops:[.6,1.1],h:12})+bun(lt,t,{x:330})+lulu(lt,t,{x:560,hops:[1.6],h:14,wave:lt>1.8&&lt<3.6});
+  return {w,pops:pop('Tweet!',PX-260,165,96,BLUE,lt,.4,-3),cap:caption('Hello, Bird!',lt,1.4)};
+});
+// 8: close-up Bird: did you leave the gift?
+S.push((lt,t)=>{
+  const w=winterTree(1040,520,1,1)+perch()+brd(lt,t,{x:PX,y:PY,flip:true,eye:lt>1&&lt<2.2?.3:undefined})+lulu(lt,t,{x:560});
+  return {w,z:2,cx:1000,cy:330,pops:pop('Hmm?',360,165,100,ORANGE,lt,.4,-3),cap:caption('Did you leave the gift?',lt,.6)};
+});
+// 9: close-up Bird giggles: it is a secret!
+S.push((lt,t)=>{
+  const w=winterTree(1040,520,1,1)+perch()+brd(lt,t,{x:PX,y:PY,flip:true,hops:[.3,.8,1.3],h:10,d:.4,wing:lt<1.8?-30+20*Math.sin(lt*10):0});
+  return {w,z:2,cx:1060,cy:300,pops:pop('Hee hee!',360,165,100,PINK,lt,.3,-3),cap:caption('It is a secret!',lt,.8)};
+});
+// 10: Bird flies down and comes along
+S.push((lt,t)=>{
+  const u=eio(prog(lt,.3,2.0));
+  const bx=lerp(PX,800,u), by=lerp(PY,420,u)-40*Math.sin(Math.PI*u);
+  const w=winterTree(1040,520,1,1)+perch()+brd(lt,t,{x:bx,y:by,flip:true,fly:u>0&&u<1||lt>2,shade:u>.6?522:0})+bun(lt,t,{x:330,hops:[2.4],h:12})+lulu(lt,t,{x:560,hops:[2.2],h:14});
+  return {w,pops:pop('Whee!',640,165,96,BLUE,lt,.5,-3),cap:caption('Come with us, Bird!',lt,1.2)};
+});
+// 11: close-up: bits of yellow ribbon in the snow
+S.push((lt,t)=>{
+  const w=ribbonBits(560,1260,548,eout(prog(lt,.3,2.2)))+snowyBush(200,556,.45)+bun(lt,t,{x:330,ear:8})+lulu(lt,t,{x:500,wing:lt>1?18:undefined});
+  return {w,z:1.9,cx:820,cy:500,pops:pop('Look!',900,165,100,ORANGE,lt,.4,-3),cap:caption('Yellow ribbon!',lt,.8)};
+});
+// 12: follow the ribbon bits
+S.push((lt,t)=>{
+  const w=runway(lt+3,220,false,'ribbon')+bun(lt,t,{x:420,hops:every(.1,4,.45),h:14,d:.42})+lulu(lt,t,{x:640,hops:every(0,4,.45),h:12,d:.42,wing:-5})+brd(lt,t,{x:860,y:360+10*Math.sin(lt*3),fly:true});
+  return {w,fall:.8,pops:pop('This way!',330,165,96,TEAL,lt,.4,-3),cap:caption('Where does it go?',lt,.5)};
+});
+// 13: Squirrel with ribbon on her tail (wide)
+S.push((lt,t)=>{
+  const w=winterTree(1080,520,.9,1)+ribbonBits(360,760,548)+squ(lt,t,{x:900,flip:true,ribbon:true,hops:[.4],h:14})+bun(lt,t,{x:260})+brd(lt,t,{x:400,shade:522})+lulu(lt,t,{x:580,hops:[1.2],h:14,wing:lt>1.2?22:undefined});
+  return {w,pops:pop('Hello, Squirrel!',420,165,84,ORANGE,lt,.4,-3),cap:caption('Ribbon on your tail!',lt,1.3)};
+});
+// 14: close-up Squirrel: oops! hee hee, it is a secret
+S.push((lt,t)=>{
+  const w=winterTree(1080,520,.9,1)+squ(lt,t,{x:900,flip:lt<1.2,ribbon:true,teeth:lt>1.6,hops:[1.4,2.4],h:16})+lulu(lt,t,{x:580});
+  return {w,z:2,cx:880,cy:380,pops:pop('Oops!',380,165,100,PINK,lt,.4,-3),cap:caption('Hee hee! It is a secret!',lt,1.3)};
+});
+// 15: Squirrel comes along
+S.push((lt,t)=>{
+  const w=winterTree(1080,520,.9,1)+squ(lt,t,{x:lerp(900,760,eio(prog(lt,.3,1.5))),flip:true,ribbon:true,hops:[.3,.8,1.3,2.6],h:18})+bun(lt,t,{x:260,hops:[2.0],h:12})+brd(lt,t,{x:400,shade:522,hops:[2.2],h:12})+lulu(lt,t,{x:580,hops:[1.8],h:14});
+  return {w,pops:pop('Yay!',640,165,100,ORANGE,lt,1.8,-3),cap:caption('Come with us, Squirrel!',lt,.4)};
+});
+// 16: on through the snowy woods
+S.push((lt,t)=>{
+  const w=runway(lt+6,220,true)+squ(lt,t,{x:200,hops:every(0,4,.4),h:22,d:.36,step:Math.floor(lt*6)%2,ribbon:true})+bun(lt,t,{x:420,hops:every(.1,4,.45),h:14,d:.42})+lulu(lt,t,{x:640,hops:every(0,4,.45),h:12,d:.42,wing:-5})+brd(lt,t,{x:880,y:360+10*Math.sin(lt*3),fly:true});
+  return {w,fall:1.2,pops:'',cap:caption('On through the snow.',lt,.3)};
+});
+// 17: a blue paper ball rolls out of a bush
+S.push((lt,t)=>{
+  const u=eout(prog(lt,.4,2.0)), px=lerp(1000,760,u);
+  const w=snowyBush(1060,556,.55)+paperBall(px,494,26,-u*400)+squ(lt,t,{x:160})+bun(lt,t,{x:320,ear:lt>.6?12:0})+lulu(lt,t,{x:520,wing:lt>1?20:undefined})+brd(lt,t,{x:640,shade:522});
+  return {w,pops:pop('Roll, roll!',640,165,96,BLUE,lt,.5,-3),cap:caption('What is that?',lt,1.3)};
+});
+// 18: Pip the kitten pounces on it
+S.push((lt,t)=>{
+  const u=prog(lt,.3,1.1), kx=lerp(1080,800,eout(u)), ky=520-120*Math.sin(Math.PI*clamp(u));
+  let w=snowyBush(1060,556,.55);
+  w+=squ(lt,t,{x:160})+bun(lt,t,{x:320})+lulu(lt,t,{x:520,hops:[1.6],h:14})+brd(lt,t,{x:640,shade:522});
+  w+=place(kx,ky,kitten({eye:blink(t,1.7),tail:Math.sin(t*2)}),{s:.75})+(u>=1?shade(800,46):'')+paperBall(735,494,26,-400);
+  return {w,pops:pop('Pounce!',1000,165,96,ORANGE,lt,1.0,-3),cap:caption('Hello, Pip!',lt,1.5)};
+});
+// 19: close-up Pip: is that gift paper?
+S.push((lt,t)=>{
+  const w=snowyBush(1060,556,.55)+lulu(lt,t,{x:520})+pip(lt,t,{x:800,tilt:lt>.8?12:0})+paperBall(735,494,26,-400);
+  return {w,z:1.9,cx:760,cy:410,pops:pop('Meow!',1080,165,100,ORANGE,lt,.3,-3),cap:caption('Is that gift paper, Pip?',lt,.9)};
+});
+// 20: close-up Pip: shh, it is a secret!
+S.push((lt,t)=>{
+  const w=snowyBush(1060,556,.55)+pip(lt,t,{x:800,hops:[.4,1.0],h:14,tilt:-10})+paperBall(735,494,26,-400);
+  return {w,z:2.1,cx:820,cy:400,pops:pop('Shh!',360,165,100,TEAL,lt,.3,-3),cap:caption('Hee hee! It is a secret!',lt,.8)};
+});
+// 21: close-up Lulu thinks: a feather, a ribbon, paper...
+S.push((lt,t)=>{
+  let w=snowyBush(1060,556,.55)+bun(lt,t,{x:320})+lulu(lt,t,{x:560,wing:-5+8*Math.sin(lt*2)});
+  const b=k=>8*Math.sin(lt*2.4+k);
+  const ic=(lt>.8?bFeather(900,300+b(0),.6,-30):'')+(lt>1.3?curl(1030,290+b(1),1.6,0):'')+(lt>1.8?paperBall(1150,300+b(2),30,0):'');
+  return {w,z:1.7,cx:560,cy:360,pops:pop('Hmm...',330,165,100,TEAL,lt,.4,-3)+ic,cap:caption('A feather, a ribbon, paper...',lt,.6)};
+});
+// 22: back to the gift, all together
+S.push((lt,t)=>{
+  const w=runway(lt+12,200,false)+squ(lt,t,{x:140,hops:every(0,4,.4),h:22,d:.36,step:Math.floor(lt*6)%2,ribbon:true})+pip(lt,t,{x:320,hops:every(.2,4,.45),h:14,d:.42})+bun(lt,t,{x:500,hops:every(.1,4,.45),h:14,d:.42})+lulu(lt,t,{x:700,hops:every(0,4,.45),h:12,d:.42,wing:-5})+brd(lt,t,{x:920,y:360+10*Math.sin(lt*3),fly:true});
+  return {w,fall:.6,pops:'',cap:caption('Back to the gift!',lt,.3)};
+});
+// 23: at the gift: who left it?
+S.push((lt,t)=>{
+  const w=home()+giftBox(BX,520,GS,BOX,RIB)+tag(BX+14,398,.8,2*Math.sin(t))+squ(lt,t,{x:1020,flip:true,ribbon:true})+brd(lt,t,{x:1140,flip:true,shade:522})+pip(lt,t,{x:120})+bun(lt,t,{x:290})+lulu(lt,t,{x:500,hops:[.8],h:12});
+  return {w,pops:pop('Who?',640,165,100,PURPLE,lt,.5,-3),cap:caption('Who left the gift?',lt,.6)};
+});
+// 24: We did! (Bird, Squirrel and Pip jump)
+S.push((lt,t)=>{
+  const w=home()+giftBox(BX,520,GS,BOX,RIB)+tag(BX+14,398,.8,2*Math.sin(t))+squ(lt,t,{x:1020,flip:true,ribbon:true,hops:[.3,1.2],h:30})+brd(lt,t,{x:1140,flip:true,shade:522,hops:[.4,1.3],h:30,wing:-30})+pip(lt,t,{x:120,hops:[.35,1.25],h:30})+bun(lt,t,{x:290})+lulu(lt,t,{x:500,wing:30,eye:1});
+  return {w,pops:pop('We did!',640,165,110,ORANGE,lt,.3,-3),cap:caption('It is from all of us!',lt,1.0)};
+});
+// 25: how they did it: they pushed it out from behind the snow (a soft dream picture)
+S.push((lt,t)=>{
+  const u=eio(prog(lt,.3,2.6)), bx=lerp(1060,900,u);
+  let w=fence(40,700,505,115)+snowDrift(1180,566,.6);
+  w+=giftBox(bx,520,GS,BOX,RIB)+pip(lt,t,{x:bx+150,hops:every(.3,2.6,.5),h:6,d:.4})+squ(lt,t,{x:bx+260,flip:true,ribbon:true,hops:every(.5,2.6,.5),h:6,d:.4})+brd(lt,t,{x:bx+40,y:270,fly:true,flip:true});
+  w+=`<rect width="1280" height="720" fill="#FFF3D6" opacity=".35"/>`;
+  return {w,frame:true,pops:pop('Push, push!',360,165,96,TEAL,lt,.5,-3),cap:caption('We pushed it to you!',lt,1.0)};
+});
+// 26: close-up Lulu: for me? why?
+S.push((lt,t)=>{
+  const w=home()+giftBox(BX,520,GS,BOX,RIB)+bun(lt,t,{x:290})+lulu(lt,t,{x:500,hops:[.5],h:14,wing:lt>.5?25:undefined});
+  return {w,z:1.8,cx:520,cy:370,pops:pop('Wow!',900,165,100,PINK,lt,.3,-3),cap:caption('For me? Why?',lt,1.0)};
+});
+// 27: close-up Bird: you always help us!
+S.push((lt,t)=>{
+  const w=home()+giftBox(BX,520,GS,BOX,RIB)+squ(lt,t,{x:1020,flip:true,ribbon:true})+brd(lt,t,{x:1140,flip:true,shade:522,hops:[.5],h:14});
+  return {w,z:1.8,cx:1060,cy:400,pops:pop('Tweet!',380,165,100,BLUE,lt,.3,-3),cap:caption('You always help us!',lt,.7)};
+});
+// 28: open it! the lid pops off
+S.push((lt,t)=>{
+  const u=prog(lt,1.0,2.0);
+  let w=home()+(u>0?openGift(BX,520,GS,u):giftBox(BX,520,GS,BOX,RIB));
+  w+=squ(lt,t,{x:1060,flip:true,ribbon:true,hops:[1.2],h:16})+brd(lt,t,{x:1180,flip:true,shade:522})+pip(lt,t,{x:120})+bun(lt,t,{x:290,hops:[1.3],h:14})+lulu(lt,t,{x:600,hops:[1.0],h:12})+burst(lt,1.1,BX+15,380);
+  return {w,pops:pop('Pop!',360,165,100,ORANGE,lt,1.1,-3),cap:caption("Let's open it!",lt,.3)};
+});
+// 29: close-up: a soft, cosy blanket rises out
+S.push((lt,t)=>{
+  const bl=prog(lt,.2,1.6);
+  const w=home()+openGift(BX,520,GS,1,bl)+lulu(lt,t,{x:600,wing:lt>1.2?28:undefined})+burst(lt,1.5,BX+15,300);
+  return {w,z:1.8,cx:BX-40,cy:360,pops:pop('Ooh!',330,165,100,PINK,lt,1.2,-3),cap:caption('A soft, cosy blanket!',lt,1.0)};
+});
+// 30: thank you, friends! (hearts)
+S.push((lt,t)=>{
+  let w=home()+openGift(BX,520,GS,1,1)+hearts(lt,.4,560,330);
+  w+=squ(lt,t,{x:1060,flip:true,ribbon:true,hops:[.6],h:16})+brd(lt,t,{x:1180,flip:true,shade:522,hops:[.8],h:16})+pip(lt,t,{x:120,hops:[.5],h:16})+bun(lt,t,{x:290,hops:[.7],h:16})+lulu(lt,t,{x:600,hops:[.3],h:14,wave:lt>.5&&lt<3});
+  return {w,pops:pop('Hooray!',360,165,100,ORANGE,lt,.3,-3),cap:caption('Thank you, friends!',lt,.6)};
+});
+// 31: the blanket is spread on the snow: big enough for all
+S.push((lt,t)=>{
+  const u=eio(prog(lt,.3,2.4));
+  let w=fence(40,700,505,115)+snowyBush(1180,556,.5)+flatBlanket(200,1080,560,u);
+  w+=lulu(lt,t,{x:lerp(200,640,u),wing:20,hops:every(.3,2.4,.5),h:8,d:.45});
+  w+=bun(lt,t,{x:120,hops:[2.6],h:14})+pip(lt,t,{x:1000,hops:[2.8],h:14});
+  return {w,n:.1,pops:pop('So big!',360,165,100,PINK,lt,2.4,-3),cap:caption('Big enough for all of us!',lt,.6)};
+});
+// 32: the sun goes down, the friends gather on the blanket
+S.push((lt,t)=>{
+  const n=lerp(.25,.55,prog(lt,0,4)), y=lt>2.5?.5:undefined;
+  let w=fence(40,700,505,115)+snowyBush(1180,556,.5)+flatBlanket(200,1080,560,1);
+  w+=brd(lt,t,{x:330,y:560,eye:y})+squ(lt,t,{x:470,y:560,eye:y})+lulu(lt,t,{x:640,y:560,eye:y})+bun(lt,t,{x:810,y:560,eye:y})+pip(lt,t,{x:960,y:560,eye:y});
+  return {w,n,fall:0,pops:pop('Yawn!',640,165,100,PURPLE,lt,2.4,-3),cap:caption('The sun goes down.',lt,.3)};
+});
+// 33: snuggle in: the cosy blanket is pulled up over everyone
+S.push((lt,t)=>{
+  const n=lerp(.6,.9,prog(lt,0,4)), u=eio(prog(lt,.4,2.2)), e=lt>2.4?.12:undefined;
+  let w=fence(40,700,505,115)+snowyBush(1180,556,.5)+flatBlanket(200,1080,560,1);
+  w+=brd(lt,t,{x:330,y:560,eye:e})+squ(lt,t,{x:470,y:560,eye:e})+lulu(lt,t,{x:640,y:560,eye:e})+bun(lt,t,{x:810,y:560,eye:e})+pip(lt,t,{x:960,y:560,eye:e});
+  w+=cosyBlanket(645,582,800,48,u,'#FF8FB1','#FFFFFF');
+  return {w,n,moon:true,fall:0,pops:'',cap:caption('Snuggle in, everyone!',lt,.3)};
+});
+// sleeping friends under the blanket (used by the night scenes)
+function sleepers(lt,t){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  let w=fence(40,700,505,115)+snowyBush(1180,556,.5)+flatBlanket(200,1080,560,1);
+  w+=brd(lt,t,{x:330,y:560,s:.62,eye:.12,sy:br(2)})+squ(lt,t,{x:470,y:560,asleep:true,sy:br(3)})+lulu(lt,t,{x:640,y:560,asleep:true,sy:br(0),wing:-25})+bun(lt,t,{x:810,y:560,eye:.12,sy:br(1)})+pip(lt,t,{x:960,y:560,asleep:true,sy:br(4)});
+  return w+cosyBlanket(645,582,800,48,1,'#FF8FB1','#FFFFFF');
+}
+// 34: close-up Bird and Squirrel asleep
+S.push((lt,t)=>({w:sleepers(lt,t),n:1,moon:true,fall:0,z:2,cx:400,cy:420,pops:zzz(lt,640,300,.6),cap:caption('Bird and Squirrel sleep.',lt,.3)}));
+// 35: close-up Bunny and Pip asleep
+S.push((lt,t)=>({w:sleepers(lt,t),n:1,moon:true,fall:0,z:2,cx:885,cy:420,pops:zzz(lt,640,300,.6),cap:caption('Bunny and Pip sleep, too.',lt,.3)}));
+// 36: everyone asleep (wide)
+S.push((lt,t)=>({w:sleepers(lt,t),n:1,moon:true,fall:0,z:1.25,cx:640,cy:420,o:{noMoon:true},pops:zzz(lt,690,250,.6),cap:caption('Good night, friends.',lt,.3)}));
+// 37: the end
+S.push((lt,t)=>({w:sleepers(lt,t),n:1,moon:true,fall:0,pops:zzz(lt,690,290,.2)+pop('The End',640,160,112,GOLD,lt,.6,-3,NAVY),cap:''}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0, o=Object.assign({noFlowers:true,noSun:true,noClouds:n>0,noMoon:!r.moon},r.o||{});
+  const fall=r.fall!=null?r.fall:.6;
+  let world=bg(t,n,'',o)+snowHills(1,n)+r.w+nightTint(n)+snowfall(t,fall);
+  if(r.frame) world+=`<rect x="14" y="14" width="1252" height="692" rx="40" fill="none" stroke="#fff" stroke-width="20" opacity=".9"/>`;
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true,noSun:true})+snowHills(1,0)+fence(40,700,505,115);
+  s+=heart(980,330,1.1,PINK,1)+heart(1120,300,.9,PURPLE,1);
+  s+=giftBox(860,560,.95,BOX,RIB)+tag(878,400,1,6);
+  s+=bun(0,0,{x:330,y:560,eye:1})+lulu(0,0,{x:560,y:560,eye:1,wing:25})+brd(0,0,{x:1130,y:560,flip:true,eye:1})+snowfall(3,.7,14);
+  s+=label(LULU+' and the',420,115,92,PINK,-2);
+  s+=label(`<tspan fill="${BLUE}">Secret Gift</tspan>`,450,222,100,BLUE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

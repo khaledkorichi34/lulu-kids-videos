@@ -1,0 +1,265 @@
+{
+  "number": 159,
+  "slug": "lulu-and-the-secret-gift",
+  "format": "story",
+  "ages": "3-6",
+  "long": true,
+  "title": "Lulu and the Secret Gift | Bedtime Story for Kids",
+  "description": "Whoosh! A blue gift box slides out of the snow and stops by Lulu. Who left it?\nLulu and Bunny follow the clues: a blue feather, bits of yellow ribbon and a ball of blue paper.\nInside is a big, soft blanket, and at night all the friends sleep snug together.\nA calm bedtime story for children aged 3 to 6.",
+  "duration": 152,
+  "seed": 159,
+  "lullaby_from": 132.0,
+  "sfx": [
+    {
+      "t": 0.25,
+      "type": "pop"
+    },
+    {
+      "t": 1.4,
+      "type": "boing_low"
+    },
+    {
+      "t": 1.55,
+      "type": "boing_high"
+    },
+    {
+      "t": 4.8,
+      "type": "ding"
+    },
+    {
+      "t": 8.4,
+      "type": "pop"
+    },
+    {
+      "t": 12.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 13.3,
+      "type": "pop"
+    },
+    {
+      "t": 16.4,
+      "type": "pop"
+    },
+    {
+      "t": 20.5,
+      "type": "pop"
+    },
+    {
+      "t": 20.8,
+      "type": "sparkle"
+    },
+    {
+      "t": 24.4,
+      "type": "pop"
+    },
+    {
+      "t": 28.4,
+      "type": "pop"
+    },
+    {
+      "t": 28.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 32.4,
+      "type": "pop"
+    },
+    {
+      "t": 36.3,
+      "type": "pop"
+    },
+    {
+      "t": 40.5,
+      "type": "pop"
+    },
+    {
+      "t": 44.4,
+      "type": "pop"
+    },
+    {
+      "t": 44.6,
+      "type": "sparkle"
+    },
+    {
+      "t": 48.4,
+      "type": "pop"
+    },
+    {
+      "t": 52.4,
+      "type": "pop"
+    },
+    {
+      "t": 53.2,
+      "type": "boing_high"
+    },
+    {
+      "t": 56.4,
+      "type": "pop"
+    },
+    {
+      "t": 57.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 61.8,
+      "type": "pop"
+    },
+    {
+      "t": 61.8,
+      "type": "boing_high"
+    },
+    {
+      "t": 68.5,
+      "type": "pop"
+    },
+    {
+      "t": 72.3,
+      "type": "boing_high"
+    },
+    {
+      "t": 73.0,
+      "type": "pop"
+    },
+    {
+      "t": 76.3,
+      "type": "pop"
+    },
+    {
+      "t": 80.3,
+      "type": "pop"
+    },
+    {
+      "t": 80.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 84.4,
+      "type": "pop"
+    },
+    {
+      "t": 84.8,
+      "type": "ding"
+    },
+    {
+      "t": 85.3,
+      "type": "ding"
+    },
+    {
+      "t": 85.8,
+      "type": "ding"
+    },
+    {
+      "t": 92.5,
+      "type": "pop"
+    },
+    {
+      "t": 96.3,
+      "type": "pop"
+    },
+    {
+      "t": 96.35,
+      "type": "boing_high"
+    },
+    {
+      "t": 97.25,
+      "type": "boing_high"
+    },
+    {
+      "t": 100.5,
+      "type": "pop"
+    },
+    {
+      "t": 104.3,
+      "type": "pop"
+    },
+    {
+      "t": 108.3,
+      "type": "pop"
+    },
+    {
+      "t": 113.0,
+      "type": "pop"
+    },
+    {
+      "t": 113.1,
+      "type": "sparkle"
+    },
+    {
+      "t": 117.2,
+      "type": "pop"
+    },
+    {
+      "t": 117.5,
+      "type": "sparkle"
+    },
+    {
+      "t": 120.3,
+      "type": "pop"
+    },
+    {
+      "t": 120.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 126.4,
+      "type": "pop"
+    },
+    {
+      "t": 130.4,
+      "type": "pop"
+    },
+    {
+      "t": 148.6,
+      "type": "sparkle"
+    }
+  ],
+  "check_times": [
+    1.8,
+    2.2,
+    6.2,
+    10.2,
+    13.0,
+    14.2,
+    18.2,
+    22.2,
+    26.2,
+    30.2,
+    34.2,
+    38.2,
+    42.2,
+    46.2,
+    50.2,
+    54.2,
+    58.2,
+    62.2,
+    66.2,
+    70.2,
+    72.7,
+    74.2,
+    78.2,
+    82.2,
+    86.2,
+    90.2,
+    94.2,
+    96.6,
+    97.5,
+    98.2,
+    102.2,
+    106.2,
+    110.2,
+    113.6,
+    114.2,
+    118.0,
+    118.2,
+    122.2,
+    126.2,
+    130.2,
+    134.2,
+    138.2,
+    142.2,
+    146.2,
+    150.2
+  ]
+}
