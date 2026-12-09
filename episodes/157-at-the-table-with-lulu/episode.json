@@ -1,0 +1,136 @@
+{
+  "number": 157,
+  "slug": "at-the-table-with-lulu",
+  "format": "learning",
+  "ages": "3-7",
+  "title": "At the Table with Lulu | First Words for Kids",
+  "description": "Learn first words with Lulu the little duck: plate, bowl, spoon, cup and jug!\nA pear lands on a plate, berries drop in a bowl, and the jug pours juice.\nSay the words out loud together. For children aged 3 to 7.",
+  "duration": 56,
+  "seed": 157,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 1.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 2.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 7.0,
+      "type": "pop"
+    },
+    {
+      "t": 8.6,
+      "type": "boing_low"
+    },
+    {
+      "t": 14.5,
+      "type": "pop"
+    },
+    {
+      "t": 16.1,
+      "type": "pop"
+    },
+    {
+      "t": 16.9,
+      "type": "pop"
+    },
+    {
+      "t": 17.7,
+      "type": "pop"
+    },
+    {
+      "t": 18.7,
+      "type": "sparkle"
+    },
+    {
+      "t": 22.0,
+      "type": "pop"
+    },
+    {
+      "t": 24.3,
+      "type": "pop"
+    },
+    {
+      "t": 25.0,
+      "type": "ding"
+    },
+    {
+      "t": 27.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 30.6,
+      "type": "boing_low"
+    },
+    {
+      "t": 31.9,
+      "type": "boing_high"
+    },
+    {
+      "t": 38.2,
+      "type": "pop"
+    },
+    {
+      "t": 39.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 42.8,
+      "type": "ding"
+    },
+    {
+      "t": 44.3,
+      "type": "pop"
+    },
+    {
+      "t": 45.5,
+      "type": "pop"
+    },
+    {
+      "t": 46.7,
+      "type": "pop"
+    },
+    {
+      "t": 47.9,
+      "type": "pop"
+    },
+    {
+      "t": 49.1,
+      "type": "pop"
+    },
+    {
+      "t": 52.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 53.0,
+      "type": "boing_high"
+    }
+  ],
+  "check_times": [
+    3.5,
+    8.8,
+    10,
+    15,
+    17.8,
+    22.5,
+    23.8,
+    25.5,
+    27.5,
+    29.8,
+    31.5,
+    34,
+    37.5,
+    40,
+    43,
+    45.6,
+    49.5,
+    51.5,
+    52.5,
+    53.3,
+    55
+  ]
+}

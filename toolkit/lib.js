@@ -2750,3 +2750,66 @@ function moonPhase(x,y,r,f,o={}){
   <g transform="scale(${o.wane?-1:1},1)"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>
   <path d="${d}" fill="${lit}"/><g clip-path="url(#${id})">${cr}</g></g></g>`;
 }
+
+/* ---------- episode 157: at the table (plate, bowl, spoon, cup, jug) ---------- */
+// plate(x,y,s,col): round plate seen a little from above, origin at the middle of its bottom
+// (about 210 wide, 30 tall at s=1). Food put on it stands at (x, y-18*s).
+function plate(x,y,s=1,col='#7FC8F8'){
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <rect x="-52" y="-9" width="104" height="9" rx="4.5" fill="${mix(col,'#000000',.2)}"/>
+  <ellipse cx="0" cy="-17" rx="104" ry="22" fill="${col}"/>
+  <ellipse cx="0" cy="-19" rx="74" ry="14" fill="#FFFFFF"/>
+  <ellipse cx="-58" cy="-24" rx="16" ry="4" fill="#fff" opacity=".55"/></g>`;
+}
+// bowlBack(x,y,s,col) and bowlFront(x,y,s,col): a round bowl, origin at the middle of its bottom
+// (about 200 wide, 100 tall at s=1). Draw bowlBack, then what is in the bowl (standing near y-92*s),
+// then bowlFront, which hides the lower part of the contents.
+function bowlBack(x,y,s=1,col='#FF5D8F'){
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <ellipse cx="0" cy="-96" rx="96" ry="20" fill="${mix(col,'#FFFFFF',.55)}"/>
+  <ellipse cx="0" cy="-94" rx="86" ry="14" fill="${mix(col,'#7A2040',.45)}"/></g>`;
+}
+function bowlFront(x,y,s=1,col='#FF5D8F'){
+  let dots='';[-56,-20,20,56].forEach((dx,k)=>{dots+=`<circle cx="${dx}" cy="${-56+Math.abs(dx)*.12}" r="9" fill="#fff" opacity=".8"/>`;});
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <rect x="-36" y="-12" width="72" height="12" rx="5" fill="${mix(col,'#000000',.22)}"/>
+  <path d="M-96,-96 A96,20 0 0 0 96,-96 Q92,-16 28,-10 L-28,-10 Q-92,-16 -96,-96 Z" fill="${col}"/>
+  <path d="M-96,-96 A96,20 0 0 0 96,-96" stroke="${mix(col,'#FFFFFF',.55)}" stroke-width="6" fill="none"/>
+  ${dots}
+  <path d="M-80,-76 Q-74,-40 -48,-26" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/></g>`;
+}
+// spoon(x,y,s,rot,col): a child's plastic spoon; origin at the middle of the spoon's bowl (the round end),
+// the handle points up (rot in degrees turns it about the origin). Handle reaches 150*s from the origin.
+function spoon(x,y,s=1,rot=0,col='#FF8C1A'){
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">
+  <rect x="-6" y="-150" width="12" height="128" rx="6" fill="${col}"/>
+  <ellipse cx="0" cy="-140" rx="10" ry="16" fill="${mix(col,'#FFFFFF',.25)}"/>
+  <ellipse cx="0" cy="0" rx="22" ry="30" fill="${col}"/>
+  <ellipse cx="0" cy="2" rx="15" ry="22" fill="${mix(col,'#FFFFFF',.35)}"/></g>`;
+}
+// cup(x,y,s,col,fill): a cup with a handle on the right, origin at the middle of its bottom
+// (about 190 wide with the handle, 128 tall at s=1). fill 0..1 shows juice at the top (0 = empty).
+function cup(x,y,s=1,col='#7B5CFF',fill=0){
+  const f=clamp(fill);
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M54,-98 Q100,-100 94,-62 Q88,-30 50,-32" stroke="${mix(col,'#000000',.15)}" stroke-width="15" fill="none" stroke-linecap="round"/>
+  <path d="M-60,-120 L60,-120 L52,-12 Q50,0 38,0 L-38,0 Q-50,0 -52,-12 Z" fill="${col}"/>
+  <circle cx="-26" cy="-70" r="10" fill="#fff" opacity=".8"/><circle cx="8" cy="-50" r="8" fill="#fff" opacity=".8"/><circle cx="30" cy="-84" r="9" fill="#fff" opacity=".8"/>
+  <ellipse cx="0" cy="-120" rx="60" ry="13" fill="${mix(col,'#FFFFFF',.5)}"/>
+  <ellipse cx="0" cy="-119" rx="52" ry="9" fill="${mix(col,'#1E1040',.55)}"/>
+  ${f>0?`<ellipse cx="0" cy="-119" rx="${(52*f).toFixed(1)}" ry="${(9*f).toFixed(1)}" fill="#FFA62B"/>`:''}
+  <path d="M-46,-104 L-40,-20" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".35"/></g>`;
+}
+// jug(x,y,s,col): a juice jug with the spout on the LEFT and the handle on the right, origin at the
+// middle of its bottom (about 190 tall at s=1). JUG_SPOUT = spout tip in jug coordinates.
+const JUG_SPOUT=[-84,-188];
+function jug(x,y,s=1,col='#19B8A6',rot=0,px=0,py=-90){
+  return `<g transform="translate(${x},${y}) rotate(${rot} ${px*s} ${py*s}) scale(${s})">
+  <path d="M58,-150 Q114,-146 104,-86 Q96,-46 60,-40" stroke="${mix(col,'#000000',.18)}" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M-52,-172 L50,-172 L58,-150 Q84,-92 64,-22 Q58,0 40,0 L-40,0 Q-58,0 -64,-22 Q-84,-92 -58,-150 Z" fill="${col}"/>
+  <path d="M-48,-172 L-86,-190 L-64,-146 Z" fill="${col}"/>
+  <path d="M-52,-172 L50,-172 L54,-162 L-56,-162 Z" fill="${mix(col,'#FFFFFF',.45)}"/>
+  <circle cx="4" cy="-86" r="34" fill="#FF9F1C"/><circle cx="14" cy="-96" r="10" fill="#FFC15E"/>
+  <path d="M4,-120 Q14,-136 28,-132 Q18,-120 4,-120 Z" fill="#3FA34D"/>
+  <path d="M-50,-140 Q-64,-90 -48,-40" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".35"/></g>`;
+}

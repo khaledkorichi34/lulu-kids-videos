@@ -1,0 +1,196 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 157 - At the Table with Lulu (first words).
+   Title, then one scene per word; the table fills up as we go:
+   plate (a pear drops onto it), bowl (three strawberries drop in), spoon (scoops a strawberry for Lulu, Yum!),
+   cup (hops onto the table), jug (slides in and pours juice into the cup).
+   Recap: each thing hops as its word appears, then "Well done!". No sun, no drifting clouds. */
+const NAVY='#2D2A6E';
+const G=520, TX=785, TW=335, TOP=G-96;          // table top surface y = 424
+const SC=[0,6,13.5,21,28.5,36,43.5,56];
+const DUR=SC[SC.length-1];
+const WORDS=['plate','bowl','spoon','cup','jug'];
+const WCOL=['#3FA9F5','#FF5D8F','#FF8C1A','#7B5CFF','#19B8A6'];
+const CAPS=['A pear on a plate.','Berries in a bowl.','Scoop with a spoon!','A cup for Lulu.','The jug pours juice.'];
+const PX=560, BX=730, CX=880, JX=1052, JS=.9;           // where each thing sits on the table
+const LX=300, LS=1.3;
+const BEAK=[LX+100*LS, G-104*LS];                // just in front of Lulu's beak
+const BERRY=[[-34,0,-12],[0,-8,4],[34,0,14]];     // strawberries in the bowl: dx, dy, rotation
+const BG=(t)=>bg(t,0,cloud(150+8*Math.sin(t*.4),92,.7,1),{noSun:true,noClouds:true});
+
+function lulu(lt,t,o={}){
+  const j=jumps(lt,o.hops||[],.6,o.h||0);
+  const inner=duck({eye:blink(t,0),wing:o.wing||0,quack:o.quack||0});
+  return shadow(LX,G+2,58*LS,-j.y)+place(LX,G+j.y,inner,{s:LS,sx:j.sx,sy:j.sy});
+}
+// a thing dropping from above onto the table, landing at time t0 (squash on landing)
+function drop(lt,t0,h=260){
+  const u=prog(lt,t0-.55,t0);
+  if(lt<t0-.55)return null;
+  if(lt<t0)return {dy:-h*(1-u*u),sx:1,sy:1};
+  const v=lt-t0;if(v<.3){const q=Math.sin(Math.PI*v/.3);return {dy:0,sx:1+.12*q,sy:1-.12*q};}
+  return {dy:0,sx:1,sy:1};
+}
+function hop(lt,t0){const v=lt-t0;if(v<0||v>.5)return 0;return -40*Math.sin(Math.PI*v/.5);}
+function ring(x,y,rx,ry,col,lt,t0){
+  const u=back(prog(lt,t0,t0+.4));if(u<=0)return '';
+  const p=1+.06*Math.sin((lt-t0)*5);
+  return `<g transform="translate(${x},${y}) scale(${(u*p).toFixed(3)})"><ellipse rx="${rx}" ry="${ry}" fill="none" stroke="#fff" stroke-width="9"/><ellipse rx="${rx}" ry="${ry}" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="12 8"/></g>`;
+}
+
+// state of the table for a scene i (1..5 = word scenes, 6 = recap) at time lt
+function tableThings(i,lt){
+  const S={plate:false,pear:false,bowl:false,berries:0,spoon:false,cup:false,cupFill:0,jug:false,eaten:false};
+  if(i>=1){S.plate=true;S.pear=true;}
+  if(i>=2){S.bowl=true;S.berries=3;}
+  if(i>=3){S.spoon=true;}
+  if(i>=4){S.cup=true;S.eaten=true;}
+  if(i>=5){S.jug=true;}
+  if(i>=6){S.cupFill=1;}
+  return S;
+}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let behind='',things='',chars='',pops='',cap='',top='';
+  const S=tableThings(i,lt);
+  let lo={};
+  let hp=[0,0,0,0,0];                             // recap hops for each thing
+  if(i===6){[.8,2.0,3.2,4.4,5.6].forEach((a,k)=>{hp[k]=hop(lt,a);});}
+
+  // ---- plate and pear ----
+  let plateD=S.plate?{dy:0,sx:1,sy:1}:null, pearD={dy:0,sx:1,sy:1};
+  if(i===1){plateD=drop(lt,1.0,240)||null;pearD=drop(lt,2.6,300)||null;}
+  if(plateD){
+    things+=place(PX,TOP+plateD.dy+hp[0],plate(0,0,1),{sx:plateD.sx,sy:plateD.sy});
+    if(pearD)things+=place(PX,TOP-18+pearD.dy+hp[0],pear(0,0,.62),{sx:pearD.sx,sy:pearD.sy});
+  }
+  // ---- bowl, strawberries, spoon ----
+  let bowlD=S.bowl?{dy:0,sx:1,sy:1}:null;
+  if(i===2)bowlD=drop(lt,1.0,240);
+  let spoonPos=null;                               // [x,y,rot,carry]
+  if(S.spoon||i===3){
+    spoonPos=[BX-26,TOP-80,-40,false];
+    if(i===3){
+      // 1.6-2.2 spoon dips, 2.2-3.4 flies to Lulu's beak, 3.4-4.2 Lulu eats, 4.6-5.8 back to the bowl
+      const rest=[BX-26,TOP-80,-40], dip=[BX,TOP-70,-15], at=[BEAK[0]+30,BEAK[1]+4,62];
+      if(lt<1.6){const d=drop(lt,1.0,260);if(!d)spoonPos=null;else spoonPos[1]+=d.dy;}
+      else if(lt<2.2){const u=eio(prog(lt,1.6,2.2));spoonPos=[lerp(rest[0],dip[0],u),lerp(rest[1],dip[1],u),lerp(rest[2],dip[2],u),u>.6];}
+      else if(lt<3.4){const u=eio(prog(lt,2.2,3.4));spoonPos=[lerp(dip[0],at[0],u),lerp(dip[1],at[1],u)-110*Math.sin(Math.PI*u),lerp(dip[2],at[2],u),true];}
+      else if(lt<4.6){spoonPos=[at[0],at[1],at[2],lt<3.7];}
+      else{const u=eio(prog(lt,4.6,5.8));spoonPos=[lerp(at[0],rest[0],u),lerp(at[1],rest[1],u)-90*Math.sin(Math.PI*u),lerp(at[2],rest[2],u),false];}
+    }
+  }
+  if(bowlD){
+    const by=TOP+bowlD.dy+hp[1];
+    let inside='';
+    BERRY.forEach(([dx,dy,r],k)=>{
+      if(i===3&&k===1&&lt>=2.2)return;
+      if(i>=4&&k===1)return;
+      let bd={dy:0,sx:1,sy:1};
+      if(i===2){bd=drop(lt,2.6+k*.8,320);if(!bd)return;}
+      inside+=`<g transform="translate(${BX+dx},${by-84+dy+bd.dy}) rotate(${r}) scale(${bd.sx},${bd.sy})">${strawberry(0,0,.42)}</g>`;
+    });
+    const sp=spoonPos&&!(i===3&&lt>=2.2&&lt<5.8)?spoon(spoonPos[0],spoonPos[1]+hp[2],.85,spoonPos[2]):'';
+    things+=place(BX,by,bowlBack(0,0,1),{sx:bowlD.sx,sy:bowlD.sy})+sp+inside+place(BX,by,bowlFront(0,0,1),{sx:bowlD.sx,sy:bowlD.sy});
+  }
+  if(spoonPos&&i===3&&lt>=2.2&&lt<5.8){
+    // the flying spoon, with a strawberry while it carries one
+    const [sx,sy,sr,carry]=spoonPos;
+    top+=spoon(sx,sy,.85,sr);
+    if(carry)top+=`<g transform="translate(${sx},${sy+4})">${strawberry(0,14,.3)}</g>`;
+  }
+  // ---- cup ----
+  let cupD=S.cup?{dy:0,sx:1,sy:1}:null;
+  if(i===4){
+    // the cup hops in from the right along the table: three little hops, landing at 2.6
+    const u=prog(lt,1.0,2.6);
+    if(lt>=1.0){const x=lerp(1240,CX,eout(u)), hy=lt<2.6?-50*Math.abs(Math.sin(Math.PI*3*u)):0;
+      let d=drop(lt,2.6,0)||{sx:1,sy:1};cupD={dx:x-CX,dy:hy,sx:d.sx,sy:d.sy};}
+  }
+  let fill=S.cupFill;
+  // ---- jug (scene 5) ----
+  let jugD='';
+  if(i===5){
+    // slides in 0.8-2.2, lifts and tilts 2.4-3.4, pours 3.4-5.6, back down 5.6-6.6
+    const slide=eout(prog(lt,.8,2.2)), xIn=lerp(1350,JX,slide);
+    const tilt=eio(prog(lt,2.4,3.4))*(1-eio(prog(lt,5.6,6.6)));
+    const ang=-52*tilt;
+    // pivot: middle of the jug; when tilted, move the jug so the spout sits above the cup
+    const a=ang*Math.PI/180, dx=JUG_SPOUT[0]*JS, dy=(JUG_SPOUT[1]+90)*JS;
+    const sx=dx*Math.cos(a)-dy*Math.sin(a), sy=dx*Math.sin(a)+dy*Math.cos(a);
+    const tgt=[CX+6,TOP-178];                          // spout target above the cup
+    const pivRest=[xIn,TOP-90*JS];
+    const pivPour=[tgt[0]-sx,tgt[1]-sy];
+    const pv=[lerp(pivRest[0],pivPour[0],tilt),lerp(pivRest[1],pivPour[1],tilt)];
+    if(lt>.8)jugD=jug(pv[0],pv[1]+90*JS,JS,'#19B8A6',ang,0,-90);
+    if(lt>.8&&tilt<.05)jugD=shadow(pv[0],TOP+2,60)+jugD;
+    if(lt>3.4&&lt<5.6){
+      const sp=[pv[0]+sx,pv[1]+sy], w=10*Math.min(1,(lt-3.4)*4,(5.6-lt)*4);
+      jugD+=`<path d="M${sp[0].toFixed(1)},${sp[1].toFixed(1)} Q${sp[0]-6},${sp[1]+40} ${CX},${TOP-118}" stroke="#FFA62B" stroke-width="${w.toFixed(1)}" fill="none" stroke-linecap="round"/>`;
+    }
+    fill=prog(lt,3.6,5.6);
+  }
+  if(cupD){things+=place(CX+(cupD.dx||0),TOP+cupD.dy+hp[3],cup(0,0,1,'#7B5CFF',fill),{sx:cupD.sx,sy:cupD.sy});}
+  if(i===6)things+=jug(JX,TOP+hp[4],JS);
+  // jug drawn behind the cup when resting, in front while pouring
+  if(i===5)things=(lt<2.4||lt>6.6)?jugD+things:things+jugD;
+
+  // ---- Lulu, words and captions ----
+  if(i===0){
+    chars=lulu(lt,t,{hops:[1.6,2.6],h:26,wing:lt>1.4&&lt<3.4?25:0});
+    pops=pop('At the Table',700,130,96,NAVY,lt,.3)+pop('with '+LULU,700,250,100,NAVY,lt,.7,-3);
+    WORDS.forEach((w,k)=>{const u=back(prog(lt,2.0+k*.3,2.35+k*.3));if(u>0)pops+=`<circle cx="${540+k*80}" cy="350" r="${(20*u).toFixed(1)}" fill="${WCOL[k]}" stroke="#fff" stroke-width="5"/>`;});
+    cap=caption("Let's set the table!",lt,1.2);
+  }else if(i<=5){
+    const k=i-1;
+    let o={};
+    if(k===1){o.wing=lt>5&&lt<6.6?20*Math.max(0,Math.sin((lt-5)*8)):0;}
+    if(k===2){let q=0;for(const a of [3.3]){const v=lt-a;if(v>0&&v<.7)q=Math.sin(Math.PI*v/.7);}o.quack=q;
+      if(lt>4.0&&lt<6.8){const u=back(prog(lt,4.0,4.3)), op=Math.min(1,(6.8-lt)*3);
+        top+=`<g opacity="${op.toFixed(2)}" transform="translate(190,250) scale(${u.toFixed(3)}) translate(-190,-250)">${speech(190,250,110,58,BEAK[0]-60,BEAK[1]-40,'Yum!',58,'#E63946')}</g>`;}}
+    if(k===3){o.hops=[3.4];o.h=24;}
+    if(k===4){o.wing=lt>6.0&&lt<7.4?22*Math.max(0,Math.sin((lt-6)*8)):0;}
+    chars=lulu(lt,t,o);
+    // a ring shows the new thing once it has arrived
+    const RG=[[PX,TOP-60,118,80,3.4],[BX,TOP-70,118,70,5.2],[BX-66,TOP-130,64,84,6.0],[CX+16,TOP-64,104,80,3.0],[JX+8,TOP-88,92,104,6.8]];
+    const [rx0,ry0,rw,rh,rt]=RG[k];
+    top=ring(rx0,ry0,rw,rh,WCOL[k],lt,rt)+top;
+    pops=pop(WORDS[k],640,150,120,WCOL[k],lt,.2,k%2?3:-3);
+    cap=caption(CAPS[k],lt,1.0);
+  }else{
+    chars=lulu(lt,t,{wing:lt>9.0?22*Math.max(0,Math.sin((lt-9.0)*6)):0,hops:[9.4],h:24});
+    const POS=[[330,150],[640,150],[950,150],[500,245],[780,245]];
+    if(lt<8.6){[.8,2.0,3.2,4.4,5.6].forEach((a,k)=>{pops+=pop(WORDS[k],POS[k][0],POS[k][1],76,WCOL[k],lt,a);});
+      cap=caption('Plate, bowl, spoon, cup, jug!',lt,.8);}
+    else{
+      pops=pop('Well done!',640,160,120,'#FF5D8F',lt,8.7,-3);
+      cap=caption('Well done!',lt,8.8);
+      behind=heart(1000,200,1.2*back_(prog(lt,9.0,9.4)),'#FF5D8F',.9)+heart(230,190,1.0*back_(prog(lt,9.2,9.6)),'#E63946',.9);
+    }
+  }
+  svg.innerHTML=BG(t)+table(TX,G,TW)+behind+things+chars+top+pops+cap+fades(t,SC,DUR);
+}
+function back_(u){return back(u);}
+
+function thumb(){
+  let s=bg(0,0,cloud(150,92,.7,1),{noSun:true,noClouds:true});
+  s+=table(TX,G,TW);
+  s+=plate(PX,TOP,1)+pear(PX,TOP-18,.62);
+  s+=bowlBack(BX,TOP)+spoon(BX-26,TOP-80,.85,-40);
+  BERRY.forEach(([dx,dy,r])=>{s+=`<g transform="translate(${BX+dx},${TOP-84+dy}) rotate(${r})">${strawberry(0,0,.42)}</g>`;});
+  s+=bowlFront(BX,TOP)+jug(JX,TOP,JS)+cup(CX,TOP,1,'#7B5CFF',1);
+  s+=shadow(LX,G+2,58*LS)+place(LX,G,duck({wing:-25,quack:.6}),{s:LS});
+  s+=label('At the Table',640,135,116,NAVY,-3);
+  s+=label('with '+LULU,660,232,84,NAVY,2);
+  s+=label('First Words',1010,650,70,'#FF5D8F');
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
