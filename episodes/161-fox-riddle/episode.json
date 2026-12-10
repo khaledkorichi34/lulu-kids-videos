@@ -1,0 +1,32 @@
+{
+  "number": 161,
+  "slug": "fox-riddle",
+  "format": "curious",
+  "ages": "6-10",
+  "title": "Who Am I? A Woodland Animal Riddle with Lulu | Riddle for Kids",
+  "description": "Lulu the little duck has a new riddle for you!\nRead three clues and guess who hides behind the bush.\nThen see a fox's den, meet two baby kits and watch a fox curl up in its bushy tail.\nA gentle riddle video for children aged 6 to 10.",
+  "duration": 66,
+  "seed": 161,
+  "lullaby_from": null,
+  "sfx": [
+    {"t": 0.3, "type": "sparkle"},
+    {"t": 2.3, "type": "boing_high"},
+    {"t": 7.9, "type": "ding"},
+    {"t": 14.4, "type": "ding"},
+    {"t": 21.0, "type": "boing_low"},
+    {"t": 25.3, "type": "pop"},
+    {"t": 25.9, "type": "pop"},
+    {"t": 26.5, "type": "pop"},
+    {"t": 31.6, "type": "boing_high"},
+    {"t": 32.25, "type": "boing_high"},
+    {"t": 32.9, "type": "sparkle"},
+    {"t": 39.0, "type": "ding"},
+    {"t": 43.4, "type": "pop"},
+    {"t": 46.2, "type": "pop"},
+    {"t": 47.4, "type": "pop"},
+    {"t": 53.5, "type": "sparkle"},
+    {"t": 61.4, "type": "boing_high"},
+    {"t": 62.2, "type": "boing_high"}
+  ],
+  "check_times": [2.6, 8.5, 15.0, 21.5, 27.0, 31.4, 32.0, 33.5, 40.0, 42.0, 43.6, 47.0, 48.3, 50.0, 51.5, 54.0, 57.0, 61.7, 63.0]
+}

@@ -2813,3 +2813,32 @@ function jug(x,y,s=1,col='#19B8A6',rot=0,px=0,py=-90){
   <path d="M4,-120 Q14,-136 28,-132 Q18,-120 4,-120 Z" fill="#3FA34D"/>
   <path d="M-50,-140 Q-64,-90 -48,-40" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".35"/></g>`;
 }
+
+/* ---------- episode 161: fox curled up asleep in its tail ---------- */
+// foxCurled({breath, eye}): the orange fox from fox() lying curled up with its bushy tail wrapped round
+// the front of its body like a blanket, head resting on the tail, facing the viewer. Origin at the middle
+// of its bottom (about 220 wide and 130 tall to the ear tips at s=1). breath = 0..1 gentle breathing,
+// eye = 0 asleep (default, closed eyes), 1 eyes open.
+function foxCurled(o={}){
+  const b=o.breath||0, open=o.eye==null?0:o.eye;
+  const C='#F27A2E', D='#D9601C', W='#FFF6EC', K='#5a3418';
+  const eye=x=>open>0
+    ?`<g transform="translate(${x},-72)"><circle r="6.5" fill="#2b1d12"/><circle cx="2.2" cy="-2.2" r="2.2" fill="#fff"/></g>`
+    :`<path d="M${x-7},-72 Q${x},-65 ${x+7},-72" stroke="#2b1d12" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const ear=(x,dir)=>`<path d="M${x-22*dir},-88 L${x+2*dir},-134 L${x+16*dir},-84 Z" fill="${C}"/>
+    <path d="M${x-12*dir},-92 L${x+1*dir},-120 L${x+9*dir},-90 Z" fill="${W}"/><path d="M${x-3*dir},-124 L${x+2*dir},-134 L${x+6*dir},-122 Z" fill="${K}"/>`;
+  return `
+  <g transform="translate(0,0) scale(1,${1+.03*b})">
+    <ellipse cx="22" cy="-46" rx="88" ry="46" fill="${C}"/>
+    <ellipse cx="40" cy="-70" rx="50" ry="16" fill="#F59A55" opacity=".55"/>
+  </g>
+  ${ear(-70,-1)}${ear(-22,1)}
+  <ellipse cx="-46" cy="-70" rx="44" ry="34" fill="${C}"/>
+  <path d="M-90,-66 Q-70,-64 -58,-56 Q-46,-48 -34,-56 Q-22,-64 -2,-66 Q-8,-38 -46,-36 Q-84,-38 -90,-66Z" fill="${W}"/>
+  ${eye(-64)}${eye(-28)}
+  <ellipse cx="-46" cy="-56" rx="7" ry="5" fill="#2b1d12"/>
+  <circle cx="-80" cy="-58" r="7" fill="#FF9AA2" opacity=".75"/><circle cx="-12" cy="-58" r="7" fill="#FF9AA2" opacity=".75"/>
+  <path d="M110,-30 Q118,-4 60,0 L-60,0 Q-118,-2 -122,-22 Q-112,-38 -70,-32 L40,-30 Q90,-36 110,-30Z" fill="${C}"/>
+  <path d="M-90,-34 Q-60,-26 -20,-30" stroke="${D}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>
+  <ellipse cx="-104" cy="-16" rx="26" ry="16" fill="${W}"/>`;
+}

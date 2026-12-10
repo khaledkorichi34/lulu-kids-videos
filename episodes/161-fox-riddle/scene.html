@@ -1,0 +1,160 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 161 - Who am I? A fox riddle.  Title, three clues (I have a big, bushy tail; I sleep in a cosy den;
+   I have big, pointy ears (ears peek over the bush)), "Who am I?", the reveal (a fox hops out),
+   fact 1 (a fox's home is called a den, many dens are under the ground; the fox goes into its den),
+   fact 2 (a baby fox is called a kit, two kits pop out of the den and play),
+   fact 3 (in the snow a fox can curl up in its tail, the bushy tail keeps it warm), goodbye. */
+const SC=[0,5.5,12,18.5,25,30.5,37.5,45,52.5,60,66], DUR=66;
+const NAVY='#2D2A6E', PURPLE='#7B5CFF', ORANGE='#E76F2E', RED='#E0453B', BROWN='#A85A26', TEAL='#19B8A6';
+const BX=760, BY=522, BS=1.2;          // bush centre and scale (spans x ~566..954, top ~342)
+const FS=1.0;                          // fox scale (about 200 tall)
+const DX=930, DY=540, DS=.9;           // the den (burrow) in the fact scenes
+const lulu=(x,lt,t,hops,h=20,s=.95,wave=false)=>{
+  const j=jumps(lt,hops,.6,h), w=wave?20+20*Math.sin(lt*9):0;
+  return shadow(x,522,56*s/.95,-j.y)+place(x,520+j.y,duck({eye:blink(t,0),wing:w}),{s,sx:j.sx,sy:j.sy});
+};
+const F=(t,o={})=>fox(Object.assign({eye:blink(t,.7),tail:Math.sin(t*2.2)},o));
+const qmark=(t,o=1,x=BX,y=300)=>o>0?`<g opacity="${o}">${label('?',x,y+4*Math.sin(t*3),110,'#fff',0,RED,.12)}</g>`:'';
+const grow=(lt,t0)=>lt>t0?back(prog(lt,t0,t0+.4)):0;
+const BG=t=>bg(t,0,'',{noFlowers:true,noClouds:true})+cloud(110+6*Math.sin(t*.3),80,.7,.95);
+function deco(t){ return flower(70,600,90,'#FFD23F',t,0,.5,'#FF8C1A')+flower(1215,600,90,'#FF7FB0',t,2,.5)+flower(1150,612,90,'#FFFFFF',t,1,.4); }
+// the fox hiding behind the bush; u = 0 hidden, 1 its ears and eyes peek over the top
+function bushWithPeek(t,u,bob=0){
+  let s=`<defs><clipPath id="above"><rect width="1280" height="516"/></clipPath></defs>`;
+  if(u>0)s+=`<g clip-path="url(#above)">${place(BX-20,lerp(BY+240,BY-95,u)+bob,F(t,{tail:0}),{s:FS})}</g>`;
+  return s+bush(BX,BY,BS);
+}
+function icon(x,y,g,inner){
+  if(g<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${g})"><defs><clipPath id="ic"><circle r="88"/></clipPath></defs>
+  <circle r="92" fill="#fff" stroke="#FFD23F" stroke-width="7"/><g clip-path="url(#ic)">${inner}</g></g>`;
+}
+const tailIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#FFF0E0"/>
+  <g transform="rotate(${8*Math.sin(t*2.4)} -50 60)">
+  <ellipse cx="0" cy="0" rx="40" ry="86" fill="#F27A2E" transform="rotate(40 0 0)"/>
+  <ellipse cx="44" cy="-52" rx="27" ry="32" fill="#FFF6EC" transform="rotate(40 44 -52)"/>
+  <path d="M-30,30 Q0,0 20,-20" stroke="#D9601C" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/></g>`;
+const denIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#DDF5FF"/>
+  <path d="M-100,30 Q0,-20 100,20 L100,100 L-100,100Z" fill="#6CC24A"/>
+  ${burrowBack(0,52,.68)}${burrowFront(0,52,.68)}
+  <text y="-46" text-anchor="middle" font-size="34" fill="${PURPLE}" opacity="${.6+.4*Math.sin(t*3)}">z z</text>`;
+const earsIcon=t=>{const w=5*Math.sin(t*3);
+  const ear=(x,r)=>`<g transform="rotate(${r} ${x} 40)"><path d="M${x-44},40 L${x},-70 L${x+44},40 Z" fill="#F27A2E"/>
+    <path d="M${x-26},30 L${x},-38 L${x+26},30 Z" fill="#FFF6EC"/><path d="M${x-10},-46 L${x},-70 L${x+10},-46 Z" fill="#5a3418"/></g>`;
+  return `<rect x="-100" y="-100" width="200" height="200" fill="#FFE2A8"/>${ear(-46,-8+w)}${ear(46,8-w)}
+  <ellipse cx="0" cy="96" rx="96" ry="52" fill="#F27A2E"/>`;};
+function sparkles(x,y,lt,t0){
+  const u=prog(lt,t0,t0+1.2);if(u<=0||u>=1)return '';
+  let s='';for(let k=0;k<6;k++){const a=k*Math.PI/3+.4, d=40+u*110;s+=sparkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.7,1.3,1-u);}
+  return s;
+}
+// a hop: y offset (negative = up)
+function hop(lt,list,dur,h){ for(const a of list){ if(lt>=a&&lt<=a+dur)return -h*Math.sin(Math.PI*(lt-a)/dur);} return 0; }
+const den=(clipId)=>burrowBack(DX,DY,DS);
+const denFront=()=>burrowFront(DX,DY,DS);
+const denClip=id=>`<defs>${burrowClip(id,DX,DY,DS)}</defs>`;
+// falling snow for the winter fact
+function snowfall(t){ let s=''; for(let k=0;k<16;k++){ const x=(k*83+40*Math.sin(t*.6+k))%1280, y=((k*137+t*40)%560)-20;
+  s+=snowflake(x,y,.45+.15*(k%3),t*30+k*40,.9);} return s; }
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let back_=BG(t),props='',chars='',pops='',cap='';
+  if(i===0){
+    const peek=eio(prog(lt,2.2,2.8))-eio(prog(lt,4.2,4.8));
+    props=deco(t)+bushWithPeek(t,peek,3*Math.sin(lt*6))+qmark(t,1-peek);
+    chars=lulu(260,lt,t,[1.3,2.3],30,1.1,true);
+    pops=pop('Who am I?',620,165,120,PURPLE,lt,.3,-3);
+    cap=caption('A new riddle with '+LULU,lt,1.8,'A new riddle with Lulu');
+  }else if(i>=1&&i<=3){
+    const N=i;
+    let u=0,bob=0;
+    if(N===3){u=eio(prog(lt,2.4,3.2))-eio(prog(lt,5.4,6.0));bob=3*Math.sin(lt*6);}
+    props=deco(t)+bushWithPeek(t,u,bob)+qmark(t,1-u);
+    props+=icon(1110,300,grow(lt,2.4),[0,tailIcon,denIcon,earsIcon][N](t));
+    chars=lulu(250,lt,t,[3.2]);
+    pops=pop('Clue '+N,560,150,100,ORANGE,lt,.3);
+    cap=caption(['','I have a big, bushy tail.','I sleep in a cosy den.','I have big, pointy ears.'][N],lt,1.2);
+  }else if(i===4){
+    props=deco(t)+bushWithPeek(t,0)+qmark(t);
+    chars=lulu(250,lt,t,[]);
+    pops=pop('tail',360,165,64,ORANGE,lt,.3)+pop('den',640,165,64,BROWN,lt,.9)+pop('ears',900,165,64,TEAL,lt,1.5);
+    cap=caption('Who am I? Can you guess?',lt,2.2);
+  }else if(i===5){
+    // the fox rises from behind the bush, then hops out to the right
+    const up=eout(prog(lt,.3,1.0));
+    const j=jumps(lt,[1.1,1.75],.6,70);
+    const x=lt<1.1?BX-20:lerp(BX-20,1030,eio(prog(lt,1.1,2.35)));
+    const y=lerp(BY+240,520,up);
+    props=deco(t)+`<defs><clipPath id="above"><rect width="1280" height="516"/></clipPath></defs>`;
+    if(lt<1.1)props+=`<g clip-path="url(#above)">${place(x,y,F(t),{s:FS})}</g>`+bush(BX,BY,BS);
+    else props+=bush(BX,BY,BS)+shadow(x,522,70,-j.y)+place(x,520+j.y,F(t,{tilt:lt>2.6?6*Math.sin(lt*3):0}),{s:FS,sx:j.sx,sy:j.sy});
+    props+=sparkles(1030,380,lt,2.4);
+    chars=lulu(250,lt,t,[2.6,3.3],30,.95,lt>2.6);
+    pops=pop('A fox!',620,165,110,ORANGE,lt,2.4,-3);
+    cap=caption('I am a fox!',lt,2.6);
+  }else if(i===6){
+    // fact 1: the den; at the end the fox trots over and goes down into it
+    const walk=eio(prog(lt,4.6,5.8)), down=eio(prog(lt,5.9,6.8));
+    const x=lerp(640,DX,walk), y=520+walk*(DY-6-520)+down*230;
+    const ring=prog(lt,1.4,1.8)>0?`<ellipse cx="${DX}" cy="${DY}" rx="${88+4*Math.sin(lt*5)}" ry="${32+3*Math.sin(lt*5)}" fill="none" stroke="#FFD23F" stroke-width="6" opacity="${.9*prog(lt,1.4,1.8)*(1-walk)}"/>`:'';
+    props=deco(t)+tree(1150,520,.75)+den()+ring;
+    const fx=down>0?`<g clip-path="url(#dc1)">${place(x,y,F(t),{s:.9})}</g>`:shadow(x,522,62)+place(x,y,F(t,{tilt:walk>0?4*Math.sin(lt*10):0}),{s:.9});
+    chars=denClip('dc1')+fx+denFront()+lulu(250,lt,t,[]);
+    pops=pop('Fact 1',420,150,100,'#fff',lt,.3,0,ORANGE)+(lt>1.5&&lt<4.6?pop('Den',DX,330,72,BROWN,lt,1.5,-3):'');
+    cap=lt<3.6?caption('A fox’s home is called a den.',lt,.9,"A fox's home is called a den."):caption('Many dens are under the ground.',lt,3.6);
+  }else if(i===7){
+    // fact 2: two kits pop out of the den, then play and hop
+    const k1=eout(prog(lt,1.2,1.8)), k2=eout(prog(lt,2.4,3.0));
+    const k1x=lerp(DX-18,1110,eio(prog(lt,2.0,2.9))), k1y=lt<2.0?DY+110-k1*116:520+hop(lt,[2.0],.9,60);
+    const playA=hop(lt,[4.6,5.4,6.2],.55,34), playB=hop(lt,[5.0,5.8,6.6],.55,34);
+    props=deco(t)+tree(1150,520,.75)+den();
+    let kits='';
+    if(k1>0){ kits+= lt<2.0? `<g clip-path="url(#dc2)">${place(k1x,k1y,F(t+.4),{s:.5})}</g>` : shadow(k1x,522,36,-k1y+520-playA)+place(k1x,k1y+playA,F(t+.4,{tilt:8*Math.sin(lt*4)}),{s:.5}); }
+    if(k2>0){ kits+=`<g clip-path="url(#dc2)">${place(DX+10,DY+110-k2*114+playB,F(t+1.1,{tilt:-8*Math.sin(lt*4)}),{s:.5,flip:true})}</g>`; }
+    const mum=shadow(640,522,62)+place(640,520,F(t,{tilt:5*Math.sin(lt*1.5)}),{s:.9});
+    chars=denClip('dc2')+mum+kits+denFront()+lulu(250,lt,t,[4.9],18);
+    pops=pop('Fact 2',420,150,100,'#fff',lt,.3,0,ORANGE)+(lt>1.9&&lt<4.4?pop('Kit',DX,330,72,TEAL,lt,1.9,-3):'');
+    cap=lt<4.0?caption('A baby fox is called a kit.',lt,.9):caption('Kits love to play together.',lt,4.0);
+  }else if(i===8){
+    // fact 3: in the snow the fox curls up and wraps its bushy tail round itself
+    const X=720, c=eio(prog(lt,1.0,1.3)), br=.5+.5*Math.sin(lt*2.2);
+    back_=bg(t,0,'',{noFlowers:true,noClouds:true})+snowHills(1)+cloud(110+6*Math.sin(t*.3),80,.7,.95);
+    props=snowfall(t)+winterTree(1080,520,.9,1);
+    const ring=lt>4.0?`<ellipse cx="${X+30}" cy="${520-22}" rx="${150+4*Math.sin(lt*5)}" ry="${36+3*Math.sin(lt*5)}" fill="none" stroke="#FFD23F" stroke-width="6" opacity="${.9*prog(lt,4.0,4.4)}"/>`:'';
+    const zz=lt>2.2?`<g opacity="${.5+.5*Math.sin(lt*2)}">${label('z',X-40,370-6*Math.sin(lt*2),40,PURPLE)}${label('z',X-10,340-6*Math.sin(lt*2+1),30,PURPLE)}</g>`:'';
+    chars=shadow(X,522,120)+`<g opacity="${1-c}">${place(X,520,F(t),{s:.9})}</g><g opacity="${c}">${place(X+30,520,foxCurled({breath:br}),{s:1.2})}</g>`;
+    chars+=ring+zz+lulu(250,lt,t,[]);
+    props+=sparkles(X,430,lt,1.0);
+    pops=pop('Fact 3',420,150,100,'#fff',lt,.3,0,ORANGE);
+    cap=lt<4.0?caption('A fox can curl up in its tail.',lt,.9):caption('Its bushy tail keeps it warm.',lt,4.0);
+  }else{
+    props=heart(640,300+6*Math.sin(t*3),1.4,'#FF7FB0',.85*prog(lt,2,2.5))+heart(600,245+6*Math.sin(t*3+1),1,'#FF9AA2',.85*prog(lt,2.3,2.8));
+    props+=deco(t);
+    const h1=hop(lt,[1.4,2.2],.6,40), h2=hop(lt,[1.7,2.5],.5,30), h3=hop(lt,[1.9,2.7],.5,30);
+    chars=lulu(400,lt,t,[1.0,1.8],26,.95,true)+shadow(820,522,62,-h1)+place(820,520+h1,F(t,{tilt:6*Math.sin(lt*3)}),{s:.9});
+    chars+=shadow(960,522,34,-h2)+place(960,520+h2,F(t+.4),{s:.5})+shadow(1060,522,34,-h3)+place(1060,520+h3,F(t+1.1),{s:.5,flip:true});
+    pops=pop('Bye bye!',600,160,110,PURPLE,lt,.4,-2);
+    cap=caption('Bye bye, fox and kits!',lt,1.6);
+  }
+  svg.innerHTML=back_+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true,noSun:true});
+  s+=`<defs><clipPath id="tc"><rect width="1280" height="690"/></clipPath></defs><g clip-path="url(#tc)">${place(960,640,fox({}),{s:1.5,rot:-4})}</g>`+bush(980,700,1.6);
+  s+=label('?',1180,300,170,'#fff',0,RED,.12);
+  s+=shadow(165,702,85)+place(160,698,duck({wing:22}),{s:1.25});
+  s+=label('Who',540,200,150,'#FF5D8F',-3)+label('am I?',560,360,150,PURPLE,-3);
+  s+=label('An animal riddle with '+LULU,520,460,58,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
