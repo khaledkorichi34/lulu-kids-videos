@@ -1,0 +1,349 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 162 - Lulu and the Hello Mystery (long evening story, about 2.5 minutes, sunny meadow).
+   Hook: Lulu calls "Hello!" by the big rocks and a small "hello..." comes back. Who said hello?
+   Not Bunny, not Bird ("I said tweet!"), not Frog ("I said ribbit!"). Bunny asks "Who are you?" and the
+   rocks say it back. Nobody is behind the rocks, nobody on top. Lulu tries "Lulu!" and hears her own name:
+   it is an echo! Your voice hits the big rocks and bounces back. Everyone plays with the echo (hop, ribbit,
+   tweet, hooray). Sunset, a soft "good night, echo", and at night everyone sleeps (Frog in the pond,
+   Bird in her tree, Lulu and Bunny under a blanket by the rocks). */
+const SC=[];for(let k=0;k<=39;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D';
+const RX=1120;   // rocky hill centre in the meadow (place A)
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#2F6B2A" opacity=".2"/>`;
+// Lulu. o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Bunny. o = {x, y, hops, h, d, eye, ear, turn, s, sy}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return shade(o.x,48*s/.9*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Bird. o = {x, y, s, fly, flip, eye, hops, h, d, sy, shade}
+function brd(lt,t,o){
+  const s=o.s||.55, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.45,o.h||16);
+  const wing=o.fly?-40+40*Math.sin(lt*16):(o.wing||0);
+  return (o.shade?shade(o.x,40*s/.55,o.shade):'')+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.1),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Frog. o = {x, y, s, hops, h, d, eye, sy, noShade}
+function frg(lt,t,o){
+  const s=o.s||.8, y=o.y||520, j=jumps(lt,o.hops||[],o.d||.5,o.h||30);
+  return (o.noShade?'':shade(o.x,46*s/.8*(1-clamp(-j.y/260)*.5),y+2))+place(o.x,y+j.y,frog({eye:o.eye!=null?o.eye:blink(t,2.2)}),{s,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// the echo: a word that floats back from the rocks, getting smaller and fainter
+function echoWord(txt,lt,t0,x0,x1,y,size,dur=2.6){
+  const q=(lt-t0)/dur; if(q<=0||q>=1)return '';
+  const x=lerp(x0,x1,eout(q)), o=clamp(q/.12)*clamp((1-q)/.35), sz=size*(1-.25*q);
+  return `<text x="${x.toFixed(1)}" y="${y}" text-anchor="middle" font-size="${sz.toFixed(1)}" fill="${PURPLE}" stroke="#fff" stroke-width="${(sz*.16).toFixed(1)}" stroke-linejoin="round" paint-order="stroke" font-style="italic" opacity="${o.toFixed(2)}">${txt}</text>`;
+}
+// two echoes in a row (the second one smaller and further away)
+function echo2(txt,lt,t0,x0=960,x1=680,y=300,size=58){
+  return echoWord(txt,lt,t0,x0,x1,y,size)+echoWord(txt,lt,t0+.9,x0,x1+90,y+46,size*.72);
+}
+// sound waves: three arcs at position px, moving to the right (dir 1) or left (dir -1)
+function waves3(px,py,dir,o,col){
+  if(o<=0)return '';
+  let s='';
+  for(let k=0;k<3;k++){const r=30+k*22, x=px-dir*k*26;
+    s+=`<path d="M${x},${py-r} A${r},${r} 0 0 ${dir>0?1:0} ${x},${py+r}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" opacity="${(o*(1-k*.25)).toFixed(2)}"/>`;}
+  return s;
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o)=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="#FFD23F" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=50+70*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+// little question marks floating up
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+// meadow flowers (drawn by hand so they are never confused with counting)
+const meadow=(t)=>flower(560,600,90,'#FF7FB0',t,0,.5)+flower(640,612,90,'#FFFFFF',t,1,.42)+flower(90,600,90,'#FFD23F',t,2,.5,'#FF8C1A');
+// place A: the meadow with the big rocky hill on the right
+const placeA=(t)=>rockHill(RX,520,1);
+// place B: Bird's tree (branch to the left, Bird perches at (PX,PY))
+const PX=820, PY=318;
+const placeB=()=>tree(1020,520,1)+branch(990,336,PX-20,PY+4);
+// place C: the pond near the rocks
+const PDX=700, PDY=588;
+function placeC(t){
+  return rockHill(1200,520,.8)+pond(PDX,PDY,250)+lilyPad(PDX,PDY-4)+reed(430,585,95,t,0)+reed(462,590,120,t,1)+reed(990,590,110,t,2);
+}
+// scrolling meadow for walking scenes
+function runway(lt,speed){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    s+=k%2==0?tree(x,520,.7):bush(x,556,.42);
+  }
+  return s;
+}
+function butterflies(t){return butterfly(300+60*Math.sin(t*.7),300+30*Math.sin(t*1.3),.5+.5*Math.sin(t*14))+butterfly(860+50*Math.cos(t*.6),290+25*Math.sin(t*1.1+1),.5+.5*Math.sin(t*14+2));}
+
+/* ---------- scenes ---------- */
+const S=[];
+// 0: hook: Lulu calls hello, and a small hello comes back from the rocks
+S.push((lt,t)=>{
+  const surprised=lt>2.0;
+  const w=placeA(t)+lulu(lt,t,{x:420,wave:lt>.2&&lt<1.4,hops:[2.1],h:26,eye:surprised?1:undefined,wing:surprised?30:undefined});
+  const pops=pop('Hello!',420,165,100,ORANGE,lt,.2,-3)+echo2('hello...',lt,1.1);
+  return {w,pops,cap:caption('Who said hello?',lt,1.4)};
+});
+// 1: title (wide): Lulu looks around
+S.push((lt,t)=>{
+  const w=placeA(t)+lulu(lt,t,{x:420,flip:lt>1.2&&lt<2.4,hops:[2.8],h:12});
+  const pops=pop(LULU+' and the',640,130,84,PINK,lt,.3,-2)+pop(`<tspan fill="${PURPLE}">Hello Mystery</tspan>`,640,232,90,PURPLE,lt,.8,-2);
+  return {w,pops,cap:caption('Hello? Who is there?',lt,.4)};
+});
+// 2: close-up Lulu: is someone hiding?
+S.push((lt,t)=>{
+  const w=placeA(t)+lulu(lt,t,{x:420,flip:lt>1.6&&lt<2.8});
+  return {w,z:2,cx:440,cy:390,pops:pop('Hmm?',960,165,100,TEAL,lt,.4,-3)+qmarks(lt,880,330),cap:caption('Is someone hiding?',lt,.5)};
+});
+// 3: Bunny hops in
+S.push((lt,t)=>{
+  const bx=lerp(-120,240,eout(prog(lt,0,1.4)));
+  const w=placeA(t)+bun(lt,t,{x:bx,hops:[0,.6,1.2],h:24})+lulu(lt,t,{x:420,flip:lt<1.6,hops:[1.5],h:12});
+  return {w,pops:pop('Hi, Bunny!',640,165,96,PINK,lt,1.3,-3),cap:caption('Did you say hello?',lt,.5)};
+});
+// 4: close-up Bunny shakes her head: not me!
+S.push((lt,t)=>{
+  const sh=lt>.4&&lt<2.4?14*Math.sin(lt*10):0;
+  const w=placeA(t)+bun(lt,t,{x:240,turn:sh,hops:[2.8],h:12})+lulu(lt,t,{x:420,flip:true});
+  return {w,z:1.9,cx:320,cy:380,pops:pop('Not me!',960,165,100,PINK,lt,.3,-3),cap:caption('Not me, Lulu!',lt,.6)};
+});
+// 5: Lulu calls again, the echo comes back, ears up
+S.push((lt,t)=>{
+  const up=lt>1.6;
+  const w=placeA(t)+bun(lt,t,{x:240,ear:up?-8:0,hops:[2.0],h:18})+lulu(lt,t,{x:420,wave:lt>.2&&lt<1.2,hops:[2.1],h:18,eye:up?1:undefined});
+  return {w,pops:pop('Hello!',420,165,100,ORANGE,lt,.2,-3)+echo2('hello...',lt,1.0),cap:caption('Listen! There it is!',lt,1.4)};
+});
+// 6: off they go to look
+S.push((lt,t)=>{
+  const w=runway(lt,220)+bun(lt,t,{x:440,hops:every(.1,4,.45),h:14,d:.42})+lulu(lt,t,{x:700,hops:every(0,4,.45),h:12,d:.42,wing:-5});
+  return {w,pops:pop("Let's look!",330,165,96,TEAL,lt,.4,-3),cap:caption('Who can it be?',lt,.6)};
+});
+// 7: Bird on her branch (wide)
+S.push((lt,t)=>{
+  const w=placeB()+brd(lt,t,{x:PX,y:PY,flip:true,hops:[.6,1.1],h:12})+bun(lt,t,{x:230})+lulu(lt,t,{x:430,hops:[1.6],h:14,wave:lt>1.8&&lt<3.6});
+  return {w,pops:pop('Tweet!',560,165,96,BLUE,lt,.4,-3),cap:caption('Hello, Bird!',lt,1.4)};
+});
+// 8: close-up Bird: did you say hello?
+S.push((lt,t)=>{
+  const w=placeB()+brd(lt,t,{x:PX,y:PY,flip:true,eye:lt>1&&lt<2.2?.3:undefined})+lulu(lt,t,{x:430});
+  return {w,z:2,cx:720,cy:340,pops:pop('Hmm?',330,165,100,TEAL,lt,.4,-3),cap:caption('Did you say hello?',lt,.6)};
+});
+// 9: close-up Bird hops: I said tweet!
+S.push((lt,t)=>{
+  const w=placeB()+brd(lt,t,{x:PX,y:PY,flip:true,hops:[.3,.8,1.3],h:10,d:.4,wing:lt<1.8?-30+20*Math.sin(lt*10):0});
+  return {w,z:2,cx:800,cy:320,pops:pop('Not me!',330,165,100,BLUE,lt,.3,-3),cap:caption('I said tweet, not hello!',lt,.8)};
+});
+// 10: Bird flies down and comes along
+S.push((lt,t)=>{
+  const u=eio(prog(lt,.3,2.0));
+  const bx=lerp(PX,620,u), by=lerp(PY,520,u)-40*Math.sin(Math.PI*u);
+  const w=placeB()+brd(lt,t,{x:bx,y:by,flip:true,fly:u>0&&u<1,shade:u>.6?522:0,hops:[2.6],h:12})+bun(lt,t,{x:230,hops:[2.4],h:12})+lulu(lt,t,{x:430,hops:[2.2],h:14});
+  return {w,pops:pop('Whee!',640,165,96,BLUE,lt,.5,-3),cap:caption('Come with us, Bird!',lt,1.2)};
+});
+// 11: walking to the pond by the rocks
+S.push((lt,t)=>{
+  const w=runway(lt+4,220)+bun(lt,t,{x:420,hops:every(.1,4,.45),h:14,d:.42})+lulu(lt,t,{x:640,hops:every(0,4,.45),h:12,d:.42,wing:-5})+brd(lt,t,{x:860,y:360+10*Math.sin(lt*3),fly:true});
+  return {w,pops:pop('Tip, tap!',330,165,96,TEAL,lt,.4,-3),cap:caption('Near the big rocks...',lt,.5)};
+});
+// 12: bubbles in the pond
+S.push((lt,t)=>{
+  let w=placeC(t);
+  for(let k=0;k<4;k++){const q=((lt-.3-k*.5)%1.6+1.6)%1.6; if(lt>.3+k*.5) w+=bubble(PDX+70+k*14-(k%2)*30,PDY-10-q*70,8+k*2,1-q/1.6);}
+  w+=bun(lt,t,{x:150})+lulu(lt,t,{x:310,hops:[1.4],h:12,wing:lt>1.4?22:undefined})+brd(lt,t,{x:460,shade:522});
+  return {w,pops:pop('Blub, blub!',640,165,96,BLUE,lt,.4,-3),cap:caption('What is in the pond?',lt,1.0)};
+});
+// 13: Frog jumps up onto the lily pad
+S.push((lt,t)=>{
+  const u=prog(lt,.4,1.2), fy=PDY-6-150*Math.sin(Math.PI*clamp(u))+(u<=0?40:0);
+  let w=placeC(t);
+  if(u>0) w+=place(PDX,fy,frog({eye:1}),{s:.8});
+  if(u>=1) w=placeC(t)+frg(lt,t,{x:PDX,y:PDY-6,noShade:true,hops:[2.2],h:16});
+  const q=prog(lt,.3,1.0); if(q>0&&q<1) for(let k=0;k<5;k++) w+=`<circle cx="${PDX-60+k*30}" cy="${PDY-10-50*q*Math.sin(.6+k*.5)}" r="${7+4*q}" fill="#BFEFFF" opacity="${(1-q).toFixed(2)}"/>`;
+  w+=bun(lt,t,{x:150})+lulu(lt,t,{x:310,hops:[1.5],h:14})+brd(lt,t,{x:460,shade:522,hops:[1.6],h:12});
+  return {w,pops:pop('Ribbit!',640,165,100,GREEN,lt,1.1,-3),cap:caption('Hello, Frog!',lt,1.4)};
+});
+// 14: close-up Frog: did you say hello?
+S.push((lt,t)=>{
+  const w=placeC(t)+frg(lt,t,{x:PDX,y:PDY-6,noShade:true})+lulu(lt,t,{x:310});
+  return {w,z:2,cx:620,cy:470,pops:pop('Hmm?',960,165,100,TEAL,lt,.4,-3),cap:caption('Did you say hello?',lt,.6)};
+});
+// 15: close-up Frog hops: I said ribbit!
+S.push((lt,t)=>{
+  const w=placeC(t)+frg(lt,t,{x:PDX,y:PDY-6,noShade:true,hops:[.4,1.2],h:22});
+  return {w,z:2,cx:700,cy:470,pops:pop('Not me!',330,165,100,GREEN,lt,.3,-3),cap:caption('I said ribbit, not hello!',lt,.8)};
+});
+// 16: close-up Lulu thinks
+S.push((lt,t)=>{
+  const w=placeC(t)+frg(lt,t,{x:PDX,y:PDY-6,noShade:true})+bun(lt,t,{x:150})+lulu(lt,t,{x:310,wing:-5+8*Math.sin(lt*2)})+brd(lt,t,{x:460,shade:522});
+  return {w,z:1.8,cx:330,cy:380,pops:pop('Hmm...',960,165,100,TEAL,lt,.4,-3)+qmarks(lt,560,300),cap:caption('Then who said hello?',lt,.6)};
+});
+// 17: back by the rocks, Bunny calls: who are you?
+S.push((lt,t)=>{
+  const w=placeA(t)+lulu(lt,t,{x:260})+brd(lt,t,{x:120,shade:522})+frg(lt,t,{x:640})+bun(lt,t,{x:470,hops:[.3],h:16,ear:lt>2?-8:0});
+  return {w,pops:pop('Who are you?',560,165,90,PINK,lt,.3,-3)+echo2('who are you...',lt,1.4,980,720,300,52),cap:caption('Bunny asks the rocks.',lt,.8)};
+});
+// 18: close-up Bunny: it says it back!
+S.push((lt,t)=>{
+  const w=placeA(t)+lulu(lt,t,{x:260})+frg(lt,t,{x:640})+bun(lt,t,{x:470,ear:-10,hops:[.4],h:20,eye:1});
+  return {w,z:1.8,cx:500,cy:380,pops:pop('Oh!',240,165,100,PINK,lt,.3,-3)+echoWord('...you... you...',lt,.5,1060,860,300,50,3),cap:caption('It says it back!',lt,.8)};
+});
+// 19: behind the rocks: nobody is there
+S.push((lt,t)=>{
+  const u=eout(prog(lt,.2,1.6));
+  let w=rockHill(160,520,1)+meadow(t)+butterflies(t);
+  w+=lulu(lt,t,{x:lerp(260,600,u),hops:every(.2,1.6,.45),h:10,d:.42,flip:lt>2.2&&lt<3.2})+bun(lt,t,{x:lerp(120,780,u),hops:every(.3,1.6,.45),h:12,d:.42,turn:lt>2.2?-12:0});
+  return {w,pops:pop('Peek!',700,165,100,ORANGE,lt,1.2,-3),cap:caption('Nobody is here!',lt,1.6)};
+});
+// 20: Bird flies up over the rocks and looks: no one up here
+S.push((lt,t)=>{
+  const u=eio(prog(lt,.2,2.0));
+  const bx=lerp(780,RX-130,u), by=lerp(520,232,u);
+  const w=placeA(t)+lulu(lt,t,{x:420})+bun(lt,t,{x:240})+frg(lt,t,{x:640})+brd(lt,t,{x:bx,y:by,fly:true,flip:lt>2.6});
+  return {w,pops:pop('Tweet?',560,165,96,BLUE,lt,1.8,-3),cap:caption('No one up here!',lt,2.0)};
+});
+// 21: close-up Lulu has an idea
+S.push((lt,t)=>{
+  const w=placeA(t)+bun(lt,t,{x:240})+lulu(lt,t,{x:420,hops:[.8],h:20,wing:lt>.8?30:undefined,eye:lt>.8?1:undefined})+frg(lt,t,{x:640});
+  return {w,z:1.9,cx:440,cy:380,pops:pop('I know!',960,165,100,ORANGE,lt,.6,-3)+burst(lt,.7,560,260),cap:caption('Let me try something.',lt,1.0)};
+});
+// 22: Lulu calls "Lulu!" and hears her name
+S.push((lt,t)=>{
+  const w=placeA(t)+bun(lt,t,{x:240,ear:lt>1.5?-8:0})+lulu(lt,t,{x:420,wave:lt>.2&&lt<1.2,hops:[2.2],h:16})+frg(lt,t,{x:640,hops:[2.4],h:20})+brd(lt,t,{x:780,shade:522,flip:true});
+  return {w,pops:pop(LULU+'!',420,165,100,PINK,lt,.2,-3)+echo2('Lulu...',lt,1.0,980,680,300,60),cap:caption('It says my name!',lt,1.4)};
+});
+// 23: hee hee! it copies me
+S.push((lt,t)=>{
+  const w=placeA(t)+bun(lt,t,{x:240,hops:[.5,1.4],h:18})+lulu(lt,t,{x:420,hops:[.3,1.2],h:18,wing:20+10*Math.sin(lt*8)})+frg(lt,t,{x:640,hops:[.7,1.6],h:20})+brd(lt,t,{x:780,shade:522,flip:true,hops:[.9,1.8],h:16});
+  return {w,pops:pop('Hee hee!',640,165,100,PINK,lt,.3,-3),cap:caption('It copies what I say!',lt,.8)};
+});
+// 24: it is an echo! (Bird hops up and explains)
+S.push((lt,t)=>{
+  const w=placeA(t)+bun(lt,t,{x:240})+lulu(lt,t,{x:420,eye:1})+frg(lt,t,{x:640})+brd(lt,t,{x:780,shade:522,flip:true,hops:[.3,.8],h:18,wing:-20});
+  return {w,pops:pop('An echo!',640,165,110,PURPLE,lt,.3,-3)+burst(lt,.4,640,130),cap:caption('It is an echo!',lt,.9)};
+});
+// 25: close-up: the voice goes out to the rocks
+S.push((lt,t)=>{
+  const u=prog(lt,.4,2.8), px=lerp(540,960,u);
+  const w=placeA(t)+lulu(lt,t,{x:420,wave:lt<1})+waves3(px,400,1,u>0&&u<1?1:0,ORANGE);
+  return {w,z:1.35,cx:740,cy:400,pops:pop('Hello!',300,165,90,ORANGE,lt,.2,-3),cap:caption('Your voice hits the rocks...',lt,.5)};
+});
+// 26: close-up: and bounces back
+S.push((lt,t)=>{
+  const u=prog(lt,.3,2.6), px=lerp(940,500,u);
+  const w=placeA(t)+lulu(lt,t,{x:420,eye:u>.9?1:undefined,hops:[2.9],h:12})+waves3(px,400,-1,u>0&&u<1?1:0,PURPLE);
+  return {w,z:1.35,cx:740,cy:400,pops:echoWord('hello...',lt,.6,1000,560,240,56,2.8),cap:caption('...and it bounces back!',lt,.4)};
+});
+// 27: Bunny's turn: hop!
+S.push((lt,t)=>{
+  const w=placeA(t)+lulu(lt,t,{x:420})+frg(lt,t,{x:640})+brd(lt,t,{x:780,shade:522,flip:true})+bun(lt,t,{x:240,hops:[.3,1.5,2.4],h:30});
+  return {w,pops:pop('Hop!',240,165,100,PINK,lt,.3,-3)+echo2('hop...',lt,1.1,980,720,300,58),cap:caption("Bunny's turn!",lt,.6)};
+});
+// 28: Frog's turn: ribbit!
+S.push((lt,t)=>{
+  const w=placeA(t)+bun(lt,t,{x:240})+lulu(lt,t,{x:420})+brd(lt,t,{x:780,shade:522,flip:true})+frg(lt,t,{x:640,hops:[.3,1.6],h:34});
+  return {w,pops:pop('Ribbit!',560,165,100,GREEN,lt,.3,-3)+echo2('ribbit...',lt,1.1,1000,760,300,56),cap:caption("Frog's turn!",lt,.6)};
+});
+// 29: Bird's turn: tweet!
+S.push((lt,t)=>{
+  const w=placeA(t)+bun(lt,t,{x:240})+lulu(lt,t,{x:420})+frg(lt,t,{x:640})+brd(lt,t,{x:780,shade:522,flip:true,hops:[.3,.7],h:14,wing:lt<1.2?-30:0});
+  return {w,pops:pop('Tweet!',560,165,100,BLUE,lt,.3,-3)+echo2('tweet...',lt,1.1,1000,760,300,56),cap:caption("Bird's turn!",lt,.6)};
+});
+// 30: all together: hooray!
+S.push((lt,t)=>{
+  let w=placeA(t)+hearts(lt,.6,330,330);
+  w+=bun(lt,t,{x:240,hops:[.3],h:22})+lulu(lt,t,{x:420,hops:[.35],h:22,wave:lt>.5&&lt<2.5})+frg(lt,t,{x:640,hops:[.3],h:26})+brd(lt,t,{x:780,shade:522,flip:true,hops:[.3],h:20});
+  return {w,pops:pop('Hooray!',560,165,100,ORANGE,lt,.2,-3)+echo2('hooray...',lt,1.0,1000,780,300,56),cap:caption('What a fun echo!',lt,1.4)};
+});
+// 31: the sun goes down, yawn
+S.push((lt,t)=>{
+  const n=lerp(.2,.5,prog(lt,0,4)), e=lt>2.4?.5:undefined;
+  const w=placeA(t)+bun(lt,t,{x:240,eye:e})+lulu(lt,t,{x:420,eye:e})+frg(lt,t,{x:640,eye:e})+brd(lt,t,{x:780,shade:522,flip:true,eye:e});
+  return {w,n,pops:pop('Yawn!',560,165,100,PURPLE,lt,2.2,-3),cap:caption('The sun goes down.',lt,.3)};
+});
+// 32: close-up Lulu whispers good night, a tiny echo comes back
+S.push((lt,t)=>{
+  const n=lerp(.5,.62,prog(lt,0,4));
+  const w=placeA(t)+bun(lt,t,{x:240,eye:.6})+lulu(lt,t,{x:420,wing:-10});
+  return {w,n,z:1.5,cx:560,cy:380,pops:pop('Shh...',300,165,90,TEAL,lt,.3,-3)+echoWord('good night...',lt,1.0,1000,760,250,46,2.9),cap:caption('Good night, echo!',lt,.6)};
+});
+// 33: Frog and Bird go home
+S.push((lt,t)=>{
+  const n=lerp(.62,.75,prog(lt,0,4));
+  const u=eio(prog(lt,.4,3.0));
+  let w=placeA(t)+bun(lt,t,{x:240,eye:.6})+lulu(lt,t,{x:420,wave:lt>.4&&lt<2.6,eye:.7});
+  w+=frg(lt,t,{x:lerp(640,-80,u),hops:every(.4,3,.5),h:24,d:.45});
+  w+=brd(lt,t,{x:lerp(780,-80,u),y:lerp(520,260,u),fly:u>0,flip:true,shade:u<.2?522:0});
+  return {w,n,moon:true,pops:'',cap:caption('Bye-bye, Frog and Bird!',lt,.4)};
+});
+// sleeping spot for Lulu and Bunny by the rocks (u = blanket pulled up)
+function sleepA(lt,t,u,asleep){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  let w=placeA(t)+bun(lt,t,{x:380,eye:asleep?.12:.6,sy:asleep?br(1):1})+lulu(lt,t,{x:560,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25});
+  return w+cosyBlanket(470,540,330,52,u,'#8FB8FF','#FFFFFF');
+}
+// 34: snuggle in under the blanket
+S.push((lt,t)=>{
+  const n=lerp(.75,.95,prog(lt,0,4)), u=eio(prog(lt,.4,2.2));
+  return {w:sleepA(lt,t,u,lt>2.8),n,moon:true,pops:'',cap:caption('Snuggle in, Bunny.',lt,.3)};
+});
+// 35: Frog sleeps on the lily pad (night)
+S.push((lt,t)=>{
+  const w=placeC(t)+frg(lt,t,{x:PDX,y:PDY-6,noShade:true,eye:.1,sy:1+.025*Math.sin(lt*2.2)});
+  return {w,n:1,moon:true,z:1.8,cx:PDX,cy:470,pops:zzz(lt,700,330,.6),cap:caption('Frog sleeps in the pond.',lt,.3)};
+});
+// 36: Bird sleeps in her tree (night)
+S.push((lt,t)=>{
+  const w=placeB()+brd(lt,t,{x:PX,y:PY,flip:true,eye:.1,sy:1+.025*Math.sin(lt*2.2)});
+  return {w,n:1,moon:true,z:1.8,cx:PX+40,cy:330,pops:zzz(lt,700,300,.6),cap:caption('Bird sleeps in her tree.',lt,.3)};
+});
+// 37: Lulu and Bunny asleep by the rocks
+S.push((lt,t)=>({w:sleepA(lt,t,1,true),n:1,moon:true,z:1.3,cx:560,cy:400,o:{noMoon:true},pops:zzz(lt,700,260,.6),cap:caption('Good night, Lulu.',lt,.3)}));
+// 38: the end
+S.push((lt,t)=>({w:sleepA(lt,t,1,true),n:1,moon:true,pops:zzz(lt,640,300,.2)+pop('The End',640,160,112,GOLD,lt,.6,-3,NAVY),cap:''}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0, o=Object.assign({noFlowers:true,noClouds:n>.3,noMoon:!r.moon},r.o||{});
+  let world=bg(t,n,'',o)+(n<.3&&!(i>=12&&i<=16)?meadow(t):'')+r.w+nightTint(n);
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true})+meadow(0)+rockHill(RX,560,1);
+  s+=bun(0,0,{x:230,y:560,eye:1,ear:-8})+lulu(0,0,{x:420,y:560,eye:1,wing:30})+frg(0,0,{x:640,y:560,eye:1});
+  s+=`<text x="1000" y="360" text-anchor="middle" font-size="62" fill="${PURPLE}" stroke="#fff" stroke-width="10" paint-order="stroke" font-style="italic">hello...</text>`;
+  s+=label(LULU+' and the',420,115,92,PINK,-2);
+  s+=label(`<tspan fill="${PURPLE}">Hello Mystery</tspan>`,470,222,100,PURPLE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

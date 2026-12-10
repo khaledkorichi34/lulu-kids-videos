@@ -3131,5 +3131,33 @@
   "videoId": "VmYYIInLPfw",
   "tiktokPostId": 462371134,
   "published": "2026-12-10"
+ },
+ {
+  "number": 162,
+  "slug": "lulu-and-the-hello-mystery",
+  "format": "story",
+  "ages": "3-6",
+  "long": true,
+  "duration": 156,
+  "title": "Lulu and the Hello Mystery | Bedtime Story for Kids",
+  "topic": "Long story (hook: Lulu calls Hello! by the big rocks and a small hello... comes back, who said hello?): not Bunny (not me!), not Bird (I said tweet, not hello!), not Frog in the pond (I said ribbit!); Bunny asks the rocks who are you? and it says it back; nobody behind the rocks, nobody on top (Bird looks); Lulu calls Lulu! and hears her name: it is an echo, your voice hits the rocks and bounces back (sound-wave arcs); echo game (hop, ribbit, tweet, hooray); sunset, soft good night, echo; night: Frog sleeps on his lily pad, Bird in her tree, Lulu and Bunny under a blanket by the rocks (new rockHill() in lib)",
+  "cast": [
+   "duck",
+   "bunny",
+   "bird",
+   "frog",
+   "rockHill",
+   "pond",
+   "lily pad",
+   "reeds",
+   "tree",
+   "branch",
+   "butterfly",
+   "cosy blanket",
+   "moon"
+  ],
+  "videoId": "shMWaLpxVDw",
+  "tiktokPostId": 462827363,
+  "published": "2026-12-10"
  }
 ]

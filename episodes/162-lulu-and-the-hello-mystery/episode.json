@@ -1,0 +1,296 @@
+{
+  "number": 162,
+  "slug": "lulu-and-the-hello-mystery",
+  "format": "story",
+  "ages": "3-6",
+  "long": true,
+  "title": "Lulu and the Hello Mystery | Bedtime Story for Kids",
+  "description": "Lulu calls \"Hello!\" by the big rocks, and a little \"hello...\" comes back. Who said that?\nLulu and Bunny ask Bird and Frog, and look behind the rocks. Then Lulu finds out: it is an echo!\nEveryone plays with the echo, and at night all the friends go to sleep.\nA calm bedtime story for children aged 3 to 6.",
+  "duration": 156,
+  "seed": 162,
+  "lullaby_from": 132.0,
+  "sfx": [
+    {
+      "t": 0.2,
+      "type": "pop"
+    },
+    {
+      "t": 1.1,
+      "type": "ding"
+    },
+    {
+      "t": 2.1,
+      "type": "boing_high"
+    },
+    {
+      "t": 4.3,
+      "type": "pop"
+    },
+    {
+      "t": 4.8,
+      "type": "pop"
+    },
+    {
+      "t": 8.4,
+      "type": "pop"
+    },
+    {
+      "t": 12.0,
+      "type": "boing_high"
+    },
+    {
+      "t": 13.3,
+      "type": "pop"
+    },
+    {
+      "t": 16.3,
+      "type": "pop"
+    },
+    {
+      "t": 20.2,
+      "type": "pop"
+    },
+    {
+      "t": 21.0,
+      "type": "ding"
+    },
+    {
+      "t": 22.1,
+      "type": "boing_high"
+    },
+    {
+      "t": 24.4,
+      "type": "pop"
+    },
+    {
+      "t": 28.4,
+      "type": "pop"
+    },
+    {
+      "t": 28.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 32.4,
+      "type": "pop"
+    },
+    {
+      "t": 36.3,
+      "type": "pop"
+    },
+    {
+      "t": 40.5,
+      "type": "pop"
+    },
+    {
+      "t": 44.4,
+      "type": "pop"
+    },
+    {
+      "t": 48.4,
+      "type": "pop"
+    },
+    {
+      "t": 52.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 53.1,
+      "type": "pop"
+    },
+    {
+      "t": 56.4,
+      "type": "pop"
+    },
+    {
+      "t": 60.3,
+      "type": "pop"
+    },
+    {
+      "t": 60.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 64.4,
+      "type": "pop"
+    },
+    {
+      "t": 68.3,
+      "type": "pop"
+    },
+    {
+      "t": 69.4,
+      "type": "ding"
+    },
+    {
+      "t": 72.3,
+      "type": "pop"
+    },
+    {
+      "t": 77.2,
+      "type": "pop"
+    },
+    {
+      "t": 81.8,
+      "type": "pop"
+    },
+    {
+      "t": 84.6,
+      "type": "pop"
+    },
+    {
+      "t": 84.7,
+      "type": "sparkle"
+    },
+    {
+      "t": 88.2,
+      "type": "pop"
+    },
+    {
+      "t": 89.0,
+      "type": "ding"
+    },
+    {
+      "t": 92.3,
+      "type": "pop"
+    },
+    {
+      "t": 92.3,
+      "type": "boing_high"
+    },
+    {
+      "t": 96.3,
+      "type": "pop"
+    },
+    {
+      "t": 96.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 100.2,
+      "type": "pop"
+    },
+    {
+      "t": 104.6,
+      "type": "ding"
+    },
+    {
+      "t": 108.3,
+      "type": "pop"
+    },
+    {
+      "t": 108.3,
+      "type": "boing_high"
+    },
+    {
+      "t": 109.1,
+      "type": "ding"
+    },
+    {
+      "t": 112.3,
+      "type": "pop"
+    },
+    {
+      "t": 112.3,
+      "type": "boing_high"
+    },
+    {
+      "t": 113.1,
+      "type": "ding"
+    },
+    {
+      "t": 116.3,
+      "type": "pop"
+    },
+    {
+      "t": 117.1,
+      "type": "ding"
+    },
+    {
+      "t": 120.2,
+      "type": "pop"
+    },
+    {
+      "t": 120.3,
+      "type": "boing_high"
+    },
+    {
+      "t": 120.6,
+      "type": "sparkle"
+    },
+    {
+      "t": 121.0,
+      "type": "ding"
+    },
+    {
+      "t": 126.2,
+      "type": "pop"
+    },
+    {
+      "t": 128.3,
+      "type": "pop"
+    },
+    {
+      "t": 129.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 152.6,
+      "type": "sparkle"
+    }
+  ],
+  "check_times": [
+    2.2,
+    2.4,
+    4.9,
+    6.2,
+    10.2,
+    13.0,
+    14.2,
+    18.2,
+    22.2,
+    26.2,
+    30.2,
+    30.5,
+    34.2,
+    38.2,
+    42.2,
+    46.2,
+    50.2,
+    52.8,
+    54.2,
+    58.2,
+    62.2,
+    66.2,
+    70.2,
+    74.2,
+    78.2,
+    82.0,
+    82.2,
+    84.9,
+    86.2,
+    90.2,
+    94.2,
+    98.2,
+    100.5,
+    102.2,
+    104.5,
+    106.2,
+    108.6,
+    110.2,
+    113.0,
+    114.2,
+    118.2,
+    120.5,
+    122.2,
+    126.2,
+    130.2,
+    134.2,
+    134.5,
+    138.2,
+    142.2,
+    146.2,
+    150.2,
+    154.2
+  ]
+}

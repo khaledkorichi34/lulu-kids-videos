@@ -2842,3 +2842,22 @@ function foxCurled(o={}){
   <path d="M-90,-34 Q-60,-26 -20,-30" stroke="${D}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>
   <ellipse cx="-104" cy="-16" rx="26" ry="16" fill="${W}"/>`;
 }
+
+/* ---------- episode 162: big rocky hill (echo story) ---------- */
+// rockHill(x,y,s): a big grey rocky hill made of round boulders, with a few grass tufts at the
+// bottom. Origin at the middle of its bottom (about 420 wide and 290 tall at s=1). Peak around
+// x-10, y-290. No face: it is scenery, not a character.
+function rockHill(x,y,s=1){
+  const G='#9EA1B0', L='#B9BCC9', D='#878A9C';
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <ellipse cx="0" cy="-4" rx="220" ry="16" fill="#000" opacity=".12"/>
+  <path d="M-210,0 Q-216,-120 -150,-170 Q-110,-250 -30,-282 Q40,-300 100,-250 Q170,-210 196,-120 Q214,-50 210,0 Z" fill="${G}"/>
+  <path d="M-150,-170 Q-120,-230 -50,-262" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" opacity=".3"/>
+  <path d="M-200,0 Q-206,-80 -150,-104 Q-96,-124 -60,-90 Q-30,-60 -40,0 Z" fill="${L}"/>
+  <path d="M-170,-84 Q-140,-104 -110,-104" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".35"/>
+  <path d="M60,0 Q50,-90 120,-118 Q186,-136 204,-60 Q212,-24 206,0 Z" fill="${D}"/>
+  <path d="M90,-92 Q118,-112 150,-112" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".25"/>
+  <path d="M-6,-200 Q14,-170 2,-140 M40,-130 Q62,-110 54,-86" stroke="#7C7F92" stroke-width="7" fill="none" stroke-linecap="round" opacity=".6"/>
+  <ellipse cx="-30" cy="-226" rx="26" ry="12" fill="#fff" opacity=".18"/>
+  <path d="M-224,2 L-212,-26 L-202,2 L-192,-34 L-180,2 Z M180,2 L192,-30 L202,2 L214,-24 L224,2 Z M-20,2 L-10,-22 L0,2 L10,-28 L20,2 Z" fill="#4FAE3E"/></g>`;
+}
