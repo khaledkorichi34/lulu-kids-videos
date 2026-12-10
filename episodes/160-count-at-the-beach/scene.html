@@ -1,0 +1,129 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 160 - Count with Lulu at the Beach: 1 to 5.  Title, one scene per number, finale.
+   1 sailboat, 2 buckets, 3 sandcastles, 4 crabs, 5 seashells.
+   Counting scenes use a beach with no sun, no clouds and no extra shells, so nothing extra can be counted. */
+const T0=.9, STEP=.7;
+const tcOf=N=>T0+(N-1)*STEP+1.0;
+const SC=[0,5];
+for(let N=1;N<=5;N++)SC.push(+(SC[SC.length-1]+tcOf(N)+3.0).toFixed(2));
+SC.push(+(SC[SC.length-1]+7.5).toFixed(2));
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const COL=['#E63946','#19B8A6','#FF9F1C','#7B5CFF','#3FA9F5'];
+const NAMES=['1 sailboat','2 buckets','3 sandcastles','4 crabs','5 seashells'];
+const G=540;
+
+// beach: sky, a darker blue sea with little waves, sand. o.sun / o.clouds / o.shells only outside the counting scenes
+function beach(t,o={}){
+  let s=`<defs>${skyGrad('bsky','#5EC2FF','#DDF5FF')}</defs><rect width="1280" height="720" fill="url(#bsky)"/>`;
+  if(o.sun) s+=sun(t,1150,100);
+  if(o.clouds) s+=cloud(((140+t*8)%1500)-110,250,.55,1)+cloud(((820+t*6)%1500)-110,230,.45,1);
+  s+=`<rect y="372" width="1280" height="120" fill="#1F74C4"/><rect y="372" width="1280" height="14" fill="#4E9EE0"/>`;
+  s+=waves(250,412,300,t*.8)+waves(1000,436,260,t*.9);
+  s+=`<path d="M0,480 Q320,458 640,476 T1280,468 L1280,720 L0,720Z" fill="#F7E2B0"/>`;
+  s+=`<path d="M0,488 Q320,466 640,484 T1280,476" stroke="#fff" stroke-width="7" fill="none" opacity=".7"/>`;
+  s+=`<path d="M0,590 Q400,560 800,586 T1280,575 L1280,720 L0,720Z" fill="#EFD39A"/>`;
+  if(o.shells) s+=seashell(1180,628,.4,'#FFB4C2',8);
+  return s;
+}
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0+.1,t0+.4);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="27" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="36" fill="${NAVY}">${k+1}</text></g>`;
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<9;k++){const q=lt-(t0+k*.4);if(q>0){const y=610-q*120,x=110+k*132+25*Math.sin(q*2+k),o=clamp((y-50)/140)*clamp(q*3)*.9;
+    if(y>40)s+=heart(x,y,1+(k%3)*.25,['#FF5D8F','#FF9F1C','#FFFFFF'][k%3],o);}}
+  return s;
+}
+function lulu(x,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,56*s/.95,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0}),{s,sx:j.sx,sy:j.sy});
+}
+function boat(x,y,t,s){
+  return place(x,y+3*Math.sin(t*1.8),sailboat({rock:3*Math.sin(t*1.3)}),{s});
+}
+const BUCKETS=['#FF5D8F','#19B8A6'];
+const FLAGS=['#E63946','#7B5CFF','#19B8A6'];
+const CRABS=[0,1,2,3];
+const SHELLS=['#FFB4C2','#D9C2FF','#FFD7A0','#A8E6CF','#FFB4C2'];
+function castle(x,y,s,k,t){
+  return place(x,y,sandTower(0,0,90,110,0,.25)+sandFlag(0,-124,FLAGS[k],t+k),{s});
+}
+function aCrab(x,y,t,k,s,j){
+  return shadow(x,y+2,40*s/.5,-j.y)+place(x,y+j.y,crab({eye:blink(t,.4+k*.7),claw:.5+.5*Math.sin(t*3+k),step:t*4+k}),{s,sx:j.sx,sy:j.sy});
+}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',back0;
+  if(i===0){
+    back0=beach(t,{sun:true,clouds:true,shells:true});
+    props=castle(900,570,.9,0,t)+place(1030,570,bucket({col:BUCKETS[0]}),{s:.6});
+    chars=boat(560,462,t,.5)+lulu(330,lt,t,[1.6,2.6],30,1.1,true);
+    pops=pop('Count at the Beach',620,128,76,NAVY,lt,.3)+pop('with '+LULU,640,250,110,NAVY,lt,.7,-3);
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),380+k*130,676,92,COL[k],lt,1.5+k*.3,(k%2?4:-4));
+  }else if(i<=5){
+    back0=beach(t);
+    const N=i, col=COL[N-1], tc=tcOf(N);
+    const grow=k=>lt>T0+k*STEP?back(prog(lt,T0+k*STEP,T0+k*STEP+.35)):0;
+    const cheer=k=>jumps(lt,[tc+.2+k*.06],.55,22);
+    chars=lulu(200,lt,t,[tc+.2],12,.85,lt>tc);
+    pops=pop(String(N),200,300,290,col,lt,.3,-4);
+    for(let k=0;k<N;k++){
+      const tk=T0+k*STEP, g=grow(k);
+      if(g<=0)continue;
+      const j=cheer(k);
+      if(N===1){
+        chars+=boat(780,468,t,.72*g);
+        pops+=badge(930,250,k,col,lt,tk);
+      }else if(N===2){
+        const x=[660,920][k];
+        props+=shadow(x,562,40,0)+place(x,560+j.y*.5,bucket({col:BUCKETS[k]}),{s:.95*g});
+        pops+=badge(x,390,k,col,lt,tk);
+      }else if(N===3){
+        const x=[600,800,1000][k];
+        props+=castle(x,560+j.y*.2,g,k,t);
+        pops+=badge(x,330,k,col,lt,tk);
+      }else if(N===4){
+        const x=[560,710,860,1010][k];
+        chars+=aCrab(x,560,t,k,.55*g,j);
+        pops+=badge(x,445,k,col,lt,tk);
+      }else{
+        const x=[570,680,790,900,1010][k], y=[560,585,560,585,560][k];
+        props+=seashell(x,y+j.y*.3,.6*g,SHELLS[k],(k-2)*5);
+        pops+=badge(x,y-110,k,col,lt,tk);
+      }
+    }
+    cap=caption(NAMES[N-1],lt,tc-.2);
+  }else{
+    back0=beach(t,{});
+    props=hearts(lt,3.2)+castle(1110,575,.8,1,t)+place(560,580,bucket({col:BUCKETS[0]}),{s:.6});
+    chars=boat(880,462,t,.5);
+    chars+=aCrab(700,578,t,0,.5,jumps(lt,[4.0,5.1],.55,18));
+    chars+=lulu(200,lt,t,[3.5,4.6,5.7],30,1.0,true);
+    const X=[180,400,620,840,1080];
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),X[k],215,170,COL[k],lt,.4+k*.5,(k%2?5:-5));
+    cap=caption('Great counting!',lt,3.2);
+  }
+  svg.innerHTML=back0+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=beach(1.2,{});
+  s+=castle(1110,650,.85,0,1)+place(990,650,bucket({col:BUCKETS[0]}),{s:.6});
+  s+=shadow(185,672,95)+place(175,668,duck({wing:22}),{s:1.45});
+  s+=label('1',540,330,220,COL[0],-6)+label('to',690,300,86,NAVY)+label('5',840,330,220,COL[4],4);
+  s+=label('Count with '+LULU,680,460,84,NAVY);
+  s+=label('At the Beach',680,560,74,'#fff',0,'#3FA9F5',.14);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
