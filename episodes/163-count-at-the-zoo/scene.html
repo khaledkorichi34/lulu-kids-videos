@@ -1,0 +1,121 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 163 - Count with Lulu at the Zoo: 1 to 5.  Title, one scene per number, finale.
+   1 elephant, 2 giraffes, 3 zebras, 4 kangaroos, 5 penguins.
+   Counting scenes use bg() with no sun, no clouds and no flowers, so nothing extra can be counted. */
+const T0=.9, STEP=.7;
+const tcOf=N=>T0+(N-1)*STEP+1.0;
+const SC=[0,5];
+for(let N=1;N<=5;N++)SC.push(+(SC[SC.length-1]+tcOf(N)+3.0).toFixed(2));
+SC.push(+(SC[SC.length-1]+7.5).toFixed(2));
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const COL=['#E63946','#19B8A6','#FF9F1C','#7B5CFF','#3FA9F5'];
+const NAMES=['1 elephant','2 giraffes','3 zebras','4 kangaroos','5 penguins'];
+const G=540;
+
+function zoo(t,o={}){
+  return bg(t,0,'',{noSun:!o.sun,noFlowers:true,noClouds:!o.clouds})+fence(-20,1300,505,140);
+}
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0+.1,t0+.4);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="27" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="36" fill="${NAVY}">${k+1}</text></g>`;
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<9;k++){const q=lt-(t0+k*.4);if(q>0){const y=610-q*120,x=110+k*132+25*Math.sin(q*2+k),o=clamp((y-50)/140)*clamp(q*3)*.9;
+    if(y>40)s+=heart(x,y,1+(k%3)*.25,['#FF5D8F','#FF9F1C','#FFFFFF'][k%3],o);}}
+  return s;
+}
+function lulu(x,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,56*s/.95,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0}),{s,sx:j.sx,sy:j.sy});
+}
+function ele(x,t,s,j){
+  return shadow(x,G+2,130*s,-j.y)+place(x,G+j.y,elephant({eye:blink(t,.3),trunk:.5+.5*Math.sin(t*1.6),ear:Math.sin(t*2.2)*.6,tail:Math.sin(t*3)}),{s,sx:j.sx,sy:j.sy});
+}
+function gir(x,t,s,k,j){
+  return shadow(x,G+2,120*s,-j.y)+place(x,G+j.y,giraffe({eye:blink(t,.6+k*.5)}),{s,sx:j.sx,sy:j.sy});
+}
+function zeb(x,t,s,k,j){
+  return shadow(x,G+2,80*s/.8,-j.y)+place(x,G+j.y,zebra({eye:blink(t,.2+k*.6),tail:Math.sin(t*3+k),nod:4*Math.sin(t*2+k),v:k%3}),{s,sx:j.sx,sy:j.sy});
+}
+function roo(x,t,s,k,j){
+  const tk=clamp(-j.y/14);
+  return shadow(x,G+2,70*s/.5,-j.y)+place(x,G+j.y,kangaroo({eye:blink(t,.5+k*.4),ear:6*Math.sin(t*2.5+k),tuck:tk}),{s,sx:j.sx,sy:j.sy});
+}
+function peng(x,t,s,k,j){
+  return shadow(x,G+2,46*s/.6,-j.y)+place(x,G+j.y,penguin({eye:blink(t,.1+k*.5),flap:Math.sin(t*4+k)*.5}),{s,sx:j.sx,sy:j.sy});
+}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',back0;
+  if(i===0){
+    back0=zoo(t,{sun:true});
+    chars=gir(1010,t,.62,0,{y:0,sx:1,sy:1})+peng(820,t,.55,0,jumps(lt,[2.0,3.0],.5,16));
+    chars+=lulu(330,lt,t,[1.6,2.6],30,1.1,true);
+    pops=pop('Count at the Zoo',600,128,76,NAVY,lt,.3)+pop('with '+LULU,610,250,110,NAVY,lt,.7,-3);
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),380+k*130,676,92,COL[k],lt,1.5+k*.3,(k%2?4:-4));
+  }else if(i<=5){
+    back0=zoo(t);
+    const N=i, col=COL[N-1], tc=tcOf(N);
+    const grow=k=>lt>T0+k*STEP?back(prog(lt,T0+k*STEP,T0+k*STEP+.35)):0;
+    const cheer=k=>jumps(lt,[tc+.2+k*.06],.55,18);
+    chars=lulu(200,lt,t,[tc+.2],12,.85,lt>tc);
+    pops=pop(String(N),200,300,290,col,lt,.3,-4);
+    for(let k=0;k<N;k++){
+      const tk=T0+k*STEP, g=grow(k);
+      if(g<=0)continue;
+      const j=cheer(k);
+      if(N===1){
+        chars+=ele(780,t,.95*g,j);
+        pops+=badge(780,280,k,col,lt,tk);
+      }else if(N===2){
+        const x=[640,930][k];
+        chars+=gir(x,t,.68*g,k,j);
+        pops+=badge(x-40,175,k,col,lt,tk);
+      }else if(N===3){
+        const x=[580,790,1000][k];
+        chars+=zeb(x,t,.82*g,k,j);
+        pops+=badge(x,320,k,col,lt,tk);
+      }else if(N===4){
+        const x=[560,710,860,1010][k];
+        chars+=roo(x,t,.5*g,k,j);
+        pops+=badge(x,345,k,col,lt,tk);
+      }else{
+        const x=[550,665,780,895,1010][k];
+        chars+=peng(x,t,.6*g,k,j);
+        pops+=badge(x,395,k,col,lt,tk);
+      }
+    }
+    cap=caption(NAMES[N-1],lt,tc-.2);
+  }else{
+    back0=zoo(t,{});
+    props=hearts(lt,3.2);
+    chars=gir(1130,t,.55,0,jumps(lt,[4.4],.55,14))+ele(900,t,.6,jumps(lt,[3.8,5.0],.55,12))+peng(680,t,.5,0,jumps(lt,[4.1,5.3],.5,16));
+    chars+=lulu(200,lt,t,[3.5,4.6,5.7],30,1.0,true);
+    const X=[180,400,620,840,1080];
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),X[k],180,150,COL[k],lt,.4+k*.5,(k%2?5:-5));
+    cap=caption('Great counting!',lt,3.2);
+  }
+  svg.innerHTML=back0+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=zoo(1.2,{});
+  s+=place(1120,660,giraffe({}),{s:.6})+shadow(960,662,40)+place(960,660,penguin({flap:.4}),{s:.6});
+  s+=shadow(185,672,95)+place(175,668,duck({wing:22}),{s:1.45});
+  s+=label('1',520,280,200,COL[0],-6)+label('to',660,255,80,NAVY)+label('5',800,280,200,COL[4],4);
+  s+=label('Count with '+LULU,600,420,80,NAVY);
+  s+=label('At the Zoo',600,520,74,'#fff',0,'#3FA9F5',.14);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
