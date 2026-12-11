@@ -1,0 +1,282 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 165 - Lulu and Her Shadow (long evening story, about 2.5 minutes, sunny meadow).
+   Hook: Lulu flaps and hops, and a dark Lulu on the grass does the same. Who is copying me?
+   It follows her when she tiptoes and when she runs. Bunny has one too; she cannot catch hers,
+   and when Lulu turns around fast it turns too. They hide in the shade of the big tree: the dark
+   friends are gone! They step out: there they are again. Bird flies over and a dark bird glides on
+   the grass. Bird says: look at the sun! It is your shadow: you block the sunlight. Shadow games
+   (flap, wiggle, hop, a shadow with a bird hat). At sunset the shadows get long. Who copied Lulu?
+   Her shadow! Night: no more shadows, good night, and everyone sleeps. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D';
+const TX=900, TS=.85;   // the big tree
+const GY=495;   // ground line for this episode (a little higher, so the shadows fit above the caption)
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+let SUN={a:.45,b:.48,op:.45};   // shadow settings for the current scene
+// an actor: returns [shadow, body]. kind = 'lulu' | 'bun' | 'bird'
+// o = {x, y, hops, h, d, flip, s, eye, wing, wave, ear, turn, fly, lift, sy, noSh, asleep, hat}
+function act(kind,lt,t,o){
+  const s=o.s||(kind=='lulu'?1:kind=='bun'?.9:.55), y=o.y||GY;
+  const j=jumps(lt,o.hops||[],o.d||(kind=='bird'?.45:.6),o.h||18);
+  let inner;
+  if(kind=='lulu'){
+    const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+    inner=duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep});
+    if(o.hat) inner+=`<g transform="translate(30,-150) scale(.5)">${bird({eye:blink(t,1.1),wing:o.hatWing||0})}</g>`;
+  }else if(kind=='bun'){
+    inner=bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0});
+  }else{
+    const wing=o.fly?-40+40*Math.sin(lt*16):(o.wing||0);
+    inner=bird({eye:o.eye!=null?o.eye:blink(t,1.1),wing});
+  }
+  const lift=(o.lift||0)-j.y;
+  const pl={s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)};
+  const body=place(o.x,y-lift,inner,pl);
+  const sh=o.noSh?'':castShadow(o.x,y,place(0,-lift,inner,pl),SUN);
+  return [sh,body];
+}
+const L=(lt,t,o)=>act('lulu',lt,t,o), B=(lt,t,o)=>act('bun',lt,t,o), D=(lt,t,o)=>act('bird',lt,t,o);
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o)=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="#FFD23F" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=50+70*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+// meadow flowers at the edges (out of the way of the shadows)
+const meadow=(t)=>flower(70,606,90,'#FF7FB0',t,0,.5)+flower(1220,600,90,'#FFFFFF',t,1,.45)+flower(1160,612,90,'#B58CFF',t,2,.4);
+// the big tree with its own shadow (tree shadows are drawn flatter, so the shade lies under it)
+const bigTree=(op=SUN.op,a=SUN.a)=>castShadow(TX,GY,tree(0,0,TS),{a,b:.3,op})+tree(TX,GY,TS);
+// scrolling meadow for walking scenes (bushes and small trees, each with a shadow)
+function runway(lt,speed){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    s+=k%2==0?castShadow(x,GY,tree(0,0,.6),{a:SUN.a,b:.3,op:SUN.op})+tree(x,GY,.6):castShadow(x,GY+26,bush(0,0,.4),{a:SUN.a,b:.2,op:SUN.op})+bush(x,GY+26,.4);
+  }
+  return s;
+}
+// sunbeams for the explanation scene: they come from the upper right, stop at Lulu or reach the grass
+function beams(lt,lx,o){
+  if(o<=0)return '';
+  let s='';const k=.8;   // dx per dy (beams lean to the left as they go down)
+  for(let i=0;i<9;i++){
+    const xg=lx-330+i*70;           // where the beam would reach the grass (y=GY)
+    let yEnd=GY;
+    for(let y=290;y<=GY;y+=4){const x=xg+k*(GY-y); const dx=(x-(lx+12))/78, dy=(y-430)/92; if(dx*dx+dy*dy<1){yEnd=y;break;}}
+    const x0=xg+k*(GY-60), xe=xg+k*(GY-yEnd);
+    const grow=clamp((lt-.3-i*.08)/1.2);
+    const yy=lerp(60,yEnd,grow), xx=lerp(x0,xe,grow);
+    s+=`<line x1="${x0.toFixed(1)}" y1="60" x2="${xx.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#FFD23F" stroke-width="16" stroke-linecap="round" opacity="${(.55*o).toFixed(2)}"/>`;
+    if(grow>=1&&yEnd==GY) s+=twinkle(xe,GY+2,.7,o*(.6+.4*Math.sin(lt*6+i)));
+  }
+  return s;
+}
+
+/* ---------- scenes ---------- */
+// each scene returns {w (scenery), a (list of actors), top, n, z, cx, cy, pops, cap, sun (shadow settings)}
+const S=[];
+const DAY={a:.45,b:.48,op:.45};
+// 0: hook: Lulu flaps and hops, the dark Lulu on the grass does the same
+S.push((lt,t)=>({sun:DAY,z:1.25,cx:560,cy:430,
+  a:[L(lt,t,{x:640,hops:[.3,1.6],h:30,wing:lt<1.4?-25+35*Math.sin(lt*9):(lt>2.2?30:-25),eye:lt>2.2?1:undefined})],
+  pops:pop('Oh!',1000,165,110,ORANGE,lt,2.2,-3),cap:caption('Who is copying me?',lt,.9)}));
+// 1: title (wide)
+S.push((lt,t)=>({sun:DAY,w:bigTree(),
+  a:[L(lt,t,{x:560,flip:lt>1.4&&lt<2.6,hops:[3],h:12})],
+  pops:pop(LULU+' and Her',640,130,84,PINK,lt,.3,-2)+pop(`<tspan fill="${PURPLE}">Shadow</tspan>`,640,232,96,PURPLE,lt,.8,-2),
+  cap:caption('A dark Lulu on the grass?',lt,.4)}));
+// 2: close-up: Lulu waves, it waves back
+S.push((lt,t)=>({sun:DAY,z:1.5,cx:540,cy:440,
+  a:[L(lt,t,{x:620,wave:lt>.4&&lt<3.2})],
+  pops:pop('Wave!',1060,165,100,TEAL,lt,.5,-3),cap:caption('It waves back!',lt,.9)}));
+// 3: Lulu tiptoes away, it follows
+S.push((lt,t)=>{const x=lerp(900,520,eio(prog(lt,.2,3.4)));
+  return {sun:DAY,w:bigTree(),a:[L(lt,t,{x,flip:true,hops:every(.2,3.4,.55),h:8,d:.5,wing:-10})],
+  pops:pop('Tiptoe...',330,165,96,TEAL,lt,.4,-3),cap:caption('It follows me!',lt,1.4)};});
+// 4: Lulu runs, it is still there
+S.push((lt,t)=>({sun:DAY,w:runway(lt,300),
+  a:[L(lt,t,{x:760,hops:every(0,4,.36),h:16,d:.34,wing:-5})],
+  pops:pop('Run, run!',330,165,96,ORANGE,lt,.3,-3),cap:caption('It is still here!',lt,1.4)}));
+// 5: Bunny hops in
+S.push((lt,t)=>{const bx=lerp(-120,300,eout(prog(lt,0,1.4)));
+  return {sun:DAY,w:bigTree(),a:[B(lt,t,{x:bx,hops:[0,.6,1.2],h:24}),L(lt,t,{x:560,flip:lt<1.6,hops:[1.5],h:12})],
+  pops:pop('Hi, Bunny!',640,165,96,PINK,lt,1.3,-3),cap:caption('Look! A dark Lulu!',lt,2.0)};});
+// 6: close-up Bunny: I have one, too!
+S.push((lt,t)=>{const e=lt>.6?Math.sin((lt-.6)*6)*10:0;
+  return {sun:DAY,z:1.6,cx:400,cy:470,w:bigTree(),a:[B(lt,t,{x:300,ear:e,eye:lt>.5&&lt<1.6?1:undefined,hops:[1.8],h:14}),L(lt,t,{x:560,flip:true})],
+  pops:pop('Oh!',670,165,100,PINK,lt,.4,-3),cap:caption('I have one, too!',lt,.8)};});
+// 7: Bunny tries to catch her shadow: it hops away, too
+S.push((lt,t)=>{const bx=lerp(420,120,prog(lt,.2,3.2));
+  return {sun:DAY,w:bigTree(),a:[B(lt,t,{x:bx,hops:[.2,1.2,2.2],h:40,d:.7}),L(lt,t,{x:620,flip:true})],
+  pops:pop('Got you?',640,165,96,PINK,lt,.4,-3),cap:caption('It hops away, too!',lt,1.6)};});
+// 8: Lulu turns around fast: it turns, too
+S.push((lt,t)=>({sun:DAY,z:1.4,cx:520,cy:430,w:bigTree(),
+  a:[B(lt,t,{x:200}),L(lt,t,{x:560,flip:Math.floor(prog(lt,.6,3.4)*5)%2==1,eye:lt>3?1:undefined})],
+  pops:pop('Quick!',1000,165,100,ORANGE,lt,.4,-3),cap:caption('It turns, too!',lt,1.4)}));
+// 9: close-up Lulu has an idea
+S.push((lt,t)=>({sun:DAY,z:1.9,cx:560,cy:400,w:bigTree(),
+  a:[B(lt,t,{x:300}),L(lt,t,{x:560,hops:[.7],h:22,wing:lt>.7?30:undefined,eye:lt>.7?1:undefined})],
+  pops:pop('I know!',1000,165,100,ORANGE,lt,.6,-3)+burst(lt,.7,700,260),cap:caption("Let's hide under the tree!",lt,1.0)}));
+// 10: they hop into the shade of the big tree (their shadows fade into the shade)
+S.push((lt,t)=>{const u=eio(prog(lt,.2,2.6));
+  const lx=lerp(560,840,u), bx=lerp(300,690,u), y=lerp(GY,590,u), op=DAY.op*(1-prog(lt,2.2,2.6));
+  SUN=Object.assign({},DAY,{op});
+  return {w:bigTree(DAY.op),a:[B(lt,t,{x:bx,y,hops:every(.2,2.6,.45),h:14,d:.42}),L(lt,t,{x:lx,y,hops:every(.25,2.6,.45),h:12,d:.42,wing:-5})],
+  pops:pop('Hop, hop!',330,165,96,TEAL,lt,.3,-3),cap:caption('Into the shade...',lt,.6)};});
+// 11: in the shade: the dark friends are gone!
+S.push((lt,t)=>({sun:{op:0},w:bigTree(DAY.op),
+  a:[B(lt,t,{x:690,y:590,noSh:true,turn:lt>1?-10:0}),L(lt,t,{x:840,y:590,noSh:true,flip:lt>1.2&&lt<2.6,eye:lt>.4&&lt<1.4?1:undefined})],
+  pops:pop('Where?',330,165,100,PURPLE,lt,.4,-3)+qmarks(lt,420,330),cap:caption('Where did they go?',lt,.8)}));
+// 12: close-up: no dark Lulu here
+S.push((lt,t)=>({sun:{op:0},z:1.8,cx:760,cy:470,w:bigTree(DAY.op),
+  a:[B(lt,t,{x:690,y:590,noSh:true}),L(lt,t,{x:840,y:590,noSh:true,hops:[1.6],h:12})],
+  pops:pop('Gone!',300,165,100,PURPLE,lt,.4,-3),cap:caption('They are gone!',lt,.8)}));
+// 13: step out into the sun: there they are again!
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.6));
+  const lx=lerp(840,560,u), bx=lerp(690,300,u), y=lerp(590,GY,u), op=DAY.op*prog(lt,1.3,1.8);
+  SUN=Object.assign({},DAY,{op});
+  return {w:bigTree(DAY.op),a:[B(lt,t,{x:bx,y,hops:every(.2,1.6,.45).concat([2.2]),h:22,d:.42}),L(lt,t,{x:lx,y,flip:u<1,hops:every(.25,1.6,.45).concat([2.3]),h:22,d:.42})],
+  pops:pop('Peek-a-boo!',640,165,96,ORANGE,lt,1.8,-3),cap:caption('There they are again!',lt,1.9)};});
+// 14: Lulu asks its name: it only waves back
+S.push((lt,t)=>({sun:DAY,z:1.3,cx:480,cy:400,w:bigTree(),
+  a:[B(lt,t,{x:300}),L(lt,t,{x:560,flip:true,wave:lt>1.6&&lt<3.4})],
+  pops:pop('What is your name?',640,165,76,TEAL,lt,.3,-3)+(lt>2.2?qmarks(lt-1.7,860,300):''),cap:caption('It does not talk.',lt,1.8)}));
+// 15: Bird flies over, a dark bird glides on the grass
+S.push((lt,t)=>{const u=prog(lt,0,3.8), bx=lerp(1340,-80,u), by=260+16*Math.sin(lt*3);
+  return {sun:DAY,w:bigTree(),a:[B(lt,t,{x:300,ear:lt>1.6?-8:0}),L(lt,t,{x:560,flip:lt>1.8,eye:lt>1.4?1:undefined}),D(lt,t,{x:bx,y:GY,lift:GY-by,flip:true,fly:true})],
+  pops:pop('Tweet!',330,165,96,BLUE,lt,.6,-3),cap:caption('Bird has one, too!',lt,1.6)};});
+// 16: close-up: Bird's shadow flies over the grass
+S.push((lt,t)=>{const bx=lerp(860,260,prog(lt,0,4)), by=400+12*Math.sin(lt*3);
+  return {sun:DAY,z:1.5,cx:540,cy:440,a:[D(lt,t,{x:bx,y:GY,lift:GY-by,flip:true,fly:true})],
+  pops:'',cap:caption('A dark bird on the grass!',lt,.8)};});
+// 17: Bird lands, Lulu asks her
+S.push((lt,t)=>{const u=eio(prog(lt,.1,1.8)), bx=lerp(1100,800,u), by=lerp(260,GY,u);
+  return {sun:DAY,w:bigTree(),a:[B(lt,t,{x:300}),L(lt,t,{x:560,hops:[2.2],h:12}),D(lt,t,{x:bx,y:GY,lift:GY-by,flip:true,fly:u<1,hops:[2.0],h:10})],
+  pops:pop('Help, Bird!',640,165,96,TEAL,lt,1.6,-3),cap:caption('What is the dark Lulu?',lt,2.0)};});
+// 18: Bird: look at the sun!
+S.push((lt,t)=>({sun:DAY,z:1.2,cx:860,cy:300,o:{noClouds:true},w:bigTree(),
+  a:[L(lt,t,{x:560}),D(lt,t,{x:800,flip:true,wing:lt>.4?-70:0,hops:[.4],h:12})],
+  pops:pop('Look up!',380,165,100,BLUE,lt,.4,-3),cap:caption('Look at the sun!',lt,1.0)}));
+// 19: close-up: the sun shines down
+S.push((lt,t)=>({sun:DAY,z:1.9,cx:1040,cy:200,o:{noClouds:true},w:bigTree(),
+  pops:pop('Shine!',330,165,100,ORANGE,lt,.4,-3)+burst(lt,.6,1150,100),cap:caption('The sun shines on us.',lt,.8)}));
+// 20: the answer: it is your shadow!
+S.push((lt,t)=>({sun:DAY,w:bigTree(),
+  a:[B(lt,t,{x:300,hops:[.6],h:16}),L(lt,t,{x:560,hops:[.4],h:20,eye:1,wing:30}),D(lt,t,{x:800,flip:true,hops:[.3,.8],h:14,wing:-20})],
+  pops:pop('A shadow!',640,165,110,PURPLE,lt,.3,-3)+burst(lt,.4,640,130),cap:caption('It is your shadow!',lt,.9)}));
+// 21: close-up: Lulu blocks the sunlight
+S.push((lt,t)=>({sun:DAY,z:1.3,cx:520,cy:380,top:beams(lt,560,1),
+  a:[L(lt,t,{x:560})],
+  pops:'',cap:caption('You block the sunlight...',lt,.5)}));
+// 22: ...and that makes a shadow
+S.push((lt,t)=>{const o=.42+.25*Math.max(0,Math.sin(lt*3));
+  SUN=Object.assign({},DAY,{op:lt>.5?o:.42});
+  return {z:1.3,cx:520,cy:380,top:beams(lt+2,560,1),a:[L(lt,t,{x:560,hops:[2.6],h:12})],
+  pops:pop('Shadow!',300,165,100,PURPLE,lt,.6,-3),cap:caption('...so a shadow is made!',lt,.4)};});
+// 23: close-up: the tree makes a big shadow, too (shade)
+S.push((lt,t)=>({sun:DAY,z:1.5,cx:820,cy:450,w:bigTree(),
+  a:[B(lt,t,{x:690,y:590,noSh:true}),L(lt,t,{x:560,hops:[1.2],h:12})],
+  pops:pop('Shade!',330,165,100,GREEN,lt,.5,-3),cap:caption('The tree makes shade.',lt,.8)}));
+// 24: shadow game: flap, flap!
+S.push((lt,t)=>({sun:DAY,w:bigTree(),
+  a:[B(lt,t,{x:300}),L(lt,t,{x:560,wing:-25+45*Math.abs(Math.sin(lt*4)),hops:[2.4],h:16}),D(lt,t,{x:800,flip:true})],
+  pops:pop('Flap, flap!',640,165,100,ORANGE,lt,.3,-3),cap:caption('My shadow flaps, too!',lt,.8)}));
+// 25: shadow game: wiggle, wiggle!
+S.push((lt,t)=>({sun:DAY,z:1.6,cx:300,cy:430,w:bigTree(),
+  a:[B(lt,t,{x:300,ear:12*Math.sin(lt*7),turn:8*Math.sin(lt*3.5)}),L(lt,t,{x:560})],
+  pops:pop('Wiggle!',980,165,100,PINK,lt,.3,-3),cap:caption("Bunny's ears wiggle!",lt,.8)}));
+// 26: everyone hops
+S.push((lt,t)=>({sun:DAY,w:bigTree()+hearts(lt,1.2,560,300),
+  a:[B(lt,t,{x:300,hops:[.3,1.5,2.7],h:34}),L(lt,t,{x:560,hops:[.4,1.6,2.8],h:30}),D(lt,t,{x:800,flip:true,hops:[.5,1.7,2.9],h:26})],
+  pops:pop('Hop, hop!',640,165,100,TEAL,lt,.3,-3),cap:caption('Everyone hops together!',lt,.8)}));
+// 27: Bird sits on Lulu's head: a shadow with a hat!
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.4)), on=u>=1;
+  const a=[B(lt,t,{x:300,hops:[2.2],h:14}),L(lt,t,{x:560,hat:on,hatWing:on&&lt<2?-30:0,hops:[2.6],h:10})];
+  if(!on){const bx=lerp(800,575,u), by=lerp(GY,370,u)-60*Math.sin(Math.PI*u); a.push(D(lt,t,{x:bx,y:GY,lift:GY-by,flip:true,fly:true,s:lerp(.55,.5,u)}));}
+  return {sun:DAY,w:bigTree(),a,pops:pop('Ha ha!',680,165,100,ORANGE,lt,1.6,-3),cap:caption('A shadow with a hat!',lt,1.6)};});
+// 28: the sun goes down: the shadows get long!
+S.push((lt,t)=>{const q=prog(lt,0,3.6), n=lerp(.15,.38,q);
+  SUN={a:lerp(.45,1.4,eio(q)),b:lerp(.48,.5,q),op:.45};
+  return {n,w:bigTree(),a:[B(lt,t,{x:560,eye:lt>2?1:undefined}),L(lt,t,{x:780}),D(lt,t,{x:980,flip:true})],
+  pops:pop('Ooh!',330,165,100,PURPLE,lt,2.0,-3),cap:caption('The shadows get long!',lt,1.2)};});
+// 29: close-up: long evening shadows
+S.push((lt,t)=>{const n=lerp(.38,.42,prog(lt,0,4));SUN={a:1.4,b:.5,op:.45};
+  return {n,z:1.6,cx:520,cy:470,w:bigTree(),a:[B(lt,t,{x:560,hops:[1.2],h:12}),L(lt,t,{x:780,hops:[1.6],h:12})],
+  pops:pop('So long!',330,165,100,PURPLE,lt,.5,-3),cap:caption('Long shadows in the evening.',lt,.6)};});
+// 30: thank you, Bird
+S.push((lt,t)=>{const n=lerp(.42,.48,prog(lt,0,4));SUN={a:1.4,b:.5,op:.45};
+  return {n,w:bigTree()+hearts(lt,.8,700,320),a:[B(lt,t,{x:560,hops:[.4],h:16}),L(lt,t,{x:780,wave:lt>.4&&lt<2.8}),D(lt,t,{x:980,flip:true,hops:[.6],h:14})],
+  pops:pop('Hooray!',330,165,100,ORANGE,lt,.3,-3),cap:caption('Thank you, Bird!',lt,.8)};});
+// 31: Bird flies home to her tree
+S.push((lt,t)=>{const q=prog(lt,0,4), n=lerp(.48,.62,q);SUN={a:1.4,b:.5,op:.45*(1-q*.6)};
+  const u=eio(prog(lt,.3,3.2)), bx=lerp(980,TX+40,u), by=lerp(GY,250,u)-30*Math.sin(Math.PI*u);
+  return {n,w:bigTree(SUN.op),a:[B(lt,t,{x:560,eye:.7}),L(lt,t,{x:780,wave:lt>.3&&lt<2.6,eye:.7}),D(lt,t,{x:bx,y:GY,lift:GY-by,flip:u<.5,fly:u>0&&u<1})],
+  o:{noMoon:true},pops:'',cap:caption('Bye-bye, Bird!',lt,.4)};});
+// 32: the answer again: who copied Lulu? her shadow!
+S.push((lt,t)=>{const q=prog(lt,0,4), n=lerp(.62,.72,q);SUN={a:1.4,b:.5,op:.18*(1-q)};
+  return {n,z:1.4,cx:640,cy:380,w:bigTree(SUN.op),a:[B(lt,t,{x:560,eye:.7}),L(lt,t,{x:780,eye:.8,hops:[1.6],h:10})],
+  moon:true,o:{noSun:true,noMoon:true},pops:pop('My shadow!',330,165,96,PURPLE,lt,1.4,-3),cap:caption('Who copied me? My shadow!',lt,.4)};});
+// 33: night: no more shadows. Good night, shadow!
+S.push((lt,t)=>{const n=lerp(.72,.82,prog(lt,0,4));
+  return {n,sun:{op:0},w:tree(TX,GY,TS),a:[B(lt,t,{x:560,eye:.6,noSh:true}),L(lt,t,{x:780,eye:.7,noSh:true,wave:lt>.6&&lt<2.6})],
+  moon:true,pops:pop('Shh...',330,165,96,TEAL,lt,.4,-3),cap:caption('Good night, shadow!',lt,.6)};});
+// sleeping spot under the big tree (u = blanket pulled up)
+function sleepA(lt,t,u,asleep){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  const a=[B(lt,t,{x:560,eye:asleep?.12:.6,sy:asleep?br(1):1,noSh:true}),L(lt,t,{x:740,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25,noSh:true})];
+  return {w:tree(TX,GY,TS)+D(lt,t,{x:TX-60,y:GY,lift:300,eye:asleep?.1:.6,noSh:true})[1],a,top:cosyBlanket(650,GY+20,330,52,u,'#8FB8FF','#FFFFFF')};
+}
+// 34: snuggle in under the blanket
+S.push((lt,t)=>{const n=lerp(.82,.95,prog(lt,0,4)), u=eio(prog(lt,.4,2.2));
+  return Object.assign(sleepA(lt,t,u,lt>2.8),{n,sun:{op:0},moon:true,pops:'',cap:caption('Snuggle in, Bunny.',lt,.3)});});
+// 35: close-up: Bird sleeps in her tree
+S.push((lt,t)=>Object.assign(sleepA(lt,t,1,true),{n:1,sun:{op:0},moon:true,a:[],top:'',o:{noMoon:true},z:2.4,cx:TX-50,cy:170,pops:zzz(lt,1000,200,.6),cap:caption('Bird sleeps in her tree.',lt,.3)}));
+// 36: Lulu and Bunny asleep
+S.push((lt,t)=>Object.assign(sleepA(lt,t,1,true),{n:1,sun:{op:0},moon:true,z:1.4,cx:650,cy:420,o:{noMoon:true},pops:zzz(lt,820,280,.6),cap:caption('Good night, Lulu.',lt,.3)}));
+// 37: the end
+S.push((lt,t)=>Object.assign(sleepA(lt,t,1,true),{n:1,sun:{op:0},moon:true,pops:zzz(lt,800,340,.2)+pop('The End',400,160,112,GOLD,lt,.6,-3,NAVY),cap:''}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  SUN=Object.assign({},DAY);
+  const r=S[i](lt,t);
+  if(r.sun) SUN=r.sun;   // (actors were already drawn with the scene's own SUN)
+  const n=r.n||0, o=Object.assign({noFlowers:true,noClouds:n>.3,noMoon:!r.moon},r.o||{});
+  const acts=r.a||[];
+  let world=bg(t,n,'',o)+SHADOW_DEFS+(n<.5?meadow(t):'')+(r.w||'')+acts.map(x=>x[0]).join('')+acts.map(x=>x[1]).join('')+(r.top||'')+nightTint(n);
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  SUN={a:.9,b:.36,op:.5};
+  let s=bg(0,0,'',{noFlowers:true})+SHADOW_DEFS+meadow(0)+castShadow(TX+60,560,tree(0,0,TS),{a:.9,b:.16,op:.5})+tree(TX+60,560,TS);
+  const b=act('bun',0,0,{x:330,y:560,eye:1,ear:-8}), l=act('lulu',0,0,{x:600,y:560,eye:1,wing:30});
+  s+=b[0]+l[0]+b[1]+l[1];
+  s+=label(LULU+' and Her',430,115,92,PINK,-2);
+  s+=label(`<tspan fill="${PURPLE}">Shadow</tspan>`,430,222,110,PURPLE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

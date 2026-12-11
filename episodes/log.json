@@ -3200,5 +3200,23 @@
     "videoId": "r9RujmIvw1g",
     "tiktokPostId": 463890126,
     "published": "2026-12-11"
+  },
+  {
+    "number": 165,
+    "slug": "lulu-and-her-shadow",
+    "format": "story",
+    "ages": "3-6",
+    "title": "Lulu and Her Shadow | Bedtime Story for Kids",
+    "topic": "Long story (hook: Lulu flaps and hops and a dark Lulu on the grass does the same, who is copying me?): it follows her when she tiptoes and runs; Bunny has one too and cannot catch it (it hops away too); Lulu turns around fast, it turns too; they hide in the shade of the big tree and the dark friends are gone, step out: peek-a-boo, back again; Lulu asks its name, it only waves; Bird flies over and a dark bird glides on the grass; Bird: look at the sun!; answer: it is your shadow, you block the sunlight (sunbeams); the tree makes shade; shadow games (flap, wiggle, hop, a shadow with a bird hat); at sunset the shadows get long; thank you Bird, Bird flies home; who copied me? my shadow!; night, good night shadow; Lulu and Bunny sleep under a blanket by the tree, Bird on top (new castShadow() in lib)",
+    "cast": [
+      "Lulu",
+      "Bunny",
+      "Bird"
+    ],
+    "videoId": "dA2q-X0tf3U",
+    "tiktokPostId": 464314408,
+    "published": "2026-12-11",
+    "long": true,
+    "duration": 152
   }
 ]

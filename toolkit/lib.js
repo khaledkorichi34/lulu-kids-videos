@@ -2861,3 +2861,19 @@ function rockHill(x,y,s=1){
   <ellipse cx="-30" cy="-226" rx="26" ry="12" fill="#fff" opacity=".18"/>
   <path d="M-224,2 L-212,-26 L-202,2 L-192,-34 L-180,2 Z M180,2 L192,-30 L202,2 L214,-24 L224,2 Z M-20,2 L-10,-22 L0,2 L10,-28 L20,2 Z" fill="#4FAE3E"/></g>`;
 }
+
+/* ---------- episode 165: cast shadows (shadow story) ---------- */
+// SHADOW_DEFS: put once in the frame (it defines the filter #csh that turns a drawing into a flat
+// dark-green shadow). castShadow(x,y,inner,{a,b,op}): draws `inner` (a drawing with its origin at the
+// feet, for example place(0,0,duck(),{s:1}) or a tree) as a shadow lying on the ground from (x,y).
+// a = how far the shadow leans to the left (sun on the right; .6 by day, up to about 1.6 at sunset),
+// b = how flat it is (.34 for characters on the y=520 line), op = opacity (about .42).
+// To make a raised thing (a jump, a flying bird) cast its shadow on the ground, draw it inside
+// inner raised by its height: castShadow(x,520,place(0,-height,bird(),{s:.5})).
+// Draw all shadows before the characters, so they never cover a face.
+const SHADOW_DEFS='<defs><filter id="csh" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .10 0 0 0 0 .26 0 0 0 0 .15 0 0 0 1 0"/></filter></defs>';
+function castShadow(x,y,inner,o={}){
+  const a=o.a==null?.62:o.a, b=o.b==null?.34:o.b, op=o.op==null?.42:o.op;
+  if(op<=0)return '';
+  return `<g opacity="${op.toFixed(2)}"><g filter="url(#csh)" transform="matrix(1,0,${a.toFixed(3)},${(-b).toFixed(3)},${x.toFixed(1)},${y})">${inner}</g></g>`;
+}
