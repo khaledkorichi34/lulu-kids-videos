@@ -1,0 +1,123 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 166 - Halves with Lulu: one whole, two halves.
+   Title, then an apple, an orange, a cookie and a sandwich: each appears whole ("One whole"),
+   a sparkly line splits it, the two halves slide apart ("Half", "Half"), caption names it.
+   Finale: a cookie splits in two and Lulu and Pip the kitten get a half each. */
+const SC=[0,5,13.5,22,30.5,39,49];
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const G=520;
+const KINDS=[
+  {name:'apple', x:760, s:1.7, gap:110, col:'#E63946', cap:'Two halves of an apple'},
+  {name:'orange',x:760, s:1.75,gap:105, col:'#FF9F1C', cap:'Two halves of an orange'},
+  {name:'cookie',x:760, s:1.75,gap:105, col:'#C98A3E', cap:'Two halves of a cookie'},
+  {name:'sandwich',x:760,s:1.65,gap:125,col:'#19B8A6', cap:'Two halves of a sandwich'},
+];
+const CLIPS=`<defs>
+<clipPath id="cutL"><rect x="-300" y="-400" width="300" height="560"/></clipPath>
+<clipPath id="cutR"><rect x="0" y="-400" width="300" height="560"/></clipPath>
+<clipPath id="diaL"><polygon points="-300,-400 330,-400 -230,160 -300,160"/></clipPath>
+<clipPath id="diaR"><polygon points="330,-400 400,-400 400,160 -230,160"/></clipPath></defs>`;
+
+function whole(name,x,y,s){
+  if(name==='apple')return apple(x,y,s);
+  if(name==='orange')return orange(x,y,s);
+  if(name==='cookie')return cookie(x,y,s);
+  return sandwich(x,y,s);
+}
+function inside(name){
+  if(name==='apple')return appleCut(0,0,1);
+  if(name==='orange')return orangeCut(0,0,1);
+  if(name==='cookie')return cookie(0,0,1);
+  return sandwich(0,0,1);
+}
+// u = how far apart the halves are (0..1); 0 and not cut = whole thing
+function thing(name,x,y,s,cut,u,gap){
+  if(!cut)return shadow(x,y+2,80*s)+whole(name,x,y,s);
+  const d=u*gap, dia=name==='sandwich';
+  const L=dia?'diaL':'cutL', R=dia?'diaR':'cutR';
+  const half=(dx,id)=>`<g transform="translate(${(x+dx).toFixed(1)},${y}) scale(${s})"><g clip-path="url(#${id})">${inside(name)}</g></g>`;
+  return shadow(x-d-20*s,y+2,48*s)+shadow(x+d+20*s,y+2,48*s)+half(-d,L)+half(d,R);
+}
+// sparkly line that runs along the cut line, u = 0..1
+function cutLine(name,x,y,s,u){
+  if(u<=0||u>=1)return '';
+  const dia=name==='sandwich';
+  const x0=dia?x+80*s:x, y0=dia?y-150*s:y-160*s, x1=dia?x-80*s:x, y1=dia?y+10*s:y+8;
+  const hx=lerp(x0,x1,eio(u)), hy=lerp(y0,y1,eio(u)), o=Math.min(1,(1-u)*4);
+  return `<line x1="${x0}" y1="${y0}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 14" opacity="${o.toFixed(2)}"/>`+sparkle(hx,hy,2.2,o)+sparkle(hx+18,hy-22,1,o*.8);
+}
+function lulu(x,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,56*s/.95,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0}),{s,sx:j.sx,sy:j.sy});
+}
+function pip(x,lt,t,hops,s){
+  const j=jumps(lt,hops,.6,16);
+  return shadow(x,G+2,60*s,-j.y)+place(x,G+j.y,kitten({eye:blink(t,.4),tail:Math.sin(t*2)}),{s,sx:j.sx,sy:j.sy,flip:true});
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<9;k++){const q=lt-(t0+k*.4);if(q>0){const y=610-q*120,x=110+k*132+25*Math.sin(q*2+k),o=clamp((y-50)/140)*clamp(q*3)*.9;
+    if(y>40)s+=heart(x,y,1+(k%3)*.25,['#FF5D8F','#FF9F1C','#FFFFFF'][k%3],o);}}
+  return s;
+}
+function grow(lt,t0){return lt>t0?back(prog(lt,t0,t0+.4)):0;}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',back0=bg(t,0,'',{noClouds:true})+CLIPS;
+  if(i===0){
+    chars=lulu(300,lt,t,[1.6,2.6],30,1.1,true);
+    const u=prog(lt,1.8,2.4);
+    props=thing('apple',1000,G,1.3*grow(lt,.4)||0.001,lt>1.8,eout(u),70);
+    pops=pop('Halves',600,150,120,'#E63946',lt,.3,-3)+pop('with '+LULU,610,270,96,NAVY,lt,.8,2);
+  }else if(i<=4){
+    const K=KINDS[i-1], g=grow(lt,.3);
+    const u=eout(prog(lt,3.2,3.8)), cut=lt>=3.2;
+    if(g>0)props=thing(K.name,K.x,G,K.s*g,cut,u,K.gap)+cutLine(K.name,K.x,G,K.s,prog(lt,2.6,3.2));
+    chars=lulu(200,lt,t,[3.3,4.9],16,.9,lt>4.9);
+    if(!cut)pops=pop('One whole',K.x,165,92,NAVY,lt,.7);
+    else{
+      const hw=K.name==='sandwich'?40:64;
+      pops=pop('Half',K.x-K.gap-hw,165,92,K.col,lt,4.0,-4)+pop('Half',K.x+K.gap+hw,165,92,K.col,lt,4.3,4);
+    }
+    cap=caption(K.cap,lt,4.9);
+  }else{
+    const g=grow(lt,.3), u=eout(prog(lt,2.8,3.3)), m=eio(prog(lt,3.6,5.0)), cut=lt>=2.8;
+    if(lt>=6.4)props=hearts(lt,6.4);
+    chars=lulu(260,lt,t,[5.2,6.6,7.6],22,1.0,lt>6.4)+pip(1010,lt,t,[5.4,6.8,7.8],.95);
+    if(!cut){
+      if(g>0)props+=thing('cookie',640,G,1.3*g,false,0,0)+cutLine('cookie',640,G,1.3,prog(lt,2.2,2.8));
+    }else{
+      // the halves slide apart, then float over to Lulu and Pip and settle on the grass beside them
+      const s=lerp(1.3,1.0,m);
+      const lx=lerp(640-70*u,430,m), rx=lerp(640+70*u,830,m);
+      const lift=Math.sin(m*Math.PI)*60;
+      props+=`<g transform="translate(${lx.toFixed(1)},${(G-lift).toFixed(1)}) scale(${s})"><g clip-path="url(#cutL)">${cookie(0,0,1)}</g></g>`;
+      props+=`<g transform="translate(${rx.toFixed(1)},${(G-lift).toFixed(1)}) scale(${s})"><g clip-path="url(#cutR)">${cookie(0,0,1)}</g></g>`;
+      props=shadow(lx-20*s,G+2,40*s,lift)+shadow(rx+20*s,G+2,40*s,lift)+props;
+    }
+    if(lt<6.4)pops=pop('Two halves',640,165,92,NAVY,lt,3.0);
+    else pops=pop('Well done!',640,165,100,'#FF5D8F',lt,6.4,-3);
+    cap=lt<5.2?caption('Two halves make one whole',lt,.9):caption('A half for each!',lt,5.2);
+  }
+  svg.innerHTML=back0+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(1.2,0,'',{noClouds:true})+CLIPS;
+  s+=shadow(185,672,95)+place(175,668,duck({wing:22}),{s:1.45});
+  s+=thing('apple',720,600,1.75,true,1,85)+thing('orange',1120,600,1.0,true,1,55);
+  s+=label('Halves',640,190,150,'#E63946',-4);
+  s+=label('with '+LULU,640,300,84,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

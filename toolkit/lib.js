@@ -2877,3 +2877,41 @@ function castShadow(x,y,inner,o={}){
   if(op<=0)return '';
   return `<g opacity="${op.toFixed(2)}"><g filter="url(#csh)" transform="matrix(1,0,${a.toFixed(3)},${(-b).toFixed(3)},${x.toFixed(1)},${y})">${inner}</g></g>`;
 }
+
+/* ---------- episode 166: halves (food that can be cut in two) ---------- */
+// All four draw with the origin at the bottom centre (the feet), about 140 wide and 140 tall at s=1,
+// centred on x=0 so a clipPath at x=0 (or along the sandwich diagonal y=-x-70) splits them in half.
+// appleCut(x,y,s): the inside of an apple cut top to bottom (same outline as apple(), cream flesh, two seeds).
+// orangeCut(x,y,s): the inside of an orange cut across (a round wheel with ten segments, same size as orange()).
+// cookie(x,y,s): a round cookie with chocolate chips (no chip sits on the x=0 cut line).
+// sandwich(x,y,s): a square sandwich seen from above (bread with a crust and lettuce peeking out).
+function appleCut(x,y,s=1){
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M2,-108 Q4,-134 18,-146" stroke="#7A4B21" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="38" cy="-134" rx="24" ry="11" fill="#3FA34D" transform="rotate(-22 38 -134)"/>
+  <ellipse cx="-25" cy="-62" rx="50" ry="58" fill="#E63946"/><ellipse cx="25" cy="-62" rx="50" ry="58" fill="#E63946"/>
+  <ellipse cx="-24" cy="-62" rx="43" ry="51" fill="#FFF1C9"/><ellipse cx="24" cy="-62" rx="43" ry="51" fill="#FFF1C9"/>
+  <path d="M0,-98 Q-26,-66 0,-30 Q26,-66 0,-98Z" fill="#F4DFA5"/>
+  <path d="M-12,-76 Q-18,-62 -12,-52 Q-5,-62 -12,-76Z" fill="#6B3E1E"/><path d="M12,-76 Q5,-62 12,-52 Q18,-62 12,-76Z" fill="#6B3E1E"/>
+  <circle cx="-14" cy="-70" r="2" fill="#fff" opacity=".6"/><circle cx="10" cy="-70" r="2" fill="#fff" opacity=".6"/></g>`;
+}
+function orangeCut(x,y,s=1){
+  let seg='';for(let i=0;i<10;i++){const a=(i*36+18)*Math.PI/180;seg+=`<line x1="0" y1="0" x2="${(56*Math.cos(a)).toFixed(1)}" y2="${(56*Math.sin(a)).toFixed(1)}" stroke="#FFF4D6" stroke-width="5" stroke-linecap="round"/>`;}
+  return `<g transform="translate(${x},${y-70}) scale(${s})">
+  <circle r="70" fill="#FF9F1C"/><circle r="61" fill="#FFF4D6"/><circle r="56" fill="#FFB547"/>
+  ${seg}<circle r="8" fill="#FFF4D6"/></g>`;
+}
+function cookie(x,y,s=1){
+  const chips=[[-34,-96],[28,-110],[40,-62],[-44,-52],[-14,-34],[18,-80],[-24,-124],[48,-90],[16,-28],[-52,-80],[-20,-74]];
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <circle cx="0" cy="-70" r="70" fill="#C98A3E"/><circle cx="0" cy="-72" r="63" fill="#E8B266"/>
+  ${chips.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="7.5" fill="#5B3A1E"/>`).join('')}
+  <ellipse cx="-30" cy="-112" rx="16" ry="7" fill="#fff" opacity=".25" transform="rotate(-30 -30 -112)"/></g>`;
+}
+function sandwich(x,y,s=1){
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M-76,-8 Q-82,-40 -76,-74 Q-82,-108 -74,-146 Q-40,-152 0,-146 Q40,-152 76,-146 Q82,-108 76,-74 Q82,-40 76,-6 Q40,4 0,-4 Q-40,4 -76,-8Z" fill="#6CC04A"/>
+  <rect x="-70" y="-140" width="140" height="140" rx="18" fill="#C98A3E"/>
+  <rect x="-58" y="-128" width="116" height="116" rx="12" fill="#FFF1C9"/>
+  <circle cx="-30" cy="-100" r="2.5" fill="#E8C98A"/><circle cx="24" cy="-40" r="2.5" fill="#E8C98A"/><circle cx="30" cy="-104" r="2.5" fill="#E8C98A"/><circle cx="-34" cy="-34" r="2.5" fill="#E8C98A"/></g>`;
+}
