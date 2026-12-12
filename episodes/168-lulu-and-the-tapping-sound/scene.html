@@ -1,0 +1,299 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 168 - Lulu and the Tapping Sound (long evening story, about 2.5 minutes, meadow, pond and woods).
+   Hook: tap, tap, tap! Lulu jumps. Who is tapping? Is it Bunny? No, Bunny goes thump. Is it Frog?
+   No, Frog goes ribbit. They follow the sound into the woods. Plop! Is it the acorns? Squirrel: no,
+   acorns go plop. Bits of wood fall down by the big tree: something is up there! They look up:
+   a little bird with a red cap taps on the tree. It is Little Woodpecker! She taps to find bugs to eat,
+   and she taps a hole for her home. Everyone makes a tapping band (stick, thump, ribbit). Who was
+   tapping? Little Woodpecker! Sunset, bye-bye, she goes into her hole. Night: one soft tap, good night. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', RED='#E63946';
+const GY=520;
+const TX=880;                    // the big tree in the woods
+const BRX0=858, BRY0=398, BRX1=722, BRY1=388;   // the low branch on the left of the trunk
+const WPX=790, WPY=392, WPS=.5;  // Little Woodpecker on the branch (beak tip reaches the trunk when peck = 1)
+const HX=884, HY=346, HS=.75;     // the hole (her home) in the trunk
+const PX=760, PY=566;            // the pond
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const sh=(x,w,lift=0,y=GY)=>shadow(x,y+2,w,lift);
+// actors (each returns its shadow and its body)
+function L(lt,t,o){
+  const s=o.s||1, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return sh(o.x,62*s,-j.y,y)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+function B(lt,t,o){
+  const s=o.s||.9, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return sh(o.x,56*s,-j.y,y)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+function F(lt,t,o){
+  const s=o.s||.7, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return (o.noSh?'':sh(o.x,62*s,-j.y,y))+place(o.x,y+j.y-(o.lift||0),frog({eye:o.eye!=null?o.eye:blink(t,2.2)}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+function Q(lt,t,o){
+  const s=o.s||.75, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return sh(o.x,50*s,-j.y,y)+place(o.x,y+j.y,squirrel({eye:o.eye!=null?o.eye:blink(t,.9),tail:Math.sin(t*2.4),acorn:o.acorn!==false,teeth:o.teeth,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+// Little Woodpecker. o = {x, y, s, peck, fly, wing, flip, eye, hops}
+function W(lt,t,o){
+  const s=o.s||WPS, j=jumps(lt,o.hops||[],o.d||.45,o.h||12);
+  const wing=o.fly?-40+40*Math.sin(lt*16):(o.wing||0);
+  return place(o.x,o.y+j.y,woodpecker({eye:o.eye!=null?o.eye:blink(t,1.3),wing,peck:o.peck||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+// peck rhythm: three quick taps starting at t0 (returns 0..1)
+function taps(lt,t0,n=3,gap=.32){
+  for(let k=0;k<n;k++){const q=lt-t0-k*gap;if(q>=0&&q<gap)return Math.sin(Math.PI*q/gap);}
+  return 0;
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o)=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="#FFD23F" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=50+70*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+// three "tap" words that pop one after the other (screen text, not in the camera)
+function tapWords(lt,t0,x,y,size=84,col=ORANGE,word='Tap!'){
+  let s='';for(let k=0;k<3;k++)s+=pop(word,x+k*(size*2.6),y+(k%2)*22,size,col,lt,t0+k*.32,k%2?4:-4);
+  return s;
+}
+// little sound arcs around a point (where the tapping is)
+function arcs(lt,x,y,o=1){
+  let s='';for(let k=0;k<3;k++){const q=((lt*1.4+k/3)%1), r=20+q*60;
+    s+=`<path d="M${x-r*.7},${y-r*.7} A${r},${r} 0 0 1 ${x+r*.7},${y-r*.7}" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity="${(o*(1-q)*.9).toFixed(2)}"/>`;}
+  return s;
+}
+
+/* ---------- places ---------- */
+// meadow (start): a bush and flowers
+const meadow=(t)=>bush(1080,548,.55)+bush(150,552,.45)+flower(980,590,90,'#FF7FB0',t,0,.5)+flower(230,600,90,'#FFFFFF',t,1,.45)+flower(1200,606,90,'#B58CFF',t,2,.42);
+// pond
+const pondPlace=(t)=>pond(PX,PY,280)+lilyPad(PX+60,PY-4)+reed(470,590,100,t,0)+reed(500,596,125,t,1)+reed(1050,594,110,t,2)+bush(1180,520,.45);
+// woods: small trees behind, the big tree with its branch and hole
+const backTrees=()=>tree(150,GY,.7)+tree(420,GY-6,.55)+tree(1180,GY,.62);
+function woods(o={}){
+  let s=backTrees()+tree(TX,GY,1);
+  if(o.hole) s+=treeHole(HX,HY,HS*o.hole);
+  s+=branch(BRX0,BRY0,BRX1,BRY1);
+  return s;
+}
+// scrolling path for walking scenes
+function runway(lt,speed,woodsy){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    s+=(k%2==0||woodsy)?tree(x,GY,woodsy?.75:.6):bush(x,GY+26,.4);
+  }
+  return s;
+}
+// woodpecker peeking out of her hole (clipped by the hole)
+function peekHole(lt,t,u,eye){
+  const s=.42, y=HY+lerp(70,8,u);
+  return treeHole(HX,HY,HS)+`<defs><clipPath id="hc"><ellipse cx="${HX}" cy="${HY+2}" rx="${24*HS}" ry="${29*HS}"/></clipPath></defs>`+
+    `<g clip-path="url(#hc)">${place(HX-16,y+40,woodpecker({eye:eye!=null?eye:blink(t,1.3)}),{s})}</g>`;
+}
+
+/* ---------- scenes ---------- */
+// each scene returns {w (scenery), a (actors), top, n, z, cx, cy, pops, cap, o (bg options), moon}
+const S=[];
+// 0: hook: tap, tap, tap! Lulu jumps
+S.push((lt,t)=>({z:1.3,cx:560,cy:420,w:meadow(t),
+  a:[L(lt,t,{x:560,hops:[1.1],h:34,eye:lt>1.1?1:undefined,wing:lt>1.1?30:undefined,flip:lt>2.4})],
+  pops:tapWords(lt,.15,700,170,80),cap:caption('Who is tapping?',lt,1.3)}));
+// 1: title (wide)
+S.push((lt,t)=>({w:meadow(t),
+  a:[L(lt,t,{x:640,hops:[2.6],h:12})],
+  pops:pop(LULU+' and the',640,130,84,PINK,lt,.3,-2)+pop(`<tspan fill="${ORANGE}">Tapping Sound</tspan>`,640,232,92,ORANGE,lt,.8,-2),
+  cap:caption('Tap, tap, tap...',lt,1.4)}));
+// 2: close-up: Lulu looks left and right
+S.push((lt,t)=>({z:1.6,cx:600,cy:440,w:meadow(t),
+  a:[L(lt,t,{x:620,flip:Math.floor(prog(lt,.4,3.6)*4)%2==1})],
+  pops:qmarks(lt,840,300),cap:caption('Where is it?',lt,.6)}));
+// 3: Bunny hops in
+S.push((lt,t)=>{const bx=lerp(-120,340,eout(prog(lt,0,1.4)));
+  return {w:meadow(t),a:[B(lt,t,{x:bx,hops:[0,.6,1.2],h:24}),L(lt,t,{x:640,flip:lt>.8,hops:[1.6],h:12})],
+  pops:pop('Hi, Bunny!',640,165,96,PINK,lt,1.2,-3),cap:caption('Do you hear it?',lt,1.6)};});
+// 4: close-up Bunny: is it you?
+S.push((lt,t)=>({z:1.7,cx:420,cy:430,w:meadow(t),
+  a:[B(lt,t,{x:340,ear:lt>1?6*Math.sin(lt*5):0}),L(lt,t,{x:640,flip:true,wing:lt>.4&&lt<2.6?10:undefined})],
+  pops:qmarks(lt,560,260),cap:caption('Is it you, Bunny?',lt,.4)}));
+// 5: Bunny thumps her foot: not me!
+S.push((lt,t)=>{const th=[.4,1.1,1.8];
+  return {z:1.25,cx:480,cy:420,w:meadow(t),
+  a:[B(lt,t,{x:340,hops:th,h:10,d:.4}),L(lt,t,{x:640,flip:true,eye:lt>.4?1:undefined})],
+  pops:pop('Thump, thump!',360,165,90,PINK,lt,.4,-3),cap:caption('Not me! I go thump!',lt,1.2)};});
+// 6: tap, tap again: over there!
+S.push((lt,t)=>({w:meadow(t)+arcs(lt,1240,380,prog(lt,.2,.6)),
+  a:[B(lt,t,{x:340,ear:lt>.6?-10:0,turn:lt>.6?10:0}),L(lt,t,{x:640,flip:false,hops:[.7],h:14})],
+  pops:tapWords(lt,.2,420,170,74),cap:caption('It is over there!',lt,1.2)}));
+// 7: walking
+S.push((lt,t)=>({w:runway(lt,280,false),
+  a:[B(lt,t,{x:470,hops:every(0,4,.5),h:22,d:.46}),L(lt,t,{x:720,hops:every(.1,4,.42),h:12,d:.4,wing:-5})],
+  pops:pop('Hop, hop!',330,165,96,TEAL,lt,.3,-3),cap:caption("Let's go and look!",lt,.8)}));
+// 8: the pond: Frog on his lily pad
+S.push((lt,t)=>{const ax=lerp(-160,240,eout(prog(lt,0,1.2)));
+  return {w:pondPlace(t),a:[B(lt,t,{x:ax-110,s:.85}),L(lt,t,{x:ax+40,hops:[1.4],h:10}),F(lt,t,{x:PX+60,y:PY-8,noSh:true,hops:[1.6],h:16})],
+  pops:pop('Ribbit!',PX+60,165,96,GREEN,lt,1.6,-3),cap:caption('Is it you, Frog?',lt,2.0)};});
+// 9: close-up Frog: not me!
+S.push((lt,t)=>({z:1.9,cx:PX+40,cy:470,w:pondPlace(t),
+  a:[F(lt,t,{x:PX+60,y:PY-8,noSh:true,hops:[.6,1.4],h:20,d:.5})],
+  pops:pop('Ribbit, ribbit!',360,165,90,GREEN,lt,.4,-3),cap:caption('Not me! I go ribbit!',lt,.9)}));
+// 10: Frog hops to the bank: I will help!
+S.push((lt,t)=>{const u=eio(prog(lt,.3,1.3)), fx=lerp(PX+60,PX-190,u), fy=lerp(PY-8,GY+10,u), lift=Math.sin(Math.PI*u)*110;
+  return {w:pondPlace(t)+(lt>.3&&lt<1.4?splash(PX+60,PY-4,prog(lt,.3,1.3),.6):''),a:[B(lt,t,{x:130,s:.85}),L(lt,t,{x:300,hops:[2.2],h:14}),F(lt,t,{x:fx,y:fy,lift,flip:true})],
+  pops:pop('Splash!',PX+120,165,96,BLUE,lt,.3,-3),cap:caption('I will help you!',lt,1.4)};});
+// 11: tap, tap again, louder: it is in the woods!
+S.push((lt,t)=>({w:pondPlace(t)+arcs(lt,1240,300,prog(lt,.2,.6)),
+  a:[B(lt,t,{x:130,s:.85,ear:-10,turn:10}),L(lt,t,{x:300,hops:[.6],h:16}),F(lt,t,{x:PX-190,y:GY+10,hops:[.7],h:16})],
+  pops:tapWords(lt,.2,420,170,80),cap:caption('It comes from the woods!',lt,1.3)}));
+// 12: walking into the woods
+S.push((lt,t)=>({w:runway(lt,240,true),
+  a:[B(lt,t,{x:420,hops:every(0,4,.5),h:20,d:.46,s:.85}),L(lt,t,{x:620,hops:every(.1,4,.42),h:12,d:.4,wing:-5}),F(lt,t,{x:800,hops:every(.2,4,.6),h:26,d:.5})],
+  pops:pop('Into the woods...',640,165,84,GREEN,lt,.3,-3),cap:caption('The tapping is louder!',lt,1.0)}));
+// woods actors (three friends on the left of the big tree)
+const friends=(lt,t,o={})=>[B(lt,t,Object.assign({x:200,s:.85},o.b||{})),L(lt,t,Object.assign({x:400},o.l||{})),F(lt,t,Object.assign({x:580},o.f||{}))];
+// 13: the woods: plop! an acorn falls. is it the acorns?
+S.push((lt,t)=>{const u=prog(lt,.3,1.0), ay=lerp(300,GY+4,u*u), bo=lt>1?Math.abs(Math.sin((lt-1)*8))*14*Math.max(0,1-(lt-1)*1.5):0;
+  return {w:woods()+acorn(660,ay-bo,1.1,lt*200*(1-clamp(u))),a:friends(lt,t,{l:{eye:lt>1?1:undefined,hops:[1.1],h:12}}),
+  pops:pop('Plop!',560,165,100,ORANGE,lt,1.0,-3),cap:caption('Is it the acorns?',lt,1.6)};});
+// 14: Squirrel peeks out from behind the big tree
+S.push((lt,t)=>{const qx=lerp(TX+10,TX+150,eout(prog(lt,.2,1.2)));
+  return {w:woods()+acorn(660,GY+4,1.1,0),a:friends(lt,t).concat([Q(lt,t,{x:qx,flip:true,hops:[1.4],h:12})]),
+  pops:pop('Hello!',330,165,96,ORANGE,lt,1.2,-3),cap:caption('Not me! Acorns go plop!',lt,1.6)};});
+// 15: tap, tap, tap! bits of wood fall by the trunk (close, low: we cannot see up yet)
+S.push((lt,t)=>{let c='';for(let k=0;k<3;k++)c+=woodChips(TX-30,300,prog(lt,.3+k*.9,1.9+k*.9));
+  return {z:1.8,cx:760,cy:520,w:woods()+c,a:[F(lt,t,{x:640,eye:lt>.5?1:undefined})],
+  pops:tapWords(lt,.2,420,150,74),cap:caption('Look! Bits of wood!',lt,1.2)};});
+// 16: something is up there!
+S.push((lt,t)=>{let c='';for(let k=0;k<2;k++)c+=woodChips(TX-30,300,prog(lt,.5+k*1.5,2.1+k*1.5));
+  return {z:1.3,cx:560,cy:470,w:woods()+c,a:friends(lt,t,{b:{ear:-8},l:{x:640,hops:[1.6],h:14},f:{x:470,hops:[1.8],h:14}}),
+  pops:qmarks(lt,330,250),cap:caption('Something is up there!',lt,.6)};});
+// 17: look up! (the camera goes up the trunk)
+S.push((lt,t)=>{const u=eio(prog(lt,.4,3.2));
+  return {z:1.8,cx:800,cy:lerp(520,330,u),w:woods()+W(lt,t,{x:WPX,y:WPY,peck:taps(lt,3.0)})+woodChips(TX-30,330,prog(lt,3.0,3.99)),a:friends(lt,t,{l:{x:560},f:{x:450}}),
+  pops:pop('Look up!',330,165,100,BLUE,lt,.4,-3),cap:caption("Let's look up...",lt,.6)};});
+// 18: the reveal: a little bird with a red cap taps on the tree
+S.push((lt,t)=>({z:2.1,cx:800,cy:330,w:woods()+W(lt,t,{x:WPX,y:WPY,peck:taps(lt,.3)+taps(lt,1.8)})+woodChips(TX-30,330,prog(lt,.3,1.5))+woodChips(TX-30,330,prog(lt,1.8,3.0)),
+  pops:tapWords(lt,.3,300,170,74,RED),cap:caption('A little bird with a red cap!',lt,1.2)}));
+// 19: it is a woodpecker!
+S.push((lt,t)=>({w:woods()+W(lt,t,{x:WPX,y:WPY,wing:lt>.6&&lt<2?-30:0,hops:[.6],h:10}),
+  a:friends(lt,t,{b:{hops:[.3],h:20},l:{x:400,hops:[.4],h:22,eye:1,wing:30},f:{hops:[.5],h:20}}),
+  pops:pop('A woodpecker!',420,165,84,RED,lt,.3,-3)+burst(lt,.4,330,130),cap:caption('It is a woodpecker!',lt,.9)}));
+// 20: she flies down to the stump: hello, Little Woodpecker!
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.8)), x=lerp(WPX,620,u), y=lerp(WPY,GY-72*.9,u)-60*Math.sin(Math.PI*u);
+  return {w:woods()+stump(640,GY,.9)+W(lt,t,{x,y,fly:u>0&&u<1,flip:u>0&&u<1,hops:[2.4],h:10}),a:[B(lt,t,{x:180,s:.85}),L(lt,t,{x:380,wave:lt>2&&lt<3.6}),F(lt,t,{x:820})],
+  pops:'',cap:caption('Hello, Little Woodpecker!',lt,.9)};});
+// woodpecker on the stump (close-ups)
+const onStump=(lt,t,o={})=>stump(640,GY,.9)+W(lt,t,Object.assign({x:620,y:GY-72*.9},o));
+// 21: close-up: Hello! I tap on trees.
+S.push((lt,t)=>({z:2.0,cx:640,cy:400,w:woods()+onStump(lt,t,{wing:lt>.4&&lt<1.6?-30*Math.abs(Math.sin(lt*6)):0,hops:[.4],h:10}),
+  a:[L(lt,t,{x:380}),F(lt,t,{x:820})],pops:pop('Hello!',330,165,100,RED,lt,.4,-3),cap:caption('Hello! I tap on trees.',lt,.9)}));
+// 22: fact 1: she taps to find bugs to eat (back on the branch, close)
+S.push((lt,t)=>({z:2.2,cx:790,cy:330,w:woods()+W(lt,t,{x:WPX,y:WPY,peck:taps(lt,.4)+taps(lt,1.7)+taps(lt,3.0,2)})+woodChips(TX-30,330,prog(lt,.4,1.6))+woodChips(TX-30,330,prog(lt,1.7,2.9)),
+  pops:pop('Tap, tap!',330,165,96,ORANGE,lt,.4,-3),cap:caption('I tap to find bugs to eat.',lt,.7)}));
+// 23: close-up: her strong, pointy beak
+S.push((lt,t)=>({z:3.0,cx:830,cy:330,w:woods()+W(lt,t,{x:WPX,y:WPY,peck:taps(lt,1.6,4,.3)})+burst(lt,.5,850,330),
+  pops:pop('Strong!',330,165,100,PURPLE,lt,.5,-3),cap:caption('My beak is strong and pointy.',lt,.7)}));
+// 24: fact 2: she taps a hole for her home (the hole appears on the trunk, chips fall)
+S.push((lt,t)=>{const u=prog(lt,.4,3.0), pk=taps(lt,.4,8,.32);
+  return {z:1.9,cx:820,cy:380,w:woods({hole:Math.max(.05,u)})+W(lt,t,{x:WPX,y:WPY,peck:pk})+woodChips(HX-24,HY,prog(lt,.4,1.6))+woodChips(HX-24,HY,prog(lt,1.7,2.9)),
+  pops:pop('Tap, tap, tap!',330,165,90,ORANGE,lt,.4,-3),cap:caption('I tap a hole for my home.',lt,.8)};});
+// 25: the hole: she hops in and peeks out
+S.push((lt,t)=>{const u=lt<1?1-eio(prog(lt,.2,.9)):eout(prog(lt,1.6,2.2));
+  return {z:2.4,cx:HX,cy:340,w:woods()+peekHole(lt,t,u),
+  pops:pop('Peek-a-boo!',330,165,92,PINK,lt,1.8,-3),cap:caption('This is my home!',lt,.6)};});
+// 26: Lulu asks: can we tap, too?
+S.push((lt,t)=>({w:woods({hole:1})+stump(640,GY,.9)+W(lt,t,{x:620,y:GY-72*.9,hops:[2.4],h:14,wing:lt>2.4&&lt<3.4?-30:0})+stick(520,GY-6,1.1,0),
+  a:[B(lt,t,{x:180,s:.85}),L(lt,t,{x:400,hops:[.5],h:14}),F(lt,t,{x:820,flip:true}),Q(lt,t,{x:1060,flip:true})],
+  pops:pop('Yes!',620,165,100,RED,lt,2.4,-3),cap:caption('Can we tap, too?',lt,.6)}));
+// 27: Lulu taps the stump with a stick
+S.push((lt,t)=>{const hit=taps(lt,.5,6,.4), ang=-20+46*hit;
+  return {z:1.7,cx:560,cy:430,w:woods({hole:1})+stump(640,GY,.9)+sh(800,30)+W(lt,t,{x:800,y:GY,flip:true,hops:[2.6],h:10}),
+  a:[L(lt,t,{x:470,wing:0})],top:`<g transform="translate(560,${GY-106}) rotate(${ang})"><rect x="0" y="-6" width="100" height="12" rx="6" fill="#8A5A33"/></g>`,
+  pops:pop('Tap, tap!',330,165,96,ORANGE,lt,.5,-3),cap:caption('Lulu taps with a stick.',lt,.8)};});
+// 28: Bunny thumps her feet
+S.push((lt,t)=>({z:1.7,cx:300,cy:430,w:woods({hole:1}),
+  a:[B(lt,t,{x:260,hops:every(.4,3.6,.45),h:10,d:.36}),L(lt,t,{x:470})],
+  pops:pop('Thump, thump!',900,165,90,PINK,lt,.4,3),cap:caption('Bunny thumps her feet.',lt,.8)}));
+// 29: Frog sings ribbit
+S.push((lt,t)=>({z:1.8,cx:820,cy:430,w:woods({hole:1}),
+  a:[F(lt,t,{x:820,hops:[.5,1.5,2.5],h:24}),Q(lt,t,{x:1060,flip:true,hops:[1,2],h:10})],
+  pops:pop('Ribbit!',330,165,100,GREEN,lt,.4,-3),cap:caption('Frog sings, ribbit!',lt,.8)}));
+// 30: the woods band, all together
+S.push((lt,t)=>{let notes='';for(let k=0;k<5;k++){const q=(lt*.6+k/5)%1;notes+=musicNote(160+k*230+20*Math.sin(q*6),340-q*120,.8,[GOLD,PINK,TEAL,ORANGE,PURPLE][k],Math.sin(Math.PI*q));}
+  return {w:woods({hole:1})+stump(640,GY,.9)+notes+hearts(lt,2.2,560,320)+W(lt,t,{x:620,y:GY-72*.9,peck:taps(lt,.3,8,.45)}),
+  a:[B(lt,t,{x:180,s:.85,hops:every(.3,3.8,.9),h:12}),L(lt,t,{x:400,hops:every(.5,3.8,.9),h:16}),F(lt,t,{x:820,flip:true,hops:every(.7,3.8,.9),h:20}),Q(lt,t,{x:1060,flip:true,hops:every(.9,3.8,.9),h:12})],
+  pops:pop('Hooray!',330,165,100,ORANGE,lt,.4,-3),cap:caption('A happy woods band!',lt,.8)};});
+// 31: the answer: who was tapping? Little Woodpecker! (the sun starts to go down)
+S.push((lt,t)=>{const n=lerp(.15,.3,prog(lt,0,4));
+  return {n,z:1.6,cx:560,cy:400,w:woods({hole:1})+stump(640,GY,.9)+W(lt,t,{x:620,y:GY-72*.9,peck:taps(lt,1.6),hops:[.6],h:10})+burst(lt,.6,640,300),
+  a:[L(lt,t,{x:400,hops:[.4],h:14}),F(lt,t,{x:820,flip:true})],
+  pops:pop('Little Woodpecker!',640,165,80,RED,lt,1.2,-3),cap:caption('Who was tapping?',lt,.3)};});
+// 32: sunset: bye-bye Frog and Squirrel
+S.push((lt,t)=>{const q=prog(lt,0,4), n=lerp(.3,.48,q), u=eio(prog(lt,1,3.8));
+  return {n,w:woods({hole:1})+stump(640,GY,.9)+W(lt,t,{x:620,y:GY-72*.9,eye:.8}),
+  a:[B(lt,t,{x:180,s:.85}),L(lt,t,{x:400,wave:lt>.4&&lt<3}),F(lt,t,{x:lerp(820,1400,u),hops:every(1,3.8,.5),h:24,d:.45}),Q(lt,t,{x:lerp(1060,1500,u),hops:every(1.1,3.8,.5),h:12,d:.45})],
+  o:{noMoon:true},pops:pop('Bye-bye!',330,165,96,PINK,lt,.4,-3),cap:caption('Bye-bye, friends!',lt,.8)};});
+// 33: Little Woodpecker flies up into her hole
+S.push((lt,t)=>{const q=prog(lt,0,4), n=lerp(.48,.68,q), u=eio(prog(lt,.3,2.2));
+  const x=lerp(620,HX-12,u), y=lerp(GY-72*.9,HY+18,u)-50*Math.sin(Math.PI*u);
+  const wp=u<1?W(lt,t,{x,y,fly:u>0,s:lerp(WPS,.42,u)}):peekHole(lt,t,1-eio(prog(lt,2.4,3.2)),.8);
+  return {n,w:woods({hole:1})+stump(640,GY,.9)+wp,a:[B(lt,t,{x:180,s:.85,eye:.8}),L(lt,t,{x:400,eye:.8,wave:lt>.5&&lt<2.8})],
+  o:{noMoon:true,noSun:n>.6},pops:'',cap:caption('Good night, Woodpecker!',lt,.4)};});
+// sleeping spot under the big tree
+function sleepA(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return {w:woods({hole:1})+treeHole(HX,HY,HS),a:[B(lt,t,{x:400,s:.85,eye:asleep?.12:.6,sy:asleep?br(1):1}),L(lt,t,{x:560,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})],
+    top:cosyBlanket(480,GY+20,330,52,u,'#8FB8FF','#FFFFFF')};
+}
+// 34: night: snuggle in by the big tree (lullaby)
+S.push((lt,t)=>{const n=lerp(.68,.9,prog(lt,0,4)), u=eio(prog(lt,.4,2.2));
+  return Object.assign(sleepA(lt,t,lt>2.8,u),{n,moon:true,o:{noSun:true},pops:'',cap:caption('Snuggle in, Bunny.',lt,.3)});});
+// 35: one soft tap: she peeks out, good night
+S.push((lt,t)=>{const r=sleepA(lt,t,true);r.w=woods()+peekHole(lt,t,eio(prog(lt,.3,1.2)),.5);
+  return Object.assign(r,{n:1,moon:true,o:{noSun:true,noMoon:true},z:2.2,cx:HX,cy:340,a:[],top:'',pops:pop('Tap...',330,165,72,GOLD,lt,.4,-3,NAVY),cap:caption('Good night, Lulu!',lt,1.4)});});
+// 36: Lulu and Bunny asleep
+S.push((lt,t)=>Object.assign(sleepA(lt,t,true),{n:1,moon:true,o:{noSun:true,noMoon:true},z:1.5,cx:500,cy:420,pops:zzz(lt,800,280,.6),cap:caption('Sleep tight, Lulu and Bunny.',lt,.3)}));
+// 37: the end
+S.push((lt,t)=>Object.assign(sleepA(lt,t,true),{n:1,moon:true,o:{noSun:true},pops:zzz(lt,620,330,.2)+pop('The End',360,160,112,GOLD,lt,.6,-3,NAVY),cap:''}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0, o=Object.assign({noFlowers:true,noClouds:true,noMoon:!r.moon},r.o||{});
+  const acts=r.a||[];
+  let world=bg(t,n,'',o)+(r.w||'')+acts.join('')+(r.top||'')+nightTint(n);
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true,noClouds:true})+woods()+W(0,0,{x:WPX,y:WPY,peck:.6,eye:1})+woodChips(TX-30,330,.35);
+  s+=B(0,0,{x:200,s:.85,eye:1,ear:-8})+L(0,0,{x:420,eye:1,wing:30});
+  s+=label(LULU+' and the',330,110,80,PINK,-2);
+  s+=label(`<tspan fill="${ORANGE}">Tapping</tspan>`,330,210,100,ORANGE,-2);
+  s+=label(`<tspan fill="${ORANGE}">Sound</tspan>`,330,305,100,ORANGE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

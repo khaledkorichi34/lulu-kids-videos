@@ -3253,5 +3253,35 @@
     "published": "2026-12-12",
     "long": null,
     "duration": 51
+  },
+  {
+    "number": 168,
+    "slug": "lulu-and-the-tapping-sound",
+    "format": "story",
+    "ages": "3-6",
+    "long": true,
+    "duration": 152,
+    "title": "Lulu and the Tapping Sound | Bedtime Story for Kids",
+    "topic": "Long story (hook: tap, tap, tap! Lulu jumps, who is tapping?): is it Bunny? not me, I go thump!; they follow the sound to the pond: is it Frog? not me, I go ribbit! (Frog joins, splash); into the woods: plop! an acorn falls, is it the acorns? Squirrel: acorns go plop!; bits of wood fall by the big tree, something is up there!; look up: a little bird with a red cap taps on the tree, it is a woodpecker!; Little Woodpecker: I tap to find bugs to eat, my beak is strong and pointy, I tap a hole for my home (peek-a-boo from the hole); tapping band (Lulu taps a stump with a stick, Bunny thumps, Frog ribbits); who was tapping? Little Woodpecker!; sunset, bye-bye friends, she goes into her hole; night: one soft tap, good night, Lulu and Bunny sleep under a blanket by the tree (new woodpecker(), treeHole(), woodChips() in lib)",
+    "cast": [
+      "duck",
+      "bunny",
+      "frog",
+      "squirrel",
+      "woodpecker",
+      "tree",
+      "branch",
+      "treeHole",
+      "stump",
+      "acorn",
+      "stick",
+      "pond",
+      "lily pad",
+      "cosy blanket",
+      "moon"
+    ],
+    "videoId": "3A0coRUS0xQ",
+    "tiktokPostId": 465449749,
+    "published": "2026-12-12"
   }
 ]

@@ -2915,3 +2915,43 @@ function sandwich(x,y,s=1){
   <rect x="-58" y="-128" width="116" height="116" rx="12" fill="#FFF1C9"/>
   <circle cx="-30" cy="-100" r="2.5" fill="#E8C98A"/><circle cx="24" cy="-40" r="2.5" fill="#E8C98A"/><circle cx="30" cy="-104" r="2.5" fill="#E8C98A"/><circle cx="-34" cy="-34" r="2.5" fill="#E8C98A"/></g>`;
 }
+
+/* ---------- woodpecker and a tree hole (episode 168) ---------- */
+// woodpecker({eye, wing, peck, fly}): Little Woodpecker, standing on a branch and facing right, origin at her feet
+// (same size and shape as bird(): about 200 wide and 190 tall at s=1). Dark blue-grey with a white belly,
+// white spots on the wing, a red cap and a long, pointed grey beak; the beak tip is at about (118,-122).
+// peck = 0..1 moves the head forward and down (the beak tip moves about 14 to the right), for tap, tap.
+// wing = wing angle in degrees (as bird()); a stiff pointed tail sticks out behind.
+function woodpecker(o={}){
+  const e=o.eye==null?1:o.eye, wing=o.wing||0, pk=clamp(o.peck||0);
+  const C='#3F4766', D='#2B3150', W='#F6F6FA', R='#E63946';
+  return `
+  <rect x="-19" y="-30" width="7" height="27" rx="3" fill="#7C7F94"/><rect x="11" y="-30" width="7" height="27" rx="3" fill="#7C7F94"/>
+  <ellipse cx="-11" cy="-4" rx="14" ry="6" fill="#7C7F94"/><ellipse cx="19" cy="-4" rx="14" ry="6" fill="#7C7F94"/>
+  <path d="M-40,-70 L-108,-28 L-96,-16 L-30,-46 Z" fill="${D}"/>
+  <ellipse cx="0" cy="-72" rx="56" ry="50" fill="${C}"/>
+  <ellipse cx="12" cy="-58" rx="34" ry="28" fill="${W}"/>
+  <g transform="rotate(${wing} 12 -80)"><ellipse cx="-14" cy="-74" rx="32" ry="21" fill="${D}"/>
+  <circle cx="-30" cy="-78" r="4.5" fill="${W}"/><circle cx="-14" cy="-70" r="4.5" fill="${W}"/><circle cx="2" cy="-78" r="4.5" fill="${W}"/><circle cx="-22" cy="-63" r="4" fill="${W}"/></g>
+  <g transform="translate(${(14*pk).toFixed(1)},${(5*pk).toFixed(1)}) rotate(${(10*pk).toFixed(1)} 30 -100)">
+  <circle cx="34" cy="-126" r="37" fill="${C}"/>
+  <path d="M4,-146 Q12,-176 42,-170 Q70,-164 68,-140 Q40,-154 4,-146 Z" fill="${R}"/>
+  <path d="M8,-112 Q34,-100 66,-112 Q48,-122 8,-112 Z" fill="${W}"/>
+  <path d="M68,-133 L120,-123 L68,-113 Z" fill="#8D90A6"/><path d="M68,-123 L120,-123 L68,-113 Z" fill="#74778D"/>
+  <circle cx="34" cy="-104" r="7.5" fill="#FFA3B1" opacity=".95"/>
+  <circle cx="48" cy="-131" r="12.5" fill="${W}"/>
+  <g transform="translate(50,-131) scale(1,${e})"><circle r="7.5" fill="#14213d"/><circle cx="2.5" cy="-2.6" r="2.6" fill="#fff"/></g></g>`;
+}
+// treeHole(x,y,s): dark round hole in a tree trunk (a woodpecker's home), centred at (x,y), about 56 wide at s=1.
+function treeHole(x,y,s=1){
+  return `<g transform="translate(${x},${y}) scale(${s})"><ellipse rx="31" ry="36" fill="#7E5230"/><ellipse cy="2" rx="24" ry="29" fill="#3A2412"/></g>`;
+}
+// woodChips(x,y,u): little pale bits of wood falling from (x,y); u = 0..1 progress of the fall (about 200 down).
+function woodChips(x,y,u){
+  if(u<=0||u>=1)return '';
+  let s='';
+  for(let k=0;k<6;k++){const q=clamp(u*1.3-k*.06);if(q<=0)continue;
+    const px=x+(k%2?1:-1)*(10+k*9)*q, py=y+210*q*q+k*6, r=(k*53)%360+q*300;
+    s+=`<rect x="${(px-6).toFixed(1)}" y="${(py-3).toFixed(1)}" width="12" height="6" rx="2" fill="${k%2?'#E3C08F':'#C99A62'}" opacity="${(1-q*q).toFixed(2)}" transform="rotate(${r.toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`;}
+  return s;
+}
