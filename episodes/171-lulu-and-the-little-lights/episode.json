@@ -1,0 +1,281 @@
+{
+  "number": 171,
+  "slug": "lulu-and-the-little-lights",
+  "format": "story",
+  "ages": "3-6",
+  "long": true,
+  "title": "Lulu and the Little Lights | Bedtime Story for Kids",
+  "description": "Blink! What is that little light? Is it a star, the moon or Lulu's lantern?\nLulu, Bunny and Hedgehog follow the little lights to the pond and meet Little Firefly, who makes her own light.\nEveryone plays a blink-and-hop game, the fireflies light the way home, and Lulu and Bunny go to sleep.\nA calm bedtime story for children aged 3 to 6.",
+  "duration": 152,
+  "seed": 171,
+  "lullaby_from": 136.0,
+  "sfx": [
+    {
+      "t": 0.5,
+      "type": "sparkle"
+    },
+    {
+      "t": 1.5,
+      "type": "boing_high"
+    },
+    {
+      "t": 4.3,
+      "type": "sparkle"
+    },
+    {
+      "t": 9.6,
+      "type": "pop"
+    },
+    {
+      "t": 12.6,
+      "type": "sparkle"
+    },
+    {
+      "t": 13.1,
+      "type": "boing_high"
+    },
+    {
+      "t": 17.2,
+      "type": "boing_low"
+    },
+    {
+      "t": 17.8,
+      "type": "boing_low"
+    },
+    {
+      "t": 18.4,
+      "type": "boing_low"
+    },
+    {
+      "t": 19.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 20.3,
+      "type": "sparkle"
+    },
+    {
+      "t": 24.4,
+      "type": "pop"
+    },
+    {
+      "t": 25.3,
+      "type": "boing_low"
+    },
+    {
+      "t": 30.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 37.0,
+      "type": "boing_high"
+    },
+    {
+      "t": 44.9,
+      "type": "ding"
+    },
+    {
+      "t": 52.3,
+      "type": "sparkle"
+    },
+    {
+      "t": 53.1,
+      "type": "sparkle"
+    },
+    {
+      "t": 53.9,
+      "type": "sparkle"
+    },
+    {
+      "t": 54.5,
+      "type": "boing_high"
+    },
+    {
+      "t": 56.3,
+      "type": "pop"
+    },
+    {
+      "t": 64.4,
+      "type": "pop"
+    },
+    {
+      "t": 64.9,
+      "type": "pop"
+    },
+    {
+      "t": 65.4,
+      "type": "pop"
+    },
+    {
+      "t": 69.6,
+      "type": "pop"
+    },
+    {
+      "t": 70.0,
+      "type": "boing_low"
+    },
+    {
+      "t": 72.5,
+      "type": "boing_low"
+    },
+    {
+      "t": 73.1,
+      "type": "boing_low"
+    },
+    {
+      "t": 78.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 82.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 84.5,
+      "type": "sparkle"
+    },
+    {
+      "t": 85.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 85.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 93.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 96.4,
+      "type": "pop"
+    },
+    {
+      "t": 100.3,
+      "type": "ding"
+    },
+    {
+      "t": 100.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 100.5,
+      "type": "boing_high"
+    },
+    {
+      "t": 105.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 108.6,
+      "type": "sparkle"
+    },
+    {
+      "t": 110.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 112.4,
+      "type": "pop"
+    },
+    {
+      "t": 112.9,
+      "type": "pop"
+    },
+    {
+      "t": 113.4,
+      "type": "pop"
+    },
+    {
+      "t": 116.5,
+      "type": "boing_high"
+    },
+    {
+      "t": 118.2,
+      "type": "ding"
+    },
+    {
+      "t": 120.5,
+      "type": "boing_high"
+    },
+    {
+      "t": 121.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 122.7,
+      "type": "boing_high"
+    },
+    {
+      "t": 124.4,
+      "type": "ding"
+    },
+    {
+      "t": 125.6,
+      "type": "sparkle"
+    },
+    {
+      "t": 129.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 129.5,
+      "type": "sparkle"
+    },
+    {
+      "t": 132.4,
+      "type": "pop"
+    }
+  ],
+  "check_times": [
+    0.6,
+    1.6,
+    3.0,
+    6.2,
+    10.2,
+    14.2,
+    18.2,
+    22.0,
+    22.2,
+    26.2,
+    30.2,
+    34.2,
+    34.3,
+    38.2,
+    42.2,
+    46.2,
+    50.2,
+    53.0,
+    54.2,
+    54.6,
+    58.2,
+    62.2,
+    66.2,
+    70.2,
+    74.2,
+    78.2,
+    82.2,
+    86.2,
+    90.2,
+    92.6,
+    94.2,
+    98.2,
+    100.8,
+    102.2,
+    106.2,
+    110.2,
+    114.2,
+    118.2,
+    120.6,
+    121.8,
+    122.2,
+    126.2,
+    130.2,
+    134.2,
+    138.2,
+    142.2,
+    146.2,
+    149.8,
+    150.2
+  ]
+}

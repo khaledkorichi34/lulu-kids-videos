@@ -3326,5 +3326,33 @@
     "videoId": "OIPliGH1Iks",
     "tiktokPostId": 466207640,
     "published": "2026-12-13"
+  },
+  {
+    "number": 171,
+    "slug": "lulu-and-the-little-lights",
+    "format": "story",
+    "ages": "3-6",
+    "title": "Lulu and the Little Lights | Bedtime Story for Kids",
+    "topic": "Long story (hook: a little light blinks by the bush at dusk, what is that little light?): it goes off and blinks over there; Bunny comes; is it a star? Owl on her stump: stars are far up in the sky; is it the moon? the moon is big and round; is it Lulu's lantern? no, the lantern stays here; surprise, now there are three lights (1, 2, 3); follow them; the leaf pile rustles, Hedgehog: not me, I have no light, I saw lights by the pond; many lights rise from the reeds; one comes close: it has wings and a face, Little Firefly; facts: fireflies are little bugs, they make their own light, they blink to talk to friends; blink-and-hop game, glowing dance; answer: the little light was a firefly; bye Hedgehog (night walk); the fireflies light the way home; Lulu and Bunny sleep under a blanket by the tree, Little Firefly glows softly",
+    "cast": [
+      "duck",
+      "bunny",
+      "owl",
+      "hedgehog",
+      "firefly",
+      "stump",
+      "lantern",
+      "moon",
+      "leafPile",
+      "pond",
+      "reeds",
+      "tree",
+      "cosy blanket"
+    ],
+    "videoId": "jcZcHMOX5ak",
+    "tiktokPostId": 466523662,
+    "published": "2026-12-13",
+    "long": true,
+    "duration": 152
   }
 ]

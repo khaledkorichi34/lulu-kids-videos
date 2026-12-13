@@ -1,0 +1,271 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 171 - Lulu and the Little Lights (long evening story, about 2.5 minutes, meadow and pond at dusk).
+   Hook: a little light blinks by the bush. What is that little light? It goes off, then blinks over there.
+   Bunny comes. Is it a star? Owl: stars are far up in the sky. Is it the moon? No, the moon is big.
+   Is it Lulu's lantern? No, the lantern stays here. Surprise: now there are three lights! They follow them.
+   The leaves rustle: Hedgehog. Not me, I have no light, I saw lights by the pond. At the pond many lights
+   rise from the reeds. One comes close: it has wings and a face! Little Firefly. Fireflies are little bugs,
+   they make their own light, they blink to talk to friends. Blink-and-hop game, a glowing dance.
+   Answer: the little light was a firefly. Bye Hedgehog, the fireflies light the way home, night, sleep. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', YEL='#FFD23F';
+const GY=520;
+const EVE=.35;                      // evening sky
+const PX=820, PY=566;               // the pond
+const OX=1010;                      // Owl's stump
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const sh=(x,w,lift=0,y=GY)=>shadow(x,y+2,w,lift);
+function L(lt,t,o){
+  const s=o.s||1, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return sh(o.x,62*s,-j.y,y)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+function B(lt,t,o){
+  const s=o.s||.85, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return sh(o.x,56*s,-j.y,y)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+function H(lt,t,o){
+  const s=o.s||.9, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||12);
+  return sh(o.x,60*s,-j.y,y)+place(o.x,y+j.y,hedgehog({eye:o.eye!=null?o.eye:blink(t,1.7),asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+function O(lt,t,o){
+  const s=o.s||.7, j=jumps(lt,o.hops||[],o.d||.5,o.h||10);
+  return place(o.x,o.y+j.y,owl({eye:o.eye!=null?o.eye:blink(t,2.4),wing:o.wing||0,tilt:o.tilt||0,turn:o.turn||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+// a light seen from far away (before we know it is a firefly): a soft glowing dot
+function dot(x,y,g,s=1){
+  if(g<=.03)return '';
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${s})" opacity="${clamp(g).toFixed(2)}"><circle r="40" fill="#FFF27A" opacity=".16"/><circle r="24" fill="#FFF27A" opacity=".32"/><circle r="11" fill="#FFF9C4"/></g>`;
+}
+// gentle on/off glow for light number k
+const gl=(t,k=0,sp=2.4)=>clamp(.5+.8*Math.sin(t*sp+k*1.9));
+// a little firefly (the bug), hovering
+function FF(x,y,t,k,o={}){
+  const wob=o.still?0:1;
+  return place(x+wob*8*Math.sin(t*1.3+k*1.9),y+wob*9*Math.sin(t*1.7+k*1.1),
+    firefly({glow:o.glow!=null?o.glow:.75+.25*Math.sin(t*3+k*1.6),flap:o.flap!=null?o.flap:.5+.5*Math.sin(t*18+k),eye:o.eye!=null?o.eye:blink(t,.3+k*.5)}),{s:o.s||1,flip:o.flip});
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o)=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="#FFD23F" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=50+70*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+
+/* ---------- places ---------- */
+const meadow=(t)=>bush(1080,548,.55)+bush(150,552,.45)+flower(960,600,90,'#FF7FB0',t,0,.5)+flower(240,610,90,'#FFFFFF',t,1,.45)+flower(1210,610,90,'#B58CFF',t,2,.42);
+const owlSpot=()=>stump(OX,GY,.9);
+const pondPlace=(t)=>pond(PX,PY,300)+lilyPad(PX+80,PY-4)+reed(560,590,110,t,0)+reed(600,596,135,t,1)+reed(1090,594,120,t,2)+reed(1130,590,100,t,3)+bush(1210,520,.4);
+const woodsEdge=()=>tree(1160,GY,.85)+tree(90,GY,.6);
+function runway(lt,speed,woodsy){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    s+=(k%2==0||woodsy)?tree(x,GY,.6):bush(x,GY+26,.4);
+  }
+  return s;
+}
+// the reeds' lights: n little lights rising out of the reeds
+function reedLights(lt,t,u,n=7){
+  let s='';for(let k=0;k<n;k++){const bx=560+k*95, by=500-(k%3)*40, h=170*eout(clamp(u*1.4-k*.08));
+    s+=dot(bx+16*Math.sin(t*1.1+k*2),by-h+12*Math.sin(t*1.5+k),gl(t,k,2.8)*clamp(u*3-k*.2),.9);}
+  return s;
+}
+
+/* ---------- scenes ---------- */
+// each scene returns {w, a, g (glowing things, drawn after the night tint), top, n, z, cx, cy, pops, cap, o, moon, behind}
+const S=[];
+// 0: hook: a little light blinks by the bush
+S.push((lt,t)=>({z:1.5,cx:880,cy:430,w:meadow(t),
+  a:[L(lt,t,{x:760,hops:[1.5],h:30,eye:lt>1.5?1:undefined,wing:lt>1.5?30:undefined})],
+  g:dot(990,430,lt<.4?0:gl(lt*1.6,0,3.2)),
+  pops:pop('Blink!',330,170,100,YEL,lt,.5,-4,NAVY),cap:caption('What is that little light?',lt,1.4)}));
+// 1: title (wide)
+S.push((lt,t)=>({w:meadow(t),a:[L(lt,t,{x:640,hops:[2.6],h:12})],
+  g:dot(990+10*Math.sin(t),430+8*Math.sin(t*1.4),gl(t,0)),
+  pops:pop(LULU+' and the',640,130,84,PINK,lt,.3,-2)+pop('Little Lights',640,236,96,YEL,lt,.8,-2,NAVY),
+  cap:caption('Blink, blink...',lt,1.4)}));
+// 2: Lulu tiptoes to the bush and the light goes off
+S.push((lt,t)=>{const x=lerp(560,860,eio(prog(lt,.1,1.8)));
+  return {z:1.4,cx:820,cy:440,w:meadow(t),a:[L(lt,t,{x,hops:every(.1,1.8,.45),h:8,d:.4})],
+  g:dot(990,430,lt<1.6?gl(t,0):0),pops:qmarks(lt,420,260),cap:caption('Where did it go?',lt,1.8)};});
+// 3: blink! now it is over there by the rock
+S.push((lt,t)=>({w:meadow(t),a:[L(lt,t,{x:860,flip:lt>1.0,hops:[1.1],h:16})],
+  g:dot(190,440,lt<.6?0:.6+.4*Math.sin(t*3)),pops:pop('Blink!',740,170,100,YEL,lt,.6,3,NAVY),cap:caption('Over there!',lt,1.2)}));
+// 4: Bunny hops in
+S.push((lt,t)=>{const bx=lerp(-120,330,eout(prog(lt,0,1.4)));
+  return {w:meadow(t),a:[B(lt,t,{x:bx,hops:[0,.6,1.2],h:24}),L(lt,t,{x:640,flip:true,hops:[1.6],h:12})],
+  pops:pop('Hi, Bunny!',640,165,96,PINK,lt,1.2,-3),cap:caption('Did you see a light?',lt,1.6)};});
+// 5: try 1: a light up high... is it a star?
+S.push((lt,t)=>({w:meadow(t),a:[B(lt,t,{x:330,ear:-6}),L(lt,t,{x:640,flip:true,eye:lt>.6?1:undefined,hops:[.6],h:10})],
+  g:dot(500+30*Math.sin(t*.8),300,.6+.4*Math.sin(t*2.6)),pops:pop('Up there!',900,170,92,TEAL,lt,.3,3),cap:caption('Is it a star?',lt,1.2)}));
+// 6: Owl on her stump
+S.push((lt,t)=>({w:meadow(t)+owlSpot(),a:[B(lt,t,{x:330}),L(lt,t,{x:640,wave:lt>1.2&&lt<3})],
+  top:O(lt,t,{x:OX,y:GY-65,wing:lt<1.2?30+30*Math.sin(lt*14):0,hops:[1.3],h:8}),
+  pops:pop('Hoo, hoo!',600,165,96,ORANGE,lt,.4,-3),cap:caption('Hello, Owl!',lt,1.2)}));
+// 7: close-up Owl: stars are far up in the sky
+S.push((lt,t)=>({z:2.0,cx:900,cy:420,w:meadow(t)+owlSpot(),a:[L(lt,t,{x:700})],
+  top:O(lt,t,{x:OX,y:GY-65,tilt:lt>.5?8*Math.sin(lt*1.5):0}),
+  pops:pop('Far, far up!',380,165,88,TEAL,lt,1.4,-3),cap:caption('Stars are far up in the sky.',lt,.5)}));
+// 8: the stars are high; the light is low: not a star
+S.push((lt,t)=>{let st='';[[180,90],[460,60],[760,110],[1060,70]].forEach(([x,y],k)=>{st+=twinkle(x,y,.9+.25*Math.sin(t*3+k),clamp(prog(lt,.2+k*.25,.6+k*.25)));});
+  return {w:meadow(t)+owlSpot(),a:[B(lt,t,{x:330,ear:6*Math.sin(lt*4)}),L(lt,t,{x:640})],top:O(lt,t,{x:OX,y:GY-65})+st,
+  g:dot(480+20*Math.sin(t),440,gl(t,2)),pops:'',cap:caption('So it is not a star.',lt,1.0)};});
+// 9: try 2: the moon comes up behind the hill... is it the moon?
+S.push((lt,t)=>{const my=lerp(470,330,eio(prog(lt,0,3.6)));
+  return {behind:moon(780,my),w:meadow(t)+owlSpot(),a:[B(lt,t,{x:330}),L(lt,t,{x:560,hops:[1],h:12})],top:O(lt,t,{x:OX,y:GY-65,turn:-.3}),
+  pops:pop('The moon?',330,165,96,GOLD,lt,1,-3,NAVY),cap:caption('Is it the moon?',lt,1.2)};});
+// 10: the moon is big and round; the light is tiny
+S.push((lt,t)=>({z:1.6,cx:700,cy:380,behind:moon(780,330),w:meadow(t)+owlSpot(),a:[L(lt,t,{x:560})],top:O(lt,t,{x:OX,y:GY-65,turn:-.3}),
+  g:dot(840+15*Math.sin(t),420,gl(t,3)),pops:pop('Big!',1000,170,100,GOLD,lt,.4,4,NAVY),cap:caption('The moon is big and round.',lt,.9)}));
+// 11: try 3: is it my lantern? click!
+S.push((lt,t)=>({behind:moon(780,330),w:meadow(t)+owlSpot(),a:[B(lt,t,{x:300}),L(lt,t,{x:560,hops:[.9],h:10})],top:O(lt,t,{x:OX,y:GY-65}),
+  g:lantern(440,GY+12,prog(lt,.9,1.2),.9),pops:pop('Click!',800,170,96,ORANGE,lt,.9,3),cap:caption('Is it my lantern?',lt,1.4)}));
+// 12: the light blinks far away; the lantern stays here
+S.push((lt,t)=>({z:1.3,cx:600,cy:430,behind:moon(780,330),w:meadow(t)+owlSpot(),a:[B(lt,t,{x:300,ear:-8}),L(lt,t,{x:560,flip:false})],top:O(lt,t,{x:OX,y:GY-65}),
+  g:lantern(440,GY+12,1,.9)+dot(860+40*Math.sin(t*.9),380,gl(t,1)),pops:qmarks(lt,700,250),cap:caption('My lantern stays here.',lt,.6)}));
+// 13: surprise! one, two, three lights
+S.push((lt,t)=>{let d='';[[880,300],[1020,380],[1160,320]].forEach(([x,y],k)=>{d+=dot(x+14*Math.sin(t*1.3+k),y+10*Math.sin(t*1.7+k*2),clamp(prog(lt,.3+k*.8,.6+k*.8))*(.7+.3*Math.sin(t*3+k)));});
+  return {w:meadow(t),a:[B(lt,t,{x:260,hops:[2.5],h:16}),L(lt,t,{x:470,hops:[2.6],h:16,eye:lt>2?1:undefined})],
+  g:lantern(370,GY+12,1,.9)+d,pops:pop('1',880,190,90,YEL,lt,.3,0,NAVY)+pop('2',1020,190,90,YEL,lt,1.1,0,NAVY)+pop('3',1160,190,90,YEL,lt,1.9,0,NAVY),cap:caption('Now there are three!',lt,2.2)};});
+// 14: the lights float away; Owl: follow them!
+S.push((lt,t)=>{let d='';const u=eio(prog(lt,.6,3.8));[[880,300],[1020,380],[1160,320]].forEach(([x,y],k)=>{d+=dot(x+500*u+14*Math.sin(t*1.3+k),y+10*Math.sin(t*1.7+k*2),.7+.3*Math.sin(t*3+k));});
+  return {w:meadow(t)+owlSpot(),a:[B(lt,t,{x:260}),L(lt,t,{x:470,hops:[1.8],h:14})],top:O(lt,t,{x:OX,y:GY-65,wing:lt>.3&&lt<1.4?30:0}),
+  g:d,pops:pop('Hoo!',600,165,96,ORANGE,lt,.3,-3),cap:caption("Let's follow them!",lt,1.0)};});
+// 15: walking (the lights ahead)
+S.push((lt,t)=>({w:runway(lt,260,false),a:[B(lt,t,{x:420,hops:every(0,4,.5),h:22,d:.46}),L(lt,t,{x:640,hops:every(.1,4,.42),h:12,d:.4,wing:-5})],
+  g:dot(960+20*Math.sin(t*1.2),380,gl(t,0,3))+dot(1080,320+12*Math.sin(t*1.6),gl(t,1,3))+dot(1180,400,gl(t,2,3)),
+  pops:pop('Hop, hop!',330,165,96,TEAL,lt,.3,-3),cap:caption('Follow the lights!',lt,.8)}));
+// 16: surprise: the leaf pile rustles
+S.push((lt,t)=>{const wg=lt>.4?Math.sin(lt*14)*.04*Math.max(0,1-Math.abs(lt-1.6)/1.6):0;
+  return {z:1.3,cx:640,cy:440,w:woodsEdge()+`<g transform="translate(760,${GY}) scale(${1+wg},${1-wg}) translate(-760,${-GY})">${leafPile(760,GY+6,1,.9)}</g>`,
+  a:[B(lt,t,{x:280,ear:-10,eye:lt>.5?1:undefined}),L(lt,t,{x:480,hops:[.6],h:16,eye:lt>.5?1:undefined})],
+  pops:pop('Rustle, rustle!',640,165,90,ORANGE,lt,.4,-3),cap:caption('What is in the leaves?',lt,1.4)};});
+// 17: Hedgehog comes out of the leaves
+S.push((lt,t)=>{const hx=lerp(760,640,eout(prog(lt,.3,1.6)));
+  return {z:1.3,cx:640,cy:440,w:woodsEdge(),a:[B(lt,t,{x:280}),L(lt,t,{x:480,hops:[1.8],h:14})],
+  top:H(lt,t,{x:hx,flip:true,hops:[2.0],h:12})+leafPile(800,GY+6,1,.9),
+  pops:pop('Hello!',330,165,100,ORANGE,lt,1.6,-3),cap:caption('It is Hedgehog!',lt,2.0)};});
+// 18: close-up Hedgehog: not me!
+S.push((lt,t)=>({z:2.0,cx:600,cy:440,w:woodsEdge(),a:[L(lt,t,{x:480})],top:H(lt,t,{x:640,flip:true,hops:[.5,1.1],h:10,d:.4})+leafPile(800,GY+6,1,.9),
+  pops:qmarks(lt,330,250),cap:caption('Not me! I have no light.',lt,.6)}));
+// 19: I saw lights by the pond! (lights blink far off to the right)
+S.push((lt,t)=>({w:woodsEdge(),a:[B(lt,t,{x:280,ear:-8}),L(lt,t,{x:480,hops:[2.4],h:14})],top:H(lt,t,{x:640,hops:[.6],h:10})+leafPile(800,GY+6,1,.9),
+  g:dot(1235,420,gl(t,0,3))+dot(1250,350,gl(t,2,3)),pops:pop('The pond!',700,165,96,BLUE,lt,1.4,3),cap:caption('I saw lights by the pond!',lt,.5)}));
+// 20: to the pond (friends walk in from the left)
+S.push((lt,t)=>{const u=eout(prog(lt,0,2.4));
+  return {n:.4,w:pondPlace(t),a:[B(lt,t,{x:lerp(-260,140,u),hops:every(0,2.4,.5),h:20,d:.46}),H(lt,t,{x:lerp(-120,300,u),hops:every(0,2.4,.4),h:8,d:.35}),L(lt,t,{x:lerp(40,450,u),hops:every(.1,2.4,.42),h:12,d:.4})],
+  pops:pop('Shh...',900,165,96,PURPLE,lt,2.4,3),cap:caption('Here is the pond.',lt,.8)};});
+// pond actors
+const atPond=(lt,t,o={})=>[B(lt,t,Object.assign({x:140},o.b||{})),H(lt,t,Object.assign({x:300},o.h||{})),L(lt,t,Object.assign({x:450},o.l||{}))];
+// 21: surprise: many lights rise from the reeds
+S.push((lt,t)=>({n:.4,w:pondPlace(t),a:atPond(lt,t,{l:{eye:lt>1?1:undefined,hops:[1.4],h:12},b:{ear:-8}}),
+  g:reedLights(lt,t,prog(lt,.2,3)),pops:pop('Ooh!',330,165,100,YEL,lt,1.2,-3,NAVY),cap:caption('So many little lights!',lt,1.6)}));
+// 22: one light comes close to Lulu (close-up)
+S.push((lt,t)=>{const u=eio(prog(lt,.2,2.6)), x=lerp(760,560,u), y=lerp(300,400,u);
+  return {n:.4,z:2.0,cx:520,cy:400,w:pondPlace(t),a:[L(lt,t,{x:450,eye:lt>2.6?1:undefined})],
+  g:dot(x,y,1,lerp(.7,1,u)),pops:'',cap:caption('One light comes close...',lt,.5)};});
+// 23: the reveal: it has wings and a face!
+S.push((lt,t)=>{const v=prog(lt,.2,.6);
+  return {n:.4,z:2.4,cx:520,cy:400,w:pondPlace(t),a:[L(lt,t,{x:450,eye:1})],
+  g:dot(560,400,1-v)+(v>0?`<g opacity="${v.toFixed(2)}">${FF(635,372,t,0,{flip:true,s:.9})}</g>`:''),
+  pops:'',cap:caption('It has wings and a face!',lt,1.3)};});
+// 24: Hello! I am Little Firefly.
+S.push((lt,t)=>({n:.4,z:1.5,cx:440,cy:420,w:pondPlace(t),a:atPond(lt,t,{b:{hops:[1.6],h:14},h:{hops:[1.8],h:10}}),
+  g:FF(580,370,t,0,{flip:true,s:.9}),pops:pop('Hello!',900,170,100,YEL,lt,.4,3,NAVY),cap:caption('Hello! I am Little Firefly.',lt,1.0)}));
+// 25: the lights are fireflies!
+S.push((lt,t)=>{let f='';[[640,360],[780,300],[930,370],[1080,310]].forEach(([x,y],k)=>{f+=FF(x,y,t,k+1,{flip:true,s:.75});});
+  return {n:.4,w:pondPlace(t),a:atPond(lt,t,{l:{hops:[.5],h:22,eye:1,wing:30},b:{hops:[.4],h:20},h:{hops:[.6],h:12}}),
+  g:f,pops:pop('Fireflies!',640,165,96,YEL,lt,.3,-3,NAVY)+burst(lt,.4,420,140),cap:caption('The lights are fireflies!',lt,1.0)};});
+// 26: fact 1: fireflies are little bugs (big close-up, the light is off for a moment)
+S.push((lt,t)=>({n:.4,w:pondPlace(t),g:FF(760,360,t,0,{s:2.2,glow:lt<1.2?.15:prog(lt,1.2,1.6)}),
+  pops:pop('A little bug!',360,165,88,GREEN,lt,.5,-3),cap:caption('Fireflies are little bugs.',lt,.8)}));
+// 27: fact 2: we make our own light (glow pulses, sparkles)
+S.push((lt,t)=>({n:.4,w:pondPlace(t),g:FF(760,360,t,0,{s:2.2,glow:.6+.4*Math.sin(lt*3)})+burst(lt,.6,708,378)+burst(lt,2.2,708,378),
+  pops:pop('Glow!',360,165,100,YEL,lt,.5,-3,NAVY),cap:caption('We make our own light!',lt,.8)}));
+// 28: fact 3: we blink to talk to friends (three fireflies blink in turn)
+S.push((lt,t)=>{let f='';[[400,380],[700,320],[1000,390]].forEach(([x,y],k)=>{const on=((lt*1.2-k*.4)%1.2+1.2)%1.2<.5;f+=FF(x,y,t,k,{s:1.3,flip:k==2,glow:on?1:.1});});
+  return {n:.45,w:pondPlace(t),g:f,pops:pop('Blink, blink!',640,165,92,YEL,lt,.4,-3,NAVY),cap:caption('We blink to talk to friends.',lt,.9)};});
+// 29: can we play, too? yes!
+S.push((lt,t)=>({n:.45,w:pondPlace(t),a:atPond(lt,t,{l:{hops:[.5],h:12}}),
+  g:FF(620,360,t,0,{flip:true,s:.9})+FF(820,300,t,1,{flip:true,s:.75})+FF(980,370,t,2,{flip:true,s:.75}),
+  pops:pop('Yes!',780,165,100,YEL,lt,2.2,3,NAVY),cap:caption('Can we play, too?',lt,.6)}));
+// 30: the blink-and-hop game: when the fireflies blink, Lulu hops
+const BL=[.5,1.6,2.7];
+S.push((lt,t)=>{const on=BL.some(b=>lt>=b&&lt<b+.55);
+  let f='';[[640,400],[820,350],[980,420]].forEach(([x,y],k)=>{f+=FF(x,y,t,k,{flip:true,s:.8,glow:on?1:.12});});
+  return {n:.45,z:1.3,cx:560,cy:430,w:pondPlace(t),a:[L(lt,t,{x:450,hops:BL,h:34,eye:on?.12:1})],
+  g:f,pops:(on?pop('Blink!',330,165,100,YEL,lt,0,-3,NAVY):'')+pop('Hop!',960,170,100,PINK,lt,.65,3),cap:caption('Blink and hop!',lt,.4)};});
+// 31: a glowing dance: the fireflies circle round the friends
+S.push((lt,t)=>{let f='';for(let k=0;k<6;k++){const a=lt*.9+k*Math.PI/3;f+=FF(300+330*Math.cos(a),250+40*Math.sin(a),t,k,{flip:Math.sin(a)>0,s:.7});}
+  return {n:.45,w:pondPlace(t)+hearts(lt,1.6,240,300),a:atPond(lt,t,{b:{hops:every(.3,3.8,.9),h:16},h:{hops:every(.5,3.8,.9),h:12},l:{hops:every(.7,3.8,.9),h:16}}),
+  g:f,pops:pop('Hooray!',900,165,100,ORANGE,lt,.4,3),cap:caption('A glowing dance!',lt,.8)};});
+// 32: the answer: what was the little light? A firefly!
+S.push((lt,t)=>({n:.5,z:1.6,cx:520,cy:400,w:pondPlace(t),a:[H(lt,t,{x:300}),L(lt,t,{x:450,hops:[1.4],h:14})],
+  g:FF(590,360,t,0,{flip:true,s:.9})+burst(lt,1.4,590,360),
+  pops:pop('A firefly!',900,170,96,YEL,lt,1.4,3,NAVY),cap:caption('What was the little light?',lt,.3)}));
+// 33: bye-bye Hedgehog (he goes for his night walk)
+S.push((lt,t)=>{const u=eio(prog(lt,.8,3.8));
+  return {n:lerp(.5,.6,prog(lt,0,4)),w:pondPlace(t),a:[B(lt,t,{x:640,flip:true,ear:6*Math.sin(lt*5)}),L(lt,t,{x:450,flip:true,wave:lt>.4&&lt<3}),H(lt,t,{x:lerp(300,-160,u),flip:true,hops:every(.8,3.8,.35),h:6,d:.3})],
+  g:FF(860,280,t,0,{flip:true,s:.8}),pops:pop('Bye-bye!',900,165,96,PINK,lt,.4,3),cap:caption('Bye-bye, Hedgehog!',lt,.8)};});
+// 34: the fireflies light the way home (lullaby)
+S.push((lt,t)=>{const n=lerp(.6,.8,prog(lt,0,4));let f='';for(let k=0;k<6;k++){const x=((k*260-lt*120)%1560+1560)%1560-140;f+=FF(x,270+14*Math.sin(k*2.1),t,k,{s:.6});}
+  return {n,o:{noMoon:true},w:runway(lt,120,false),a:[B(lt,t,{x:440,hops:every(0,4,.8),h:14,d:.5}),L(lt,t,{x:640,hops:every(.2,4,.8),h:8,d:.5,wing:-5})],
+  g:f,pops:'',cap:caption('The fireflies light the way.',lt,.5)};});
+// home: under the big tree
+function home(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return {w:tree(880,GY,1),a:[B(lt,t,{x:400,eye:asleep?.12:.6,sy:asleep?br(1):1}),L(lt,t,{x:560,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})],
+    top:cosyBlanket(480,GY+20,330,52,u,'#8FB8FF','#FFFFFF')};
+}
+// 35: snuggle in; Little Firefly rests on the grass and glows softly
+S.push((lt,t)=>{const n=lerp(.8,.95,prog(lt,0,4)), u=eio(prog(lt,.4,2.2));
+  return Object.assign(home(lt,t,lt>3,u),{n,moon:true,g:FF(720,GY-30,t,0,{flip:true,s:.7,still:true,flap:0,glow:.6+.3*Math.sin(lt*1.5)}),pops:'',cap:caption('Good night, Little Firefly.',lt,.3)});});
+// 36: Lulu and Bunny asleep, soft lights in the dark
+S.push((lt,t)=>{let d='';[[760,380],[980,300],[1180,420]].forEach(([x,y],k)=>{d+=dot(x+10*Math.sin(t*.8+k),y,(.5+.4*Math.sin(t*1.2+k*2))*.8,.8);});
+  return Object.assign(home(lt,t,true),{n:1,moon:true,z:1.4,cx:520,cy:420,g:FF(720,GY-30,t,0,{flip:true,s:.7,still:true,flap:0,eye:.12,glow:.5+.3*Math.sin(lt*1.2)})+d,pops:zzz(lt,780,300,.6),cap:caption('Sleep tight, Lulu and Bunny.',lt,.3)});});
+// 37: the end
+S.push((lt,t)=>Object.assign(home(lt,t,true),{n:1,moon:true,g:FF(720,GY-30,t,0,{flip:true,s:.7,still:true,flap:0,eye:.12,glow:.5+.3*Math.sin(lt*1.2)}),pops:zzz(lt,620,330,.2)+pop('The End',360,160,112,GOLD,lt,.6,-3,NAVY),cap:''}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n!=null?r.n:EVE, o=Object.assign({noFlowers:true,noClouds:true,noSun:true,noMoon:!r.moon},r.o||{});
+  let world=bg(t,n,r.behind||'',o)+(r.w||'')+(r.a||[]).join('')+(r.top||'')+nightTint(n)+(r.g||'');
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  const t=0.7;
+  let s=bg(t,EVE,moon(1150,150),{noFlowers:true,noClouds:true,noSun:true,noMoon:true})+meadow(t);
+  s+=B(0,0,{x:760,eye:1,ear:-8})+L(0,0,{x:980,eye:1,wing:30,flip:true})+nightTint(EVE);
+  s+=FF(840,330,t,0,{s:1.1,glow:1,eye:1})+dot(640,420,.9)+dot(1010,250,.8);
+  s+=label(LULU+' and the',330,140,80,PINK,-2);
+  s+=label('Little',330,250,110,YEL,-2,NAVY);
+  s+=label('Lights',330,365,110,YEL,-2,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
