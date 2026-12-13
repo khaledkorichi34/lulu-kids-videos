@@ -1,0 +1,130 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script src="../../toolkit/rhymes.js"></script>
+<script>
+/* Episode 170 - London Bridge Is Falling Down at the beach (sing-along). Lulu builds a little bridge of
+   sand bricks over a tide pool. Each top brick has a seashell pressed into it. On "my fair lady" the top
+   bricks tumble softly onto the sand, and they hop back up again. Verse 2: Crab scuttles in.
+   Verse 3: the little Turtle joins and a sailboat glides by. Ending: built again, hooray! */
+const BPM=112, START=5.0;
+const LINES=rhymeTimes(RHYMES.london,START,3,4,BPM);
+const END=rhymeEnd(LINES);
+const DUR=66, SC=[0,DUR];
+const SPB=60/BPM;
+const V2=LINES[4].t0, V3=LINES[8].t0;
+
+// sand brick: same footprint as woodBlock (76 x 42, origin at the bottom centre)
+function sandBrick(x,y,rot=0,s=1,col='#EBC98A',shell=null){
+  const dk=mix(col,'#8A5A2B',.25);
+  return `<g transform="translate(${x},${y-21*s}) rotate(${rot}) scale(${s})">
+  <rect x="-38" y="-21" width="76" height="42" rx="9" fill="${dk}"/>
+  <rect x="-38" y="-21" width="76" height="36" rx="9" fill="${col}"/>
+  <circle cx="-24" cy="-8" r="2.6" fill="${dk}"/><circle cx="22" cy="4" r="2.4" fill="${dk}"/><circle cx="-6" cy="7" r="2" fill="${dk}"/>
+  ${shell?seashell(4,8,.27,shell,0):''}</g>`;
+}
+const SANDS=['#EBC98A','#DDB777'];
+const PX=[526,754];
+const PIL=[];PX.forEach((x,i)=>{for(let r=0;r<3;r++)PIL.push([x,520-42*r,SANDS[(r+i)%2]]);});
+const TOPY=394, TOP=[526,602,678,754], SHELL=['#FFB4C2','#D9C2FF','#A8E6CF','#FFD7A0'];
+// where each top brick lands: [x, ground y, tilt] (on the sand, never in the tide pool)
+const LAND=[[420,520,-12],[490,586,8],[800,586,-10],[880,520,14]];
+const FALL=[3,7,11].map(i=>LINES[i].words[3].t0);
+const BUILD=[FALL[0]+1.6,FALL[1]+1.6,END+.3];
+
+function topBrick(t,k){
+  const x0=TOP[k], y0=TOPY, [x1,y1,r1]=LAND[k];
+  let x=x0,y=y0,r=0;
+  for(let v=0;v<3;v++){
+    const tf=FALL[v]+k*.08, tb=BUILD[v]+k*.3;
+    if(t>=tf&&t<tb){
+      const u=prog(t,tf,tf+.55);
+      x=lerp(x0,x1,eout(u)); y=lerp(y0,y1,u*u)-30*Math.sin(Math.PI*u); r=r1*u;
+      const q=t-(tf+.55); if(q>0)y-=12*Math.abs(Math.sin(q*9))*Math.exp(-q*6);
+    }else if(t>=tb&&t<tb+.5){
+      const u=eio(prog(t,tb,tb+.5));
+      x=lerp(x1,x0,u); y=lerp(y1,y0,u)-60*Math.sin(Math.PI*u); r=r1*(1-u);
+    }
+  }
+  return sandBrick(x.toFixed(1),y.toFixed(1),r,1,'#F3D9A4',SHELL[k]);
+}
+
+// beach: sky, sea with little waves, sand
+function beach(t,o={}){
+  let s=`<defs>${skyGrad('bsky','#5EC2FF','#DDF5FF')}</defs><rect width="1280" height="720" fill="url(#bsky)"/>`;
+  if(!o.noSun) s+=sun(t,1150,100);
+  if(!o.thumb) s+=cloud(190+12*Math.sin(t*.3),90,.85,1);
+  s+=`<rect y="372" width="1280" height="120" fill="#1F74C4"/><rect y="372" width="1280" height="14" fill="#4E9EE0"/>`;
+  s+=waves(250,412,300,t*.8)+waves(1000,436,260,t*.9);
+  if(o.boat!=null) s+=o.boat;
+  s+=`<path d="M0,480 Q320,458 640,476 T1280,468 L1280,720 L0,720Z" fill="#F7E2B0"/>`;
+  s+=`<path d="M0,488 Q320,466 640,484 T1280,476" stroke="#fff" stroke-width="7" fill="none" opacity=".7"/>`;
+  s+=`<path d="M0,590 Q400,560 800,586 T1280,575 L1280,720 L0,720Z" fill="#EFD39A"/>`;
+  if(!o.thumb) s+=seashell(1215,600,.38,'#FFB4C2',8)+seashell(60,592,.34,'#D9C2FF',-8);
+  return s;
+}
+const pool=()=>puddle(640,548,92);
+
+function render(t){
+  const p=t<END+.5?beatPulse(LINES,t):0;
+  const sway=t>START-.5&&t<END+.4?Math.sin(2*Math.PI*(t-START)/(2*SPB)):0;
+  let props='',chars='',pops='',cap='';
+
+  // verse 3: a sailboat glides slowly across the sea
+  let boat='';
+  if(t>V3-2){const u=prog(t,V3-2,DUR);
+    boat=`<g opacity="${prog(t,V3-2,V3-.8).toFixed(2)}">`+place(lerp(380,860,u).toFixed(1),404+3*Math.sin(t*1.8),sailboat({rock:2*Math.sin(t*1.3)}),{s:.34})+`</g>`;}
+
+  const standing=!FALL.some((f,v)=>t>=f&&t<BUILD[v]+1.4);
+  const wob=standing?1.4*sway:0;
+  let br='';
+  PIL.forEach(([x,y,c])=>br+=sandBrick(x,y,0,1,c));
+  props+=pool()+shadow(526,524,74)+shadow(754,524,74)+`<g transform="rotate(${wob.toFixed(2)} 640 520)">${br}</g>`;
+  for(let k=0;k<4;k++)props+=topBrick(t,k);
+
+  const hop=v=>{const q=t-FALL[v];return q>0&&q<.6?40*Math.sin(Math.PI*q/.6):0;};
+  const h=hop(0)+hop(1)+hop(2);
+  const cheer=t>END+2.0?Math.abs(Math.sin((t-END-2.0)*4.5))*24*(1-prog(t,DUR-2.6,DUR-1.6)):0;
+  // verse 3: Turtle walks in on the far left (behind Lulu), facing right
+  const g3=t>V3-2.6?prog(t,V3-2.6,V3-.6):0;
+  if(g3>0){
+    const x=lerp(-160,110,eout(g3)), walking=g3<1;
+    chars+=shadow(x+10,522,62)+place(x,520-4*p-h*.4-cheer*.6,turtle({eye:blink(t,1.9),step:walking?t*8:0}),{s:.62,rot:-1.5*sway});
+  }
+  // Lulu on the left
+  chars+=shadow(300,522,62)+place(300,520-7*p-h-cheer,duck({eye:blink(t,0),wing:14+12*sway}),{s:.95,rot:4*sway});
+  // verse 2: Crab scuttles in from the right
+  const g2=t>V2-2.4?prog(t,V2-2.4,V2-.6):0;
+  if(g2>0){
+    const x=lerp(1400,1040,eout(g2)), walking=g2<1;
+    chars+=shadow(x,524,60)+place(x,520-6*p-h*.8-cheer,crab({eye:blink(t,.7),claw:.5+.5*sway,step:walking?t*14:0}),{s:.78,rot:-3*sway});
+  }
+
+  BUILD.forEach(b=>{const q=t-(b+1.5);if(q>0&&q<1.2){const o=1-q/1.2;
+    pops+=sparkle(480,330-30*q,1.1,o)+sparkle(800,320-30*q,1,o)+sparkle(640,290-30*q,.8,o);}});
+
+  const to=1-prog(t,3.7,4.3);
+  if(to>0)pops+=`<g opacity="${to}">`+pop('London Bridge',640,150,92,'#FF5D8F',t,.4,-2,'#fff')+pop('Is Falling Down',640,262,78,'#7B5CFF',t,1.0,2,'#fff')+`</g>`;
+  [0,1].forEach(v=>{const a=FALL[v]+1.2,o=1-prog(t,a+2.6,a+3.0);if(t>a&&o>0)pops+=`<g opacity="${o}">`+pop('Build it up!',640,165,84,'#19B8A6',t-a,0,-2)+`</g>`;});
+  cap=t<END+1.2?karaoke(LINES,t,'#1F74C4'):caption('We built it again!',t-END,2.0);
+  if(t>END+2.2)pops+=pop('Hooray!',640,165,96,'#FF9F1C',t-END,2.2,-3);
+
+  svg.innerHTML=beach(t,{boat})+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=beach(0,{noSun:true,thumb:true,boat:place(1080,404,sailboat({}),{s:.34})});
+  let br='';PIL.forEach(([x,y,c])=>br+=sandBrick(x,y,0,1,c));TOP.forEach((x,k)=>br+=sandBrick(x,TOPY,0,1,'#F3D9A4',SHELL[k]));
+  s+=`<g transform="translate(800,660) scale(1.3) translate(-640,-520)">${pool()}${shadow(526,524,74)}${shadow(754,524,74)}${br}</g>`;
+  s+=shadow(1160,664,64)+place(1160,660,crab({claw:.8}),{s:.9});
+  s+=cloud(1150,80,.7,1)+seashell(470,690,.45,'#D9C2FF',-8);
+  s+=shadow(250,662,140)+place(240,658,duck({wing:20}),{s:1.9});
+  s+=label('London Bridge',640,180,118,'#FF5D8F',-3)+label('at the Beach',760,292,80,'#1F74C4',-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
