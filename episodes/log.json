@@ -3354,5 +3354,23 @@
     "published": "2026-12-13",
     "long": true,
     "duration": 152
+  },
+  {
+    "number": 172,
+    "slug": "more-shapes-pentagon-hexagon",
+    "format": "learning",
+    "ages": "3-7",
+    "title": "New Shapes with Lulu: Pentagon and Hexagon | Learn Shapes for Kids",
+    "topic": "New shapes, counting sides and points: pentagon (count 5 sides with number badges; a little house with a triangle roof is a pentagon), hexagon (count 6 sides; honeycomb cells are hexagons, a line traces one cell), semicircle (a dashed line shows the missing half, it is half a circle; a watermelon slice), crescent (count its 2 points, evening sky; the moon can be a crescent); recap of all four shapes",
+    "cast": [
+      "duck",
+      "littleHouse",
+      "honeycomb",
+      "watermelon",
+      "moonPhase"
+    ],
+    "videoId": "RYp4E68Du9Y",
+    "tiktokPostId": 467238838,
+    "published": "2026-12-14"
   }
 ]

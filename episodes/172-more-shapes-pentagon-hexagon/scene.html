@@ -1,0 +1,167 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 172 - New Shapes with Lulu: pentagon, hexagon, semicircle, crescent.
+   Each scene: the shape name pops in, a flat shape appears on the left, its sides (or points)
+   are counted with number badges, then a thing with that shape appears on the right and a
+   coloured line traces its outline: a little house (pentagon), honeycomb (hexagon),
+   a watermelon slice (semicircle), the moon (crescent). Ending: all four shapes in a row. */
+// TIMING-START
+const SC=[0,5,13,21,29,37,45];
+const DUR=SC[SC.length-1];
+// TIMING-END
+const INK='#2D2A6E', ORG='#FF9F1C', PINK='#FF5D8F', TEAL='#19B8A6';
+const SH=[
+  {name:'pentagon',   col:'#FF5D8F', n:5, cap2:'It has five sides!',   cap3:'The house is a pentagon!'},
+  {name:'hexagon',    col:'#F5A623', n:6, cap2:'It has six sides!',    cap3:'Honeycomb has hexagons!'},
+  {name:'semicircle', col:'#19B8A6', n:0, cap2:'It is half a circle!', cap3:'This slice is a semicircle!'},
+  {name:'crescent',   col:'#7B5CFF', n:2, cap2:'It has two points!',   cap3:'The moon can be a crescent!'}
+];
+const Wc=s=>s[0].toUpperCase()+s.slice(1);
+const SX=420, SY=345, SR=90;   // the flat shape on the left
+
+function polyPts(n,r,a0){const p=[];for(let k=0;k<n;k++){const a=(a0+k*360/n)*Math.PI/180;p.push([r*Math.cos(a),r*Math.sin(a)]);}return p;}
+const ptsPath=p=>p.map((q,k)=>(k?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+' Z';
+function crescentPath(r){const rx=(r*.5).toFixed(1);return `M0,${-r} A${r},${r} 0 0 1 0,${r} A${rx},${r} 0 0 0 0,${-r} Z`;}
+// shape outline centred on (0,0), size r
+function shapePath(name,r){
+  if(name==='pentagon')return ptsPath(polyPts(5,r,-90));
+  if(name==='hexagon')return ptsPath(polyPts(6,r,0));
+  if(name==='semicircle')return `M${-r},${r*.42} A${r},${r} 0 0 1 ${r},${r*.42} Z`;
+  return crescentPath(r);
+}
+function flatShape(name,x,y,r,col,g=1,rot=0){
+  if(g<=0)return '';
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${g})">
+  <path d="${shapePath(name,r)}" fill="${mix(col,'#000000',.15)}" transform="translate(0,6)"/>
+  <path d="${shapePath(name,r)}" fill="${col}" stroke-linejoin="round"/>
+  ${name==='crescent'?'':`<path d="${shapePath(name,r*.42)}" fill="#fff" opacity=".22" transform="translate(${-r*.22},${-r*.25})"/>`}</g>`;
+}
+function trace(d,x,y,col,u){
+  if(u<=0)return '';
+  return `<g transform="translate(${x},${y})"><path d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="${1-u}" opacity=".9"/>
+  <path d="${d}" pathLength="1" fill="none" stroke="${col}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="${1-u}"/></g>`;
+}
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0,t0+.3);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="26" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="34" fill="${INK}">${k+1}</text></g>`;
+}
+// count the sides of a polygon: each side lights up white and a badge pops beside it
+function countSides(S,lt){
+  let s='';
+  if(S.name==='crescent'){
+    [[-1],[1]].forEach(([d],k)=>{const t0=1.0+k*.4;if(lt>t0)s+=badge(SX-48,SY+d*(SR-14),k,S.col,lt,t0);});
+    return s;
+  }
+  const p=S.name==='pentagon'?polyPts(5,SR,-90):polyPts(6,SR,0);
+  for(let k=0;k<S.n;k++){
+    const t0=1.0+k*.4;if(lt<t0)continue;
+    const a=p[k],b=p[(k+1)%S.n],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,L=Math.hypot(mx,my);
+    const glow=1-.6*prog(lt,t0+.3,t0+1.2);
+    s+=`<line x1="${SX+a[0]}" y1="${SY+a[1]}" x2="${SX+b[0]}" y2="${SY+b[1]}" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="${glow}"/>`;
+    s+=badge(SX+mx/L*(L+38),SY+my/L*(L+38),k,S.col,lt,t0);
+  }
+  return s;
+}
+// little house: square walls with a triangle roof on top (together a pentagon), origin at its feet
+function littleHouse(x,y,s=1){
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <rect x="-100" y="-150" width="200" height="150" fill="#FFE3B3"/>
+  <path d="M-100,-150 L0,-250 L100,-150 Z" fill="#E8506F"/>
+  <path d="M0,-250 L100,-150 L0,-150 Z" fill="#D0405F"/>
+  <rect x="-30" y="-92" width="60" height="92" rx="30" ry="30" fill="#8B5A2B"/><rect x="-30" y="-62" width="60" height="62" fill="#8B5A2B"/>
+  <circle cx="16" cy="-44" r="5" fill="#FFD23F"/>
+  <rect x="-84" y="-122" width="42" height="42" rx="6" fill="#7FC8F8"/><path d="M-63,-122 V-80 M-84,-101 H-42" stroke="#fff" stroke-width="4"/>
+  <rect x="42" y="-122" width="42" height="42" rx="6" fill="#7FC8F8"/><path d="M63,-122 V-80 M42,-101 H84" stroke="#fff" stroke-width="4"/>
+  <circle cx="0" cy="-192" r="17" fill="#FFF3D6"/><circle cx="0" cy="-192" r="11" fill="#7FC8F8"/></g>`;
+}
+const TX=860;
+function thingOf(k,lt,g){
+  const S=SH[k];
+  if(g<=0)return {art:'',cx:TX,cy:0,d:''};
+  const grow=(y,a)=>`<g transform="translate(${TX},${y}) scale(${g}) translate(${-TX},${-y})">${a}</g>`;
+  if(S.name==='pentagon')return {art:grow(520,shadow(TX,522,120)+littleHouse(TX,520,1)),cx:TX,cy:520,d:`M0,-266 L114,-152 L114,10 L-114,10 L-114,-152 Z`};
+  if(S.name==='hexagon'){const s=1.4,r=(34+4)*s+8;return {art:grow(390,honeycomb(TX,390,s,clamp((lt-4.8)/1.6))),cx:TX,cy:390,d:ptsPath(polyPts(6,r,0))};}
+  if(S.name==='semicircle')return {art:grow(520,shadow(TX,522,140)+watermelon(TX,518,1.1)),cx:TX,cy:518,d:`M-157,12 A157,157 0 0 1 157,12 Z`};
+  return {art:grow(300,moonPhase(TX,300,115,.25,{dark:'none',glow:1,id:'mc'})),cx:TX,cy:300,d:crescentPath(130)};
+}
+function lulu(x,t,j,wing=0,s=.85,flip=false){
+  return shadow(x,522,50,-j.y)+place(x,520+j.y,duck({eye:blink(t,.3),wing}),{s,sx:j.sx,sy:j.sy,flip});
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<8;k++){const q=lt-(t0+k*.45);if(q>0){const y=600-q*110,x=[70,1210,170,1110,60,1220][k%6]+12*Math.sin(q*2+k),o=clamp((y-330)/120)*clamp(q*3)*.9;
+    if(y>330)s+=heart(x,y,1+(k%3)*.25,[PINK,ORG,'#FFFFFF'][k%3],o);}}
+  return s;
+}
+const flap=(lt,a)=>lt>a?28*Math.abs(Math.sin(lt*10)):0;
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',o={},night=0;
+  if(i===0){
+    o={noClouds:true,noSun:true};
+    const j=jumps(lt,[1.6,2.6],.6,26);
+    const b=Math.sin(lt*2)*6;
+    props=flatShape('pentagon',820,450+b,55,SH[0].col,back(prog(lt,1.0,1.4)))+flatShape('hexagon',990,450-b,55,SH[1].col,back(prog(lt,1.4,1.8)));
+    chars=lulu(560,t,j,flap(lt,1.5),1.0);
+    pops=pop('New Shapes with',640,128,78,INK,lt,.3)+pop(LULU,640,250,130,PINK,lt,.7,-3);
+    cap=caption("Let's count the sides!",lt,1.6);
+  }else if(i<=SH.length){
+    const k=i-1, S=SH[k];
+    o={noClouds:true};
+    if(S.name==='crescent'){o.noSun=true;o.noMoon=true;night=.55;}
+    const g1=back(prog(lt,.5,.9));
+    props+=flatShape(S.name,SX,SY,SR,S.col,g1,0);
+    if(S.name==='semicircle'){
+      // the missing half of the circle draws itself as a dashed line, then fades
+      const op=prog(lt,1.0,1.8)*(1-prog(lt,3.8,4.4));
+      if(op>0)props+=`<path d="M${SX+SR},${SY+SR*.42} A${SR},${SR} 0 1 1 ${SX-SR},${SY+SR*.42}" fill="none" stroke="${S.col}" stroke-width="7" stroke-dasharray="16 14" opacity="${op}" stroke-linecap="round"/>`;
+    }else if(lt<5.2)props+=countSides(S,lt);
+    else props+=`<g opacity="${1-prog(lt,5.2,5.6)}">${countSides(S,lt)}</g>`;
+    const g2=back(prog(lt,4.4,4.85));
+    const th=thingOf(k,lt,g2);
+    props+=th.art;
+    if(lt>4.5&&lt<5.2)props+=sparkle(TX+120,240,.7,1-prog(lt,4.5,5.2));
+    props+=trace(th.d,th.cx,th.cy,S.name==='hexagon'?'#E8506F':S.col,eio(prog(lt,5.1,6.0)));
+    const j=jumps(lt,[6.3,7.1],.55,24);
+    chars=lulu(150,t,j,flap(lt,6.2));
+    pops=pop(Wc(S.name),640,165,120,S.col,lt,.3,-2);
+    cap=lt<3.2?caption(`This is a ${S.name}.`,lt,.4):lt<5.7?caption(S.cap2,lt,3.2):caption(S.cap3,lt,5.7);
+  }else{
+    o={noClouds:true};
+    const XS=[220,500,780,1060];
+    props+=hearts(lt,4.2);
+    SH.forEach((S,k)=>{
+      const t0=.4+k*.6, g=back(prog(lt,t0,t0+.4));
+      const bob=lt>t0+.5?jumps(lt,[4.6+k*.12],.5,18).y:0;
+      props+=flatShape(S.name,XS[k],270+bob,62,S.col,g,0);
+      if(g>0)props+=label(Wc(S.name),XS[k],385,40,INK);
+    });
+    const j=jumps(lt,[4.4,5.3],.55,22);
+    chars=lulu(640,t,j,flap(lt,4.3),.55);
+    pops=pop('Well done!',640,150,100,ORG,lt,3.6,-3);
+    cap=caption('Shapes are fun!',lt,.4);
+  }
+  svg.innerHTML=bg(t,night,'',o)+props+chars+nightTint(night)+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=`<defs>${skyGrad('g','#4DB9FF','#DDF5FF')}${CLIP}</defs><rect width="1280" height="720" fill="url(#g)"/>`;
+  s+=`<path d="M0,500 Q300,410 640,480 T1280,470 L1280,720 L0,720Z" fill="#9ADB6F"/>`;
+  s+=`<path d="M0,580 Q380,510 760,565 T1280,550 L1280,720 L0,720Z" fill="#6CC24A"/>`;
+  s+=shadow(190,662,120)+place(190,658,duck({wing:24}),{s:1.6});
+  s+=flatShape('pentagon',470,560,80,SH[0].col);
+  s+=flatShape('hexagon',720,560,80,SH[1].col);
+  s+=flatShape('semicircle',960,580,90,SH[2].col);
+  s+=flatShape('crescent',1140,540,80,SH[3].col);
+  s+=label('New Shapes with',640,150,84,INK,-2)+label(LULU,640,290,130,PINK,3);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

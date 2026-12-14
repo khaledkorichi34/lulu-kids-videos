@@ -1,0 +1,22 @@
+{
+  "number": 172,
+  "slug": "more-shapes-pentagon-hexagon",
+  "format": "learning",
+  "ages": "3-7",
+  "title": "New Shapes with Lulu: Pentagon and Hexagon | Learn Shapes for Kids",
+  "description": "Lulu the little duck meets four new shapes: a pentagon, a hexagon, a semicircle and a crescent.\nCount the sides together, then find each shape in a little house, a honeycomb, a watermelon slice and the moon.\nA gentle shapes video for children aged 3 to 7.",
+  "duration": 45,
+  "seed": 172,
+  "lullaby_from": null,
+  "sfx": [
+    {"t": 1.0, "type": "sparkle"},
+    {"t": 5.5, "type": "pop"}, {"t": 6.0, "type": "pop"}, {"t": 6.4, "type": "pop"}, {"t": 6.8, "type": "pop"}, {"t": 7.2, "type": "pop"}, {"t": 7.6, "type": "pop"},
+    {"t": 9.5, "type": "sparkle"}, {"t": 11.0, "type": "ding"},
+    {"t": 13.5, "type": "pop"}, {"t": 14.0, "type": "pop"}, {"t": 14.4, "type": "pop"}, {"t": 14.8, "type": "pop"}, {"t": 15.2, "type": "pop"}, {"t": 15.6, "type": "pop"}, {"t": 16.0, "type": "pop"},
+    {"t": 17.5, "type": "sparkle"}, {"t": 19.0, "type": "ding"},
+    {"t": 21.5, "type": "pop"}, {"t": 27.0, "type": "ding"},
+    {"t": 29.5, "type": "pop"}, {"t": 30.0, "type": "pop"}, {"t": 30.4, "type": "pop"}, {"t": 35.0, "type": "ding"},
+    {"t": 41.6, "type": "boing_high"}
+  ],
+  "check_times": [3, 7.0, 7.8, 9.0, 10.5, 12.0, 15.0, 16.2, 17.2, 18.5, 20.0, 23.0, 25.5, 27.5, 28.5, 31.0, 33.0, 35.5, 36.5, 39.0, 41.6, 44.0]
+}
