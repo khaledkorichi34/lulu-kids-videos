@@ -2955,3 +2955,22 @@ function woodChips(x,y,u){
     s+=`<rect x="${(px-6).toFixed(1)}" y="${(py-3).toFixed(1)}" width="12" height="6" rx="2" fill="${k%2?'#E3C08F':'#C99A62'}" opacity="${(1-q*q).toFixed(2)}" transform="rotate(${r.toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`;}
   return s;
 }
+
+/* ---------- little farm barn (episode 173) ---------- */
+// barn(x,y,s,g): small red barn seen from the front, origin at the bottom centre (about 260 wide and
+// 290 tall at s=1, roof peak at y-290). g = 0..1 how brightly the round loft window glows (warm light).
+function barn(x,y,s=1,g=0){
+  g=clamp(g);
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <defs><radialGradient id="barnGlow"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".6"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient></defs>
+  <path d="M-130,0 L-130,-170 L0,-268 L130,-170 L130,0 Z" fill="#D9443A"/>
+  <path d="M0,-268 L130,-170 L130,0 L60,0 L60,-200 Z" fill="#C23A32"/>
+  <path d="M-148,-160 L0,-290 L148,-160" stroke="#F4EDE2" stroke-width="20" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="0" cy="-196" r="${60+20*g}" fill="url(#barnGlow)" opacity="${g}"/>
+  <circle cx="0" cy="-196" r="27" fill="#F4EDE2"/>
+  <circle cx="0" cy="-196" r="20" fill="${mix('#6B3A2E','#FFE680',g)}"/>
+  <rect x="-62" y="-120" width="124" height="120" rx="6" fill="#F4EDE2"/>
+  <rect x="-52" y="-110" width="50" height="110" fill="#B5352E"/><rect x="2" y="-110" width="50" height="110" fill="#B5352E"/>
+  <path d="M-52,-110 L-2,0 M-2,-110 L-52,0 M2,-110 L52,0 M52,-110 L2,0" stroke="#F4EDE2" stroke-width="8"/>
+  </g>`;
+}
