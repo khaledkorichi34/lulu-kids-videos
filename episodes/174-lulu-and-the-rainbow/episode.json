@@ -1,0 +1,276 @@
+{
+  "number": 174,
+  "slug": "lulu-and-the-rainbow",
+  "format": "story",
+  "ages": "3-6",
+  "long": true,
+  "title": "Lulu and the Rainbow | Bedtime Story for Kids",
+  "description": "The rain stops and colours fill the sky. Who painted the sky?\nLulu, Bunny, Bird and Frog try to reach the rainbow, and Little Turtle tells them that sunshine and raindrops make a rainbow.\nLulu and Frog make little rainbows in the sunshine, then everyone goes home to sleep.\nA calm bedtime story for children aged 3 to 6.",
+  "duration": 152,
+  "seed": 174,
+  "lullaby_from": 136.0,
+  "sfx": [
+    {
+      "t": 0.6,
+      "type": "sparkle"
+    },
+    {
+      "t": 1.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 2.5,
+      "type": "sparkle"
+    },
+    {
+      "t": 4.8,
+      "type": "ding"
+    },
+    {
+      "t": 8.0,
+      "type": "boing_low"
+    },
+    {
+      "t": 8.6,
+      "type": "boing_low"
+    },
+    {
+      "t": 9.2,
+      "type": "boing_low"
+    },
+    {
+      "t": 13.3,
+      "type": "boing_high"
+    },
+    {
+      "t": 20.2,
+      "type": "pop"
+    },
+    {
+      "t": 21.3,
+      "type": "pop"
+    },
+    {
+      "t": 22.6,
+      "type": "boing_low"
+    },
+    {
+      "t": 23.1,
+      "type": "boing_low"
+    },
+    {
+      "t": 30.0,
+      "type": "buzz"
+    },
+    {
+      "t": 34.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 36.6,
+      "type": "boing_low"
+    },
+    {
+      "t": 37.4,
+      "type": "boing_low"
+    },
+    {
+      "t": 44.8,
+      "type": "boing_high"
+    },
+    {
+      "t": 45.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 52.0,
+      "type": "pop"
+    },
+    {
+      "t": 53.0,
+      "type": "boing_low"
+    },
+    {
+      "t": 55.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 57.3,
+      "type": "pop"
+    },
+    {
+      "t": 58.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 58.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 66.3,
+      "type": "ding"
+    },
+    {
+      "t": 72.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 84.8,
+      "type": "pop"
+    },
+    {
+      "t": 86.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 86.8,
+      "type": "boing_high"
+    },
+    {
+      "t": 93.3,
+      "type": "sparkle"
+    },
+    {
+      "t": 95.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 99.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 100.8,
+      "type": "boing_low"
+    },
+    {
+      "t": 101.0,
+      "type": "boing_high"
+    },
+    {
+      "t": 101.2,
+      "type": "boing_low"
+    },
+    {
+      "t": 101.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 105.8,
+      "type": "pop"
+    },
+    {
+      "t": 109.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 109.4,
+      "type": "ding"
+    },
+    {
+      "t": 112.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 113.2,
+      "type": "pop"
+    },
+    {
+      "t": 114.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 116.8,
+      "type": "boing_high"
+    },
+    {
+      "t": 117.3,
+      "type": "boing_high"
+    },
+    {
+      "t": 117.8,
+      "type": "boing_high"
+    },
+    {
+      "t": 118.3,
+      "type": "boing_high"
+    },
+    {
+      "t": 121.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 129.6,
+      "type": "ding"
+    },
+    {
+      "t": 129.7,
+      "type": "sparkle"
+    },
+    {
+      "t": 133.3,
+      "type": "boing_low"
+    },
+    {
+      "t": 134.0,
+      "type": "pop"
+    }
+  ],
+  "check_times": [
+    1.0,
+    2.2,
+    3.0,
+    5.8,
+    6.2,
+    8.6,
+    10.2,
+    13.6,
+    14.2,
+    18.2,
+    22.2,
+    26.2,
+    30.2,
+    34.2,
+    38.2,
+    42.2,
+    45.6,
+    46.2,
+    50.2,
+    54.2,
+    57.0,
+    58.2,
+    58.4,
+    62.2,
+    66.2,
+    70.2,
+    74.2,
+    76.0,
+    78.2,
+    79.8,
+    82.2,
+    86.2,
+    90.2,
+    94.2,
+    98.2,
+    102.2,
+    102.6,
+    104.8,
+    106.2,
+    106.4,
+    108.6,
+    110.2,
+    113.6,
+    114.2,
+    118.2,
+    121.6,
+    122.2,
+    126.2,
+    129.8,
+    130.2,
+    134.2,
+    138.2,
+    142.2,
+    146.2,
+    149.8,
+    150.2
+  ]
+}

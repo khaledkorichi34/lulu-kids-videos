@@ -1,0 +1,285 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 174 - Lulu and the Rainbow (long evening story, about 2.5 minutes, meadow and pond after the rain).
+   Hook: the rain stops and colours sweep across the sky. Who painted the sky?
+   Bunny comes. Is it Lulu's paint? No, her paint and her little rainbow picture are still on the easel.
+   Is it Bird? Not me, I just fly! Let's go to the rainbow and see. They walk; Frog joins at the pond.
+   Three tries to reach it: walk on (still far), climb the hill (it moves away too), Bird flies up (far, far away).
+   Surprise: Little Turtle. Nobody can reach a rainbow. Sunshine and raindrops make a rainbow.
+   Can we make one? Lulu splashes, shakes her wings in the sunshine: a little rainbow in the drops! Frog too.
+   The rain is gone, the big rainbow fades. Answer: who painted the sky? Sun and rain!
+   Bye-bye friends, home at sunset, night, sleep. Facts kept simple and true: a rainbow needs sunshine and
+   raindrops, you cannot reach a rainbow, a spray of drops in the sunshine can show a little rainbow. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', YEL='#FFD23F', RED='#FF5D5D';
+const GY=520;
+const PX=820, PY=566;               // the pond
+const RBX=900, RBY=480, RBR=360;    // the big rainbow (behind the hills); its top is at y=120
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const sh=(x,w,lift=0,y=GY)=>shadow(x,y+2,w,lift);
+function L(lt,t,o){
+  const s=o.s||1, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.shake?10+35*Math.sin(lt*26):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3)));
+  return sh(o.x,62*s,-j.y,y)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep,tail:o.shake?14*Math.sin(lt*22):0}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.rot||0});
+}
+function B(lt,t,o){
+  const s=o.s||.85, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return sh(o.x,56*s,-j.y,y)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+function F(lt,t,o){
+  const s=o.s||.7, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||24);
+  return (o.noSh?'':sh(o.x,62*s,-j.y,y))+place(o.x,y+j.y,frog({eye:o.eye!=null?o.eye:blink(t,2.2)}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Bird: standing (fly false) or flying (wings flap)
+function Bd(lt,t,o){
+  const s=o.s||.6, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||12);
+  const wing=o.fly?-40*Math.abs(Math.sin(lt*12)):(o.wing||0);
+  return (o.fly?'':sh(o.x,46*s,-j.y,y))+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.1),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy,rot:o.rot||0});
+}
+function T(lt,t,o){
+  const s=o.s||.8, y=o.y||GY;
+  return sh(o.x,80*s,0,y)+place(o.x,y,turtle({eye:o.eye!=null?o.eye:blink(t,1.4),step:o.walk?lt*6:0,hide:o.hide||0,asleep:o.asleep}),{s,flip:o.flip});
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=50+70*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+// the big rainbow behind the hills
+const bigRB=(u=1,o=1)=>rainbow(RBX,RBY,RBR,u,o);
+// soft sparkles along the rainbow
+function rbSparkles(t,o=1){let s='';for(let k=0;k<6;k++){const a=Math.PI*(.12+k*.15), r=RBR-50;
+  s+=twinkle(RBX-Math.cos(a)*r,RBY-Math.sin(a)*r,.7+.3*Math.sin(t*3+k),o*clamp(.5+.5*Math.sin(t*2.4+k*1.7)),'#FFFFFF');}return s;}
+// falling rain drops (fade out with o)
+function rain(t,o){if(o<=0)return '';let s='';for(let k=0;k<18;k++){const x=(k*73+40)%1280, y=((t*420+k*97)%640)-40;s+=raindrop(x,y,1,o*.85);}return s;}
+// little drops thrown into the air around (x,y), u = 0..1
+function spray(x,y,u,n=14,R=150){if(u<=0||u>=1)return '';let s='';
+  for(let k=0;k<n;k++){const a=-Math.PI*(.1+.8*k/(n-1)), d=R*(.35+.65*eout(u))*(.7+.3*((k*7)%5)/4);
+    s+=raindrop(x+Math.cos(a)*d,y+Math.sin(a)*d*.8+60*u*u,.9,clamp((1-u)*2.2));}
+  return s;}
+// a little rainbow in the spray, floating in the air: centre of the arch at (x,y)
+const littleRB=(x,y,o)=>o>0?`<g opacity="${clamp(o).toFixed(2)}">${rainbow(x,y,130,1,.85)}</g>`:'';
+// sunshine rays from a sun at (sx,sy) towards (tx,ty)
+function rays(sx,sy,tx,ty,u,t){let s='';for(let k=0;k<3;k++){const off=(k-1)*40, e=clamp(u*1.3-k*.15);
+  const x1=sx+70, y1=sy+off*.5, x2=lerp(x1,tx,e), y2=lerp(y1,ty+off,e);
+  s+=`<line x1="${x1}" y1="${y1}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#FFE066" stroke-width="12" stroke-linecap="round" opacity="${(.75+.2*Math.sin(t*4+k)).toFixed(2)}"/>`;}
+  return s;}
+
+/* ---------- places ---------- */
+const meadow=(t)=>bush(1100,548,.5)+bush(150,552,.45)+flower(980,604,90,'#FF7FB0',t,0,.5)+flower(240,610,90,'#FFFFFF',t,1,.45)+flower(1210,610,90,'#B58CFF',t,2,.42);
+const birdStump=()=>stump(1000,GY,.9);
+const pondPlace=(t)=>pond(PX,PY,300)+lilyPad(PX+80,PY-4)+reed(560,590,110,t,0)+reed(600,596,135,t,1)+reed(1090,594,120,t,2)+reed(1130,590,100,t,3);
+function runway(lt,speed){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    s+=(k%2==0)?tree(x,GY-20,.55):bush(x,GY-40,.3);
+  }
+  return s;
+}
+// a grassy hill in front (its top at about x=430, y=430)
+const HILLY=x=>900-470*Math.sqrt(Math.max(0,1-((x-430)/760)**2));
+const hill=(n=0)=>`<ellipse cx="430" cy="900" rx="760" ry="470" fill="${mix('#7FCF55','#2F5A4C',n)}"/>`;
+// the easel with Lulu's little rainbow picture, paint pots on the ledge
+function easelPic(x,u=1){
+  const C=['#FF5D5D','#FF9F1C','#FFD93B','#5CC85A','#3FA9F5','#7B5CFF'];let p='';
+  C.forEach((c,k)=>{const r=110-k*15;p+=crayonLine(`M${x-r},${GY-96} A${r},${r} 0 0 1 ${x+r},${GY-96}`,u,c,13);});
+  let pots='';C.forEach((c,k)=>{pots+=`<rect x="${x-140+k*48}" y="${GY-104}" width="34" height="30" rx="7" fill="${c}"/><rect x="${x-140+k*48}" y="${GY-104}" width="34" height="8" rx="4" fill="#fff" opacity=".5"/>`;});
+  return easel(x,GY)+p+pots;
+}
+
+/* ---------- scenes ---------- */
+// each scene returns {w, a, top, g (drawn after the night tint), n, z, cx, cy, pops, cap, o, behind, sky (extra sky items)}
+const S=[];
+// 0: hook: the rain stops, colours sweep across the sky
+S.push((lt,t)=>({behind:bigRB(eio(prog(lt,.4,2.4))),w:meadow(t),
+  a:[L(lt,t,{x:420,hops:[1.6],h:30,eye:lt>1.2?1:undefined,wing:lt>1.6?30:undefined})],
+  g:rain(t,1-prog(lt,0,1.2))+(lt>2.4?rbSparkles(t,prog(lt,2.4,3)):''),
+  pops:pop('Wow!',300,170,100,PINK,lt,1.5,-4),cap:caption('Who painted the sky?',lt,1.1)}));
+// 1: title
+S.push((lt,t)=>({behind:bigRB(),w:meadow(t),a:[L(lt,t,{x:560,hops:[2.6],h:12})],g:rbSparkles(t),
+  pops:pop(LULU+' and the',380,130,84,PINK,lt,.3,-2)+pop('Rainbow',380,236,104,ORANGE,lt,.8,-2),
+  cap:caption('So many colours!',lt,1.4)}));
+// 2: Bunny hops in
+S.push((lt,t)=>{const bx=lerp(-120,300,eout(prog(lt,0,1.4)));
+  return {behind:bigRB(),w:meadow(t),a:[B(lt,t,{x:bx,hops:[0,.6,1.2],h:24}),L(lt,t,{x:560,flip:true,wave:lt>1.4&&lt<3.2})],
+  pops:pop('Hi, Bunny!',640,165,96,PINK,lt,1.2,-3),cap:caption('Look! A rainbow!',lt,1.8)};});
+// 3: close-up of the rainbow in the sky
+S.push((lt,t)=>({z:1.7,cx:900,cy:260,behind:bigRB(),w:meadow(t),g:rbSparkles(t),
+  pops:'',cap:caption('Red, orange, yellow...',lt,.4)}));
+// 4: ...green, blue, purple! Who painted it?
+S.push((lt,t)=>({behind:bigRB(),w:meadow(t),a:[B(lt,t,{x:300,ear:6*Math.sin(lt*4)}),L(lt,t,{x:470,eye:lt>1?1:undefined})],g:rbSparkles(t),
+  pops:qmarks(lt,560,280),cap:caption('Who painted it?',lt,.6)}));
+// 5: try 1: is it my paint? Lulu hops to her easel
+S.push((lt,t)=>{const x=lerp(470,590,eio(prog(lt,.2,1.6)));
+  return {behind:bigRB(),w:meadow(t)+easelPic(900),a:[B(lt,t,{x:300}),L(lt,t,{x,hops:every(.2,1.6,.45),h:10,d:.4})],
+  pops:pop('My paint?',300,165,96,ORANGE,lt,1.4,-3),cap:caption('Is it my paint?',lt,1.6)};});
+// 6: close-up: her paint pots and her little rainbow picture are still here
+S.push((lt,t)=>({z:1.9,cx:860,cy:400,behind:bigRB(),w:meadow(t)+easelPic(900,clamp(.35+prog(lt,.2,2.2))),a:[L(lt,t,{x:590})],
+  pops:'',cap:caption('My paint is still here.',lt,.6)}));
+// 7: not my paint! (Lulu shakes her head, Bunny giggles)
+S.push((lt,t)=>({behind:bigRB(),w:meadow(t)+easelPic(900),a:[B(lt,t,{x:300,hops:[.6,1.1],h:10,d:.4}),L(lt,t,{x:600,flip:true,rot:6*Math.sin(lt*10)*clamp(2-lt)})],
+  pops:pop('Hee hee!',300,165,96,PINK,lt,.6,-3),cap:caption('The sky is too big to paint!',lt,1.0)}));
+// 8: Bird flies down to the stump
+S.push((lt,t)=>{const u=eout(prog(lt,0,2));
+  return {behind:bigRB(),w:meadow(t)+birdStump(),a:[B(lt,t,{x:300}),L(lt,t,{x:560,wave:lt>2.2&&lt<3.6})],
+  top:Bd(lt,t,{x:lerp(1340,1000,u),y:lerp(200,GY-65,u),fly:u<1,flip:true,hops:[2.4],h:10}),
+  pops:pop('Tweet!',360,165,100,BLUE,lt,1.8,-3),cap:caption('Hello, Bird!',lt,2.2)};});
+// 9: try 2: did you paint it, Bird?
+S.push((lt,t)=>({z:1.5,cx:780,cy:400,behind:bigRB(),w:meadow(t)+birdStump(),a:[L(lt,t,{x:560,hops:[.5],h:10})],
+  top:Bd(lt,t,{x:1000,y:GY-65,flip:true}),pops:'',cap:caption('Did you paint it, Bird?',lt,.4)}));
+// 10: close-up Bird: not me! I just fly.
+S.push((lt,t)=>({z:2.1,cx:940,cy:400,behind:bigRB(),w:meadow(t)+birdStump(),
+  top:Bd(lt,t,{x:1000,y:GY-65,flip:true,wing:lt>.5&&lt<2.5?-30*Math.abs(Math.sin(lt*10)):0,hops:[.6,1.4],h:8,d:.4}),
+  pops:pop('Not me!',360,165,100,BLUE,lt,.4,-3),cap:caption('I just fly!',lt,1.2)}));
+// 11: Lulu's idea: let's go to the rainbow!
+S.push((lt,t)=>({behind:bigRB(),w:meadow(t)+birdStump()+hearts(lt,1.2,180,330),a:[B(lt,t,{x:300,hops:[1.6],h:20}),L(lt,t,{x:560,hops:[.8],h:30,wing:lt>.8?30:undefined})],
+  top:Bd(lt,t,{x:1000,y:GY-65,flip:true,hops:[1.8],h:12}),
+  pops:pop("Let's go!",300,165,100,ORANGE,lt,.6,-3),cap:caption("Let's go to the rainbow!",lt,1.0)}));
+// 12: walking towards the rainbow (it stays in the sky)
+S.push((lt,t)=>({behind:bigRB(),w:runway(lt,260),a:[B(lt,t,{x:360,hops:every(0,4,.5),h:22,d:.46}),L(lt,t,{x:560,hops:every(.1,4,.42),h:12,d:.4,wing:-5})],
+  top:Bd(lt,t,{x:740+20*Math.sin(lt*2),y:330+12*Math.sin(lt*3),fly:true}),
+  pops:pop('Hop, hop!',300,165,96,TEAL,lt,.3,-3),cap:caption('To the rainbow!',lt,.8)}));
+// 13: the pond: Frog on his lily pad
+S.push((lt,t)=>({behind:bigRB(),w:pondPlace(t),a:[B(lt,t,{x:180}),L(lt,t,{x:380,hops:[.3],h:12})],
+  top:F(lt,t,{x:PX+80,y:PY-6,flip:true,hops:[1.0],h:34,noSh:true})+Bd(lt,t,{x:560,y:300+10*Math.sin(lt*3),fly:true}),
+  pops:pop('Ribbit!',300,165,100,GREEN,lt,1.0,-3),cap:caption('Hello, Frog!',lt,1.6)}));
+// 14: Frog: can I come, too? Yes! (Frog hops out of the pond)
+S.push((lt,t)=>{const u=eio(prog(lt,1.4,2.4)), fx=lerp(PX+80,560,u), fy=lerp(PY-6,GY,u)-Math.sin(Math.PI*u)*90;
+  return {behind:bigRB(),w:pondPlace(t),a:[B(lt,t,{x:180}),L(lt,t,{x:380,hops:[2.6],h:16})],
+  top:place(fx,fy,frog({eye:blink(t,2.2)}),{s:.7,flip:true})+Bd(lt,t,{x:700,y:290+10*Math.sin(lt*3),fly:true}),
+  pops:pop('Yes!',300,165,100,ORANGE,lt,2.6,-3),cap:caption('Can I come, too?',lt,.4)};});
+// 15: try 1: walk and walk... it is still far away
+S.push((lt,t)=>({behind:bigRB(),w:runway(lt,220),a:[B(lt,t,{x:300,hops:every(0,4,.5),h:22,d:.46}),F(lt,t,{x:440,hops:every(.2,4,.6),h:26,d:.5}),L(lt,t,{x:580,hops:every(.1,4,.42),h:12,d:.4,wing:-5})],
+  top:Bd(lt,t,{x:780+20*Math.sin(lt*2),y:310+12*Math.sin(lt*3),fly:true}),
+  pops:'',cap:caption('It is still far away.',lt,1.2)}));
+// 16: try 2: up the hill! (the rainbow is just as far)
+S.push((lt,t)=>{const u=eio(prog(lt,0,2.6));const x0=lerp(60,330,u), x1=lerp(200,430,u), x2=lerp(330,540,u);
+  return {behind:bigRB(),w:hill(),a:[B(lt,t,{x:x0,y:HILLY(x0),hops:every(0,2.6,.5),h:18,d:.46}),F(lt,t,{x:x1,y:HILLY(x1),hops:every(.2,2.6,.6),h:20,d:.5}),L(lt,t,{x:x2,y:HILLY(x2),hops:every(.1,2.6,.42),h:10,d:.4,wing:-5})],
+  pops:pop('Up the hill!',300,165,92,GREEN,lt,.3,-3),cap:caption('Still far away!',lt,2.4)};});
+// 17: on top of the hill: it moves away when we walk
+S.push((lt,t)=>({z:1.3,cx:600,cy:340,behind:bigRB(),w:hill(),a:[B(lt,t,{x:330,y:HILLY(330),ear:-8}),F(lt,t,{x:430,y:HILLY(430)}),L(lt,t,{x:540,y:HILLY(540),eye:lt>.4?1:undefined})],
+  g:qmarks(lt,560,200),pops:'',cap:caption('It moves when we move!',lt,.5)}));
+// 18: try 3: Bird flies up high
+S.push((lt,t)=>{const u=eio(prog(lt,.4,3.6));
+  return {behind:bigRB(),w:hill(),a:[B(lt,t,{x:330,y:HILLY(330)}),F(lt,t,{x:430,y:HILLY(430)}),L(lt,t,{x:540,y:HILLY(540),wave:lt<2})],
+  top:Bd(lt,t,{x:lerp(620,980,u),y:lerp(380,170,u),fly:true,s:lerp(.6,.35,u)}),
+  pops:pop('Whoosh!',300,165,100,BLUE,lt,.4,-3),cap:caption('I will fly up to it!',lt,1.0)};});
+// 19: Bird comes back: it is far, far away!
+S.push((lt,t)=>{const u=eio(prog(lt,0,2));
+  return {z:1.4,cx:560,cy:380,behind:bigRB(),w:hill(),a:[F(lt,t,{x:430,y:HILLY(430)}),L(lt,t,{x:540,y:HILLY(540)})],
+  top:Bd(lt,t,{x:lerp(980,730,u),y:lerp(200,HILLY(730)-4,u),fly:u<1,flip:true}),
+  pops:pop('Far, far!',300,165,96,BLUE,lt,2.0,-3),cap:caption('It is far, far away!',lt,1.6)};});
+// 20: down by the pond, the friends sit and wonder (a soft "oh")
+S.push((lt,t)=>({behind:bigRB(),w:pondPlace(t),a:[B(lt,t,{x:160,ear:-10}),Bd(lt,t,{x:290,flip:false}),F(lt,t,{x:410}),L(lt,t,{x:540,sy:.97})],
+  pops:qmarks(lt,620,260),cap:caption('We cannot reach it.',lt,.6)}));
+// 21: surprise: Little Turtle walks in
+S.push((lt,t)=>{const u=eout(prog(lt,0,3));
+  return {behind:bigRB(),w:pondPlace(t),a:[B(lt,t,{x:160}),Bd(lt,t,{x:290}),F(lt,t,{x:410,hops:[2.8],h:20}),L(lt,t,{x:540,flip:true,hops:[2.6],h:16,eye:lt>2.4?1:undefined}),T(lt,t,{x:lerp(1400,780,u),flip:true,walk:u<1})],
+  pops:pop('Hello!',300,165,100,GREEN,lt,2.6,-3),cap:caption('It is Little Turtle!',lt,2.8)};});
+// 22: close-up Turtle: nobody can reach a rainbow
+S.push((lt,t)=>({z:2.0,cx:740,cy:430,behind:bigRB(),w:pondPlace(t),a:[L(lt,t,{x:540,flip:true}),T(lt,t,{x:780,flip:true})],
+  pops:'',cap:caption('Nobody can reach a rainbow.',lt,.4)}));
+// 23: sunshine... (the sun peeks out on the left, rays reach the raindrops)
+S.push((lt,t)=>{let d='';for(let k=0;k<10;k++)d+=raindrop(720+(k%5)*70,240+Math.floor(k/5)*80+((t*90+k*30)%60),1.3,.9);
+  return {sky:sun(t,130,120)+rays(130,120,760,280,prog(lt,.3,1.8),t),w:meadow(t),g:d,
+  pops:pop('Sun',420,330,90,ORANGE,lt,.5,-3),cap:caption('The sun shines...',lt,.6)};});
+// 24: ...on the raindrops, and a rainbow appears!
+S.push((lt,t)=>{let d='';for(let k=0;k<10;k++)d+=raindrop(620+(k%5)*70,240+Math.floor(k/5)*80+((t*90+k*30)%60),1.3,.9);
+  return {sky:sun(t,130,120)+rays(130,120,660,280,1,t),behind:bigRB(eio(prog(lt,1,3))),w:meadow(t),g:d+burst(lt,3,900,200),
+  pops:pop('Rain',470,165,90,BLUE,lt,.3,3),cap:caption('...on the raindrops!',lt,.5)};});
+// 25: Sun and rain make a rainbow (friends cheer)
+S.push((lt,t)=>({behind:bigRB(),w:pondPlace(t),a:[B(lt,t,{x:160,hops:[.8],h:16}),Bd(lt,t,{x:290,hops:[1],h:12}),F(lt,t,{x:410,hops:[1.2],h:20}),L(lt,t,{x:540,hops:[1.4],h:16}),T(lt,t,{x:780,flip:true})],
+  g:rbSparkles(t),pops:pop('Sun + rain',300,165,84,ORANGE,lt,.3,-3),cap:caption('make a rainbow!',lt,.9)}));
+// 26: Lulu: can we make a little one? Splash! (she hops into the pond)
+S.push((lt,t)=>{const u=prog(lt,.8,1.8), x=lerp(540,720,eio(u)), y=lerp(GY,PY+2,u)-Math.sin(Math.PI*u)*110;
+  return {behind:bigRB(),w:pondPlace(t),a:[F(lt,t,{x:410}),T(lt,t,{x:960,flip:true})],
+  top:place(x,y,duck({eye:blink(t,0),wing:lt<1.8?30:-20}),{s:1})+splash(720,PY,prog(lt,1.8,2.8),1,60),
+  pops:pop('Splash!',300,165,100,BLUE,lt,1.8,-3),cap:caption('Can we make one?',lt,.2)};});
+// 27: Lulu shakes her wings in the sunshine: a little rainbow in the drops!
+S.push((lt,t)=>{const sp=(lt%1.3)/1.3;
+  return {sky:sun(t,130,120),w:pondPlace(t),a:[L(lt,t,{x:720,y:PY+2,shake:true})],
+  g:littleRB(720,PY-150,prog(lt,.6,1.2))+spray(720,PY-120,sp,14,180)+burst(lt,1.2,560,300),
+  pops:pop('Wow!',1000,330,100,PINK,lt,1.2,3),cap:caption('A little rainbow!',lt,1.4)};});
+// 28: Frog splashes, too: another little rainbow
+S.push((lt,t)=>{const u=prog(lt,.3,1.2), fx=lerp(410,560,eio(u)), fy=lerp(GY,PY+4,u)-Math.sin(Math.PI*u)*120;
+  return {sky:sun(t,130,120),w:pondPlace(t),a:[L(lt,t,{x:780,y:PY+2,wing:-10}),T(lt,t,{x:1040,flip:true})],
+  top:place(fx,fy,frog({eye:blink(t,2.2)}),{s:.7})+splash(560,PY+4,prog(lt,1.2,2.2),.8,40),
+  g:littleRB(560,PY-110,prog(lt,1.4,2)*clamp(4-lt))+spray(560,PY-80,prog(lt,1.2,2.6),12,150),
+  pops:pop('Ribbit!',560,165,100,GREEN,lt,1.2,-3),cap:caption('Frog makes one, too!',lt,1.6)};});
+// 29: hooray! we made rainbows!
+S.push((lt,t)=>({behind:bigRB(),w:pondPlace(t)+hearts(lt,.8,140,330),a:[B(lt,t,{x:160,hops:every(.3,3.8,.9),h:16}),Bd(lt,t,{x:290,hops:every(.5,3.8,.9),h:12}),F(lt,t,{x:410,hops:every(.7,3.8,.9),h:20}),L(lt,t,{x:540,hops:every(.4,3.8,.9),h:16}),T(lt,t,{x:780,flip:true})],
+  pops:pop('Hooray!',300,165,100,ORANGE,lt,.3,-3),cap:caption('We made rainbows!',lt,.8)}));
+// 30: surprise: the big rainbow starts to fade
+S.push((lt,t)=>({n:lerp(.05,.15,prog(lt,0,4)),behind:bigRB(1,lerp(1,.45,prog(lt,.3,3.8))),w:pondPlace(t),a:[B(lt,t,{x:160,ear:-8}),Bd(lt,t,{x:290}),F(lt,t,{x:410}),L(lt,t,{x:540,eye:lt>.8?1:undefined}),T(lt,t,{x:780,flip:true})],
+  pops:qmarks(lt,620,240),cap:caption('Where is it going?',lt,.8)}));
+// 31: the rain is gone, so the rainbow goes, too (it fades away)
+S.push((lt,t)=>({n:lerp(.15,.25,prog(lt,0,4)),z:1.5,cx:840,cy:400,behind:bigRB(1,lerp(.45,0,prog(lt,.2,3.6))),w:pondPlace(t),a:[L(lt,t,{x:540,flip:true}),T(lt,t,{x:780,flip:true})],
+  pops:'',cap:caption('No more rain, no more rainbow.',lt,.4)}));
+// 32: the answer: who painted the sky? Sun and rain!
+S.push((lt,t)=>({n:.28,w:pondPlace(t),a:[B(lt,t,{x:160}),Bd(lt,t,{x:290}),F(lt,t,{x:410}),L(lt,t,{x:540,hops:[1.6],h:16}),T(lt,t,{x:780,flip:true})],
+  g:'',pops:pop('Sun and rain!',880,170,88,ORANGE,lt,1.6,3),cap:caption('Who painted the sky?',lt,.3)}));
+// 33: bye-bye: Turtle walks off, Frog hops back to his lily pad, thank you!
+S.push((lt,t)=>{const u=eio(prog(lt,.8,3.6)), fu=prog(lt,1.2,2.2), fx=lerp(410,PX+80,eio(fu)), fy=lerp(GY,PY-6,fu)-Math.sin(Math.PI*fu)*100;
+  return {n:lerp(.3,.4,prog(lt,0,4)),w:pondPlace(t),a:[B(lt,t,{x:160,ear:6*Math.sin(lt*5)}),Bd(lt,t,{x:290}),L(lt,t,{x:540,flip:true,wave:lt>.3&&lt<3}),T(lt,t,{x:lerp(780,1420,u),walk:u>0&&u<1})],
+  top:place(fx,fy,frog({eye:blink(t,2.2)}),{s:.7,flip:fu>=1}),
+  pops:pop('Bye-bye!',300,165,96,PINK,lt,.4,-3),cap:caption('Thank you, Little Turtle!',lt,.8)};});
+// 34: walking home at sunset (lullaby)
+S.push((lt,t)=>({n:lerp(.5,.7,prog(lt,0,4)),w:runway(lt,120),a:[B(lt,t,{x:440,hops:every(0,4,.8),h:14,d:.5}),L(lt,t,{x:640,hops:every(.2,4,.8),h:8,d:.5,wing:-5})],
+  top:Bd(lt,t,{x:820+10*Math.sin(lt*2),y:330+8*Math.sin(lt*3),fly:true}),pops:'',cap:caption('Time to go home.',lt,.5)}));
+// home: under the big tree, Bird in her nest on a branch
+function home(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return {w:tree(880,GY,1)+nestBack(980,286,.45)+place(980,276,bird({eye:asleep?.12:blink(t,1.1)}),{s:.4,flip:true})+nestFront(980,286,.45),
+    a:[B(lt,t,{x:400,eye:asleep?.12:.6,sy:asleep?br(1):1}),L(lt,t,{x:560,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})],
+    top:cosyBlanket(480,GY+20,330,52,u,'#FFB3C7','#FFFFFF')};
+}
+// 35: snuggle in under the blanket; good night, Bird
+S.push((lt,t)=>{const n=lerp(.75,.9,prog(lt,0,4)), u=eio(prog(lt,.4,2.2));
+  return Object.assign(home(lt,t,lt>3,u),{n,moon:true,pops:'',cap:caption('Good night, Bird.',lt,.3)});});
+// 36: Lulu and Bunny asleep, dreaming of rainbows
+S.push((lt,t)=>{const d=`<g opacity="${(.6*prog(lt,.5,2)).toFixed(2)}">${rainbow(300,230,120,1,1)}</g>`;
+  return Object.assign(home(lt,t,true),{n:1,moon:true,z:1.4,cx:520,cy:420,pops:d+zzz(lt,600,330,.6),cap:caption('Dream of rainbows.',lt,.3)});});
+// 37: the end
+S.push((lt,t)=>Object.assign(home(lt,t,true),{n:1,moon:true,pops:zzz(lt,620,330,.2)+pop('The End',360,160,112,GOLD,lt,.6,-3,NAVY),cap:''}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n!=null?r.n:0, o=Object.assign({noFlowers:true,noClouds:true,noSun:true,noMoon:!r.moon},r.o||{});
+  let world=bg(t,n,(r.sky||'')+(r.behind||''),o)+(r.w||'')+(r.a||[]).join('')+(r.top||'')+nightTint(n)+(r.g||'');
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  const t=0.7;
+  let s=bg(t,0,bigRB(),{noFlowers:true,noClouds:true,noSun:true,noMoon:true})+meadow(t);
+  s+=B(0,0,{x:760,eye:1,ear:-8})+L(0,0,{x:960,eye:1,wing:30,flip:true})+rbSparkles(1.3);
+  s+=label(LULU+' and the',330,150,84,PINK,-2);
+  s+=label('Rainbow',330,280,124,ORANGE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
