@@ -3453,5 +3453,26 @@
     "videoId": "gyOBhsqkuhY",
     "tiktokPostId": 469022844,
     "published": "2026-12-15"
+  },
+  {
+    "number": 176,
+    "slug": "cow-riddle",
+    "format": "curious",
+    "ages": "6-10",
+    "title": "Who Am I? A Grassy Field Riddle with Lulu | Riddle for Kids",
+    "topic": "'Who am I?' riddle: cow (clues: I live on a farm, I eat lots and lots of grass, I say moo! (head and horns peek over the bush)); reveal: a cow walks out; facts: a baby cow is called a calf, a calf stays close to its mum; cows eat lots of grass and chew for a long, long time; a group of cows is called a herd, cows like to stay together (new cow and grassTuft in lib.js)",
+    "cast": [
+      "duck",
+      "cow",
+      "calf",
+      "bush",
+      "barn",
+      "fence",
+      "grassTuft",
+      "tree"
+    ],
+    "videoId": "S1jY7v3vnfw",
+    "tiktokPostId": 469416477,
+    "published": "2026-12-15"
   }
 ]

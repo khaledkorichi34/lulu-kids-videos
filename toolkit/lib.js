@@ -2974,3 +2974,53 @@ function barn(x,y,s=1,g=0){
   <path d="M-52,-110 L-2,0 M-2,-110 L-52,0 M2,-110 L52,0 M52,-110 L2,0" stroke="#F4EDE2" stroke-width="8"/>
   </g>`;
 }
+
+/* ---------- episode 176: a cow and her calf ---------- */
+// cow({eye, step, tail, nod, graze, chew, v, calf}): friendly black-and-white cow facing right, origin at its
+// feet (about 225 tall to the horn tips and 270 wide at s=1: the tail tuft reaches x-112, the muzzle x+160).
+// step = walking phase in radians (legs swing), tail = -1..1 tail swish, nod = head nod in degrees,
+// graze = 0..1 lowers the head to the grass, chew = 0..1 the jaw moves down a little (munch),
+// v = patch pattern (0, 1 or 2), calf = true draws no horns (use s about .55 for a baby calf).
+const COW_PATCHES=[
+  '<ellipse cx="-48" cy="-126" rx="30" ry="22"/><ellipse cx="22" cy="-92" rx="26" ry="18"/><ellipse cx="60" cy="-140" rx="18" ry="14"/>',
+  '<ellipse cx="-60" cy="-96" rx="26" ry="24"/><ellipse cx="0" cy="-138" rx="32" ry="20"/><ellipse cx="48" cy="-100" rx="16" ry="13"/>',
+  '<ellipse cx="-30" cy="-110" rx="40" ry="26"/><ellipse cx="44" cy="-130" rx="22" ry="17"/><ellipse cx="-80" cy="-140" rx="16" ry="12"/>'
+];
+function cow(o={}){
+  const e=o.eye==null?1:o.eye, st=o.step||0, tl=o.tail||0, nd=o.nod||0, g=clamp(o.graze||0), ch=clamp(o.chew||0);
+  const W='#FFFFFF', K='#3A3340', P='#F7B5C4', H='#4A3A33';
+  const id='cb'+(o.v||0)+(o.calf?'c':'');
+  const leg=(lx,ph,shade)=>{const a=st?10*Math.sin(st+ph):0;
+    return `<g transform="rotate(${a.toFixed(1)} ${lx} -78)"><rect x="${lx-11}" y="-86" width="22" height="80" rx="9" fill="${shade}"/>
+    <rect x="${lx-12}" y="-16" width="24" height="16" rx="5" fill="${H}"/></g>`;};
+  const eye=o.asleep?`<path d="M90,-180 Q98,-173 106,-180" stroke="#2b1d12" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+    :`<g transform="translate(98,-180) scale(1,${e})"><circle r="7.5" fill="#2b1d12"/><circle cx="2.4" cy="-2.6" r="2.6" fill="#fff"/></g>`;
+  const horns=o.calf?'':`<path d="M86,-204 Q82,-222 92,-230 Q96,-218 96,-206 Z" fill="#F4E4C1"/><path d="M106,-206 Q106,-224 118,-230 Q118,-216 114,-204 Z" fill="#F4E4C1"/>`;
+  return `
+  ${leg(-56,Math.PI,'#EDEAF0')}${leg(30,0,'#EDEAF0')}
+  <g transform="rotate(${(tl*14).toFixed(1)} -88 -128)"><path d="M-88,-128 Q-112,-104 -106,-60" stroke="${W}" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="-106" cy="-52" rx="10" ry="16" fill="${K}"/></g>
+  <defs><clipPath id="${id}"><ellipse cx="-10" cy="-114" rx="92" ry="50"/></clipPath></defs>
+  <ellipse cx="-10" cy="-114" rx="92" ry="50" fill="${W}"/>
+  <g clip-path="url(#${id})" fill="${K}">${COW_PATCHES[(o.v||0)%COW_PATCHES.length]}</g>
+  ${leg(-38,0,W)}${leg(52,Math.PI,W)}
+  <g transform="translate(${(14*g).toFixed(1)},${(78*g).toFixed(1)}) rotate(${(nd+38*g).toFixed(1)} 60 -130)">
+  <path d="M40,-150 Q56,-176 84,-176 L96,-140 Q80,-120 72,-100 Q52,-104 40,-150 Z" fill="${W}"/>
+  <ellipse cx="66" cy="-190" rx="22" ry="10" fill="${W}" transform="rotate(-24 66 -190)"/><ellipse cx="68" cy="-190" rx="13" ry="5" fill="${P}" transform="rotate(-24 68 -190)"/>
+  ${horns}
+  <ellipse cx="104" cy="-176" rx="36" ry="34" fill="${W}"/>
+  <path d="M82,-204 Q100,-214 116,-206 Q110,-190 98,-190 Q86,-192 82,-204 Z" fill="${K}"/>
+  <ellipse cx="138" cy="${(-146+5*ch).toFixed(1)}" rx="18" ry="12" fill="${P}"/>
+  <ellipse cx="136" cy="-152" rx="26" ry="20" fill="${P}"/>
+  <ellipse cx="128" cy="-156" rx="3.5" ry="5" fill="#B5677A"/><ellipse cx="146" cy="-156" rx="3.5" ry="5" fill="#B5677A"/>
+  <path d="M126,${(-139+5*ch).toFixed(1)} Q137,${(-134+5*ch).toFixed(1)} 148,${(-140+5*ch).toFixed(1)}" stroke="#B5677A" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${eye}<circle cx="100" cy="-160" r="7" fill="#FF9AA2" opacity=".75"/></g>`;
+}
+// grassTuft(x,y,s,c): a little tuft of long grass blades, origin at its bottom centre (about 90 wide, 80 tall).
+function grassTuft(x,y,s=1,c='#4FB64A'){
+  const d=mix(c,'#000000',.15);
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M-40,0 Q-46,-40 -56,-62 Q-30,-40 -24,0Z" fill="${d}"/><path d="M40,0 Q46,-44 58,-64 Q30,-40 24,0Z" fill="${d}"/>
+  <path d="M-24,0 Q-26,-50 -16,-80 Q-6,-48 -6,0Z" fill="${c}"/><path d="M24,0 Q28,-50 20,-78 Q6,-46 6,0Z" fill="${c}"/>
+  <path d="M-10,0 Q-4,-56 2,-88 Q12,-52 10,0Z" fill="${mix(c,'#FFFFFF',.15)}"/></g>`;
+}

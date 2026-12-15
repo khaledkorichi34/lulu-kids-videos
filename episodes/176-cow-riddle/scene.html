@@ -1,0 +1,144 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 176 - Who am I? A cow riddle.  Title, three clues (I live on a farm; I eat lots and lots of grass;
+   I say moo! (head and horns peek over the bush)), "Who am I?", the reveal (a cow walks out),
+   fact 1 (a baby cow is called a calf, it stays close to its mum),
+   fact 2 (cows eat lots of grass and chew for a long, long time),
+   fact 3 (a group of cows is called a herd, cows like to stay together), goodbye. */
+const SC=[0,5.5,12,18.5,25,30.5,37.5,45,52.5,60,66], DUR=66;
+const NAVY='#2D2A6E', PURPLE='#7B5CFF', ORANGE='#E76F2E', RED='#E0453B', BROWN='#A85A26', TEAL='#19B8A6', GREEN='#3E9E3E', PINK='#FF5D8F';
+const BX=760, BY=522, BS=1.2;          // bush centre and scale (spans x ~566..954, top ~342)
+const lulu=(x,lt,t,hops,h=20,s=.95,wave=false)=>{
+  const j=jumps(lt,hops,.6,h), w=wave?20+20*Math.sin(lt*9):0;
+  return shadow(x,522,56*s/.95,-j.y)+place(x,520+j.y,duck({eye:blink(t,0),wing:w}),{s,sx:j.sx,sy:j.sy});
+};
+const C=(t,o={})=>cow(Object.assign({eye:blink(t,.7),tail:Math.sin(t*1.8)},o));
+const qmark=(t,o=1,x=BX,y=300)=>o>0?`<g opacity="${o}">${label('?',x,y+4*Math.sin(t*3),110,'#fff',0,RED,.12)}</g>`:'';
+const grow=(lt,t0)=>lt>t0?back(prog(lt,t0,t0+.4)):0;
+const BG=t=>bg(t,0,'',{noFlowers:true,noClouds:true})+cloud(110+6*Math.sin(t*.3),80,.7,.95);
+function deco(t){ return flower(70,600,90,'#FFD23F',t,0,.5,'#FF8C1A')+flower(1215,600,90,'#FF7FB0',t,2,.5)+flower(1150,612,90,'#FFFFFF',t,1,.4); }
+// the cow hiding behind the bush; u = 0 hidden, 1 its head and horns peek over the top
+function bushWithPeek(t,u,bob=0){
+  let s=`<defs><clipPath id="above"><rect x="${BX-60}" width="800" height="516"/></clipPath></defs>`;
+  if(u>0)s+=`<g clip-path="url(#above)">${place(BX-110,lerp(BY+260,BY-50,u)+bob,C(t,{tail:0}),{s:1})}</g>`;
+  return s+bush(BX,BY,BS);
+}
+function icon(x,y,g,inner){
+  if(g<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${g})"><defs><clipPath id="ic"><circle r="88"/></clipPath></defs>
+  <circle r="92" fill="#fff" stroke="#FFD23F" stroke-width="7"/><g clip-path="url(#ic)">${inner}</g></g>`;
+}
+const farmIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#DDF5FF"/>
+  <path d="M-100,40 Q0,10 100,40 L100,100 L-100,100Z" fill="#6CC24A"/>${barn(0,62,.48,0)}`;
+const grassIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#E6F8D8"/>
+  <path d="M-100,50 L100,50 L100,100 L-100,100Z" fill="#6CC24A"/>
+  ${grassTuft(-46,58,1,'#4FB64A')}${grassTuft(40,60,1.15,'#5CC85A')}${grassTuft(0,70,.8,'#3FA34D')}`;
+const mooIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#FFF2C9"/>
+  <g transform="rotate(${4*Math.sin(t*4)})"><path d="M-70,-46 Q-70,-70 -46,-70 L46,-70 Q70,-70 70,-46 L70,14 Q70,38 46,38 L-6,38 L-34,66 L-28,38 L-46,38 Q-70,38 -70,14Z" fill="#fff" stroke="${PURPLE}" stroke-width="6"/>
+  <text y="-2" text-anchor="middle" font-size="46" fill="${PURPLE}">Moo!</text></g>`;
+function sparkles(x,y,lt,t0){
+  const u=prog(lt,t0,t0+1.2);if(u<=0||u>=1)return '';
+  let s='';for(let k=0;k<6;k++){const a=k*Math.PI/3+.4, d=40+u*110;s+=sparkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.7,1.3,1-u);}
+  return s;
+}
+function hop(lt,list,dur,h){ for(const a of list){ if(lt>=a&&lt<=a+dur)return -h*Math.sin(Math.PI*(lt-a)/dur);} return 0; }
+const ring=(x,y,rx,ry,o)=>o>0?`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#FFD23F" stroke-width="6" opacity="${(.9*o).toFixed(2)}"/>`:'';
+function tufts(t){ return grassTuft(520,530,.7)+grassTuft(1000,528,.8,'#5CC85A')+grassTuft(1180,534,.6)+grassTuft(400,600,.6,'#3FA34D')+grassTuft(940,610,.7,'#3FA34D'); }
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let back_=BG(t),props='',chars='',pops='',cap='';
+  if(i===0){
+    const peek=eio(prog(lt,2.2,2.8))-eio(prog(lt,4.2,4.8));
+    props=deco(t)+bushWithPeek(t,peek,3*Math.sin(lt*6))+qmark(t,1-peek);
+    chars=lulu(260,lt,t,[1.3,2.3],30,1.1,true);
+    pops=pop('Who am I?',620,165,120,PURPLE,lt,.3,-3);
+    cap=caption('A new riddle with '+LULU,lt,1.8,'A new riddle with Lulu');
+  }else if(i>=1&&i<=3){
+    const N=i;
+    let u=0,bob=0;
+    if(N===3){u=eio(prog(lt,2.4,3.2))-eio(prog(lt,5.4,6.0));bob=3*Math.sin(lt*6);}
+    props=deco(t)+bushWithPeek(t,u,bob)+qmark(t,1-u);
+    props+=icon(1110,300,grow(lt,2.4),[0,farmIcon,grassIcon,mooIcon][N](t));
+    chars=lulu(250,lt,t,[3.2]);
+    pops=pop('Clue '+N,560,150,100,ORANGE,lt,.3);
+    cap=caption(['','I live on a farm.','I eat lots and lots of grass.','I say moo!'][N],lt,1.2);
+  }else if(i===4){
+    props=deco(t)+bushWithPeek(t,0)+qmark(t);
+    chars=lulu(250,lt,t,[]);
+    pops=pop('farm',360,165,64,BROWN,lt,.3)+pop('grass',640,165,64,GREEN,lt,.9)+pop('moo',900,165,64,PURPLE,lt,1.5);
+    cap=caption('Who am I? Can you guess?',lt,2.2);
+  }else if(i===5){
+    // the cow rises from behind the bush, then walks out to the right
+    const up=eout(prog(lt,.3,1.0)), w=eio(prog(lt,1.1,2.6));
+    const x=lerp(BX-110,1010,w), y=lerp(BY+260,520,up);
+    props=deco(t);
+    if(lt<1.1)props+=`<defs><clipPath id="above"><rect x="${BX-60}" width="800" height="516"/></clipPath></defs><g clip-path="url(#above)">${place(x,y,C(t),{s:1})}</g>`+bush(BX,BY,BS);
+    else props+=bush(BX,BY,BS)+shadow(x+10,522,110)+place(x,520,C(t,{step:w>0&&w<1?lt*9:0,nod:lt>2.8?6*Math.sin(lt*3):0}),{s:1});
+    props+=sparkles(1060,380,lt,2.6);
+    chars=lulu(250,lt,t,[2.8,3.5],30,.95,lt>2.8);
+    pops=pop('A cow!',620,165,110,PINK,lt,2.6,-3);
+    cap=caption('I am a cow!',lt,2.8);
+  }else if(i===6){
+    // fact 1: a calf; then the calf walks to its mum and they nuzzle
+    const w=eio(prog(lt,3.8,5.0)), cx=lerp(1090,975,w);
+    const nz=eio(prog(lt,5.0,5.6));
+    props=deco(t)+tree(1200,520,.7)+ring(1090,522,86,26,prog(lt,1.4,1.8)*(1-w));
+    props+=heart(940,300+6*Math.sin(t*3),1,'#FF7FB0',.85*prog(lt,5.4,5.9));
+    chars=shadow(730,522,110)+place(720,520,C(t,{nod:16*nz}),{s:1});
+    chars+=shadow(cx,522,62)+place(cx,520,C(t+.5,{calf:true,v:1,step:w>0&&w<1?lt*11:0,nod:-8*nz}),{s:.55});
+    chars+=lulu(250,lt,t,[]);
+    pops=pop('Fact 1',420,150,100,'#fff',lt,.3,0,ORANGE)+(lt>1.5&&lt<3.8?pop('Calf',1090,340,72,TEAL,lt,1.5,-3):'');
+    cap=lt<3.6?caption('A baby cow is called a calf.',lt,.9):caption('A calf stays close to its mum.',lt,3.6);
+  }else if(i===7){
+    // fact 2: the cow grazes, then lifts its head and chews
+    const g=eio(prog(lt,.6,1.2))-eio(prog(lt,3.6,4.2));
+    const chew=lt>4.2?.5+.5*Math.sin(lt*10):(g>.9?.5+.5*Math.sin(lt*12):0);
+    props=deco(t)+tufts(t);
+    chars=shadow(730,522,110)+place(720,520,C(t,{graze:g,chew}),{s:1})+lulu(250,lt,t,[]);
+    pops=pop('Fact 2',420,150,100,'#fff',lt,.3,0,ORANGE);
+    if(lt>4.5)pops+=pop('munch',1010,250,56,GREEN,lt,4.5,-6);
+    if(lt>5.5)pops+=pop('munch',1110,330,56,GREEN,lt,5.5,6);
+    cap=lt<4.0?caption('Cows eat lots of grass.',lt,.9):caption('Cows chew for a long, long time.',lt,4.0);
+  }else if(i===8){
+    // fact 3: two more cows walk in and join the first one: a herd
+    const w2=eio(prog(lt,.6,2.0)), w3=eio(prog(lt,1.2,2.8));
+    const x2=lerp(1400,750,w2), x3=lerp(1500,1010,w3);
+    props=deco(t)+barn(1190,470,.5)+fence(0,1080,505);
+    const herdRing=ring(750,524,380,34,prog(lt,3.0,3.4));
+    chars=shadow(500,522,80)+place(490,520,C(t),{s:.75});
+    chars+=shadow(x2,522,80)+place(x2-10,520,C(t+.8,{v:1,step:w2>0&&w2<1?lt*9:0}),{s:.75});
+    chars+=shadow(x3,522,80)+place(x3-10,520,C(t+1.6,{v:2,step:w3>0&&w3<1?lt*9:0}),{s:.75});
+    chars=herdRing+chars+lulu(200,lt,t,[]);
+    pops=pop('Fact 3',420,150,100,'#fff',lt,.3,0,ORANGE)+(lt>3.0&&lt<4.6?pop('Herd',760,300,72,PURPLE,lt,3.0,-3):'');
+    if(lt>5.0)pops+=pop('Moo!',780,290,60,PINK,lt,5.0,-6);
+    cap=lt<4.0?caption('A group of cows is called a herd.',lt,.9):caption('Cows like to stay together.',lt,4.0);
+  }else{
+    props=heart(640,300+6*Math.sin(t*3),1.4,'#FF7FB0',.85*prog(lt,2,2.5))+heart(600,245+6*Math.sin(t*3+1),1,'#FF9AA2',.85*prog(lt,2.3,2.8));
+    props+=deco(t);
+    const h3=hop(lt,[1.9,2.7],.5,26);
+    chars=lulu(380,lt,t,[1.0,1.8],26,.95,true)+shadow(820,522,110)+place(810,520,C(t,{nod:6*Math.sin(lt*3)}),{s:1});
+    chars+=shadow(1100,522,60,-h3)+place(1090,520+h3,C(t+.5,{calf:true,v:1}),{s:.55});
+    pops=pop('Bye bye!',600,160,110,PURPLE,lt,.4,-2);
+    cap=caption('Bye bye, cow and calf!',lt,1.6);
+  }
+  svg.innerHTML=back_+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true,noSun:true});
+  s+=`<defs><clipPath id="tc"><rect width="1280" height="690"/></clipPath></defs><g clip-path="url(#tc)">${place(900,640,cow({}),{s:1.4,rot:-3})}</g>`+bush(980,720,1.6);
+  s+=label('?',1190,290,170,'#fff',0,RED,.12);
+  s+=shadow(165,702,85)+place(160,698,duck({wing:22}),{s:1.25});
+  s+=label('Who',520,200,150,'#FF5D8F',-3)+label('am I?',540,360,150,PURPLE,-3);
+  s+=label('A farm riddle with '+LULU,470,460,58,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
