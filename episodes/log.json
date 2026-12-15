@@ -3429,5 +3429,29 @@
     "published": "2026-12-14",
     "long": true,
     "duration": 152
+  },
+  {
+    "number": 175,
+    "slug": "push-and-pull-opposites",
+    "format": "learning",
+    "ages": "3-6",
+    "title": "Push and Pull: Opposites with Lulu | Learn Opposites for Kids",
+    "topic": "Four new opposites: push and pull (Lulu pushes a big toy block, Bunny pulls a toy cart of blocks on a string), near and far (a big tree close by, a tiny tree far away on the hill, Lulu looks at each), float and sink (two water tanks: a leaf floats on top, a stone sinks to the bottom), hard and soft (a ball bounces on a hard rock, sinks into a soft pink pillow); Well done!, Opposites are fun! (new cart, tank, pillow drawn in the scene)",
+    "cast": [
+      "duck",
+      "bunny",
+      "kitten",
+      "toyBlock",
+      "cart",
+      "tree",
+      "leaf",
+      "rock",
+      "water tank",
+      "pillow",
+      "ball"
+    ],
+    "videoId": "gyOBhsqkuhY",
+    "tiktokPostId": 469022844,
+    "published": "2026-12-15"
   }
 ]

@@ -1,0 +1,99 @@
+{
+  "number": 175,
+  "slug": "push-and-pull-opposites",
+  "format": "learning",
+  "ages": "3-6",
+  "title": "Push and Pull: Opposites with Lulu | Learn Opposites for Kids",
+  "description": "Learn four new opposites with Lulu the little duck!\n\nLulu pushes a big block and Bunny pulls a toy cart, a tree near and a tree far away, a leaf that floats and a stone that sinks, and a hard rock and a soft pillow.\n\nA short, gentle first-words video for children aged 3 to 6.",
+  "duration": 49,
+  "seed": 175,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 1.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 2.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 5.0,
+      "type": "pop"
+    },
+    {
+      "t": 8.1,
+      "type": "pop"
+    },
+    {
+      "t": 14.5,
+      "type": "pop"
+    },
+    {
+      "t": 17.6,
+      "type": "pop"
+    },
+    {
+      "t": 24.0,
+      "type": "pop"
+    },
+    {
+      "t": 25.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 27.1,
+      "type": "pop"
+    },
+    {
+      "t": 27.55,
+      "type": "boing_low"
+    },
+    {
+      "t": 33.5,
+      "type": "pop"
+    },
+    {
+      "t": 34.45,
+      "type": "boing_high"
+    },
+    {
+      "t": 36.6,
+      "type": "pop"
+    },
+    {
+      "t": 37.65,
+      "type": "boing_low"
+    },
+    {
+      "t": 42.9,
+      "type": "ding"
+    },
+    {
+      "t": 45.1,
+      "type": "boing_high"
+    },
+    {
+      "t": 46.2,
+      "type": "boing_high"
+    }
+  ],
+  "check_times": [
+    2.5,
+    6.5,
+    9.5,
+    12.5,
+    16,
+    19,
+    22,
+    26,
+    28,
+    31.5,
+    34.5,
+    36,
+    38.5,
+    41,
+    45.5,
+    47.5
+  ]
+}
