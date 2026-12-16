@@ -1,0 +1,148 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script src="../../toolkit/rhymes.js"></script>
+<script>
+/* Episode 179 - Row, Row, Row Your Boat in the rain (sing-along).
+   Verse 1: Lulu rows with Frog under a big red umbrella while soft rain falls from a kind Rain Cloud;
+   on every "merrily" a raindrop plips into the river and makes a ripple ring; on "Life is but a dream"
+   Lulu dreams of splashing in a puddle.
+   Verse 2: Little Turtle floats by on a lily pad and waves.
+   Verse 3: the rain stops, the umbrella closes, the sun comes out and the water sparkles.
+   Ending: everyone waves, "Bye-bye, Rain Cloud!" */
+const BPM=96, START=5.0;
+const LINES=rhymeTimes(RHYMES.row,START,3,4,BPM);
+const END=rhymeEnd(LINES);
+const DUR=61, SC=[0,DUR];
+const SPB=60/BPM;
+const V2=LINES[4].t0, V3=LINES[8].t0;
+const WATER=470, BX=600, BANK=468;
+const UX=BX-100, US=1.3, UR=5;               // umbrella stands in the boat between Frog and Lulu
+const RIP_X=[150,310,960,1130], RIP_Y=[512,540,548,515];
+
+// seeded rain (fixed positions, no randomness)
+const DROPS=[];{let s=179;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  for(let k=0;k<46;k++)DROPS.push([r()*1300-10,r(),260+r()*80,.55+r()*.3]);}
+function umbrellaTop(x,op){ // y where a drop at x lands on the open umbrella, or null
+  const w=125*US*op;if(op<.5||Math.abs(x-UX)>w)return null;
+  const top=(585-30)-250*US, rim=(585-30)-170*US, f=(x-UX)/w;
+  return top+(rim-top)*f*f;
+}
+function rainfall(t,o,op){
+  if(o<=0)return '';let s='';
+  for(const [x0,ph,v,sc] of DROPS){
+    const x=x0-.12*((ph*600+t*v)%600);
+    const y0=150, len=WATER+10-y0;
+    let y=y0+((ph*len+t*v)%len);
+    const stop=umbrellaTop(x,op);
+    if(stop!=null&&y>stop)continue;
+    const fade=o*clamp((y-150)/40);
+    if(fade<=0)continue;
+    s+=raindrop(x.toFixed(1),y.toFixed(1),sc,(fade*.85).toFixed(2));
+  }
+  return s;
+}
+// a drop plips into the river and a ripple ring spreads: u = 0..1 since it started
+function plip(x,y,u){
+  if(u<0||u>1)return '';
+  let s='';
+  if(u<.3)s+=raindrop(x,lerp(y-110,y-8,u/.3),1.1,.95);
+  else{const q=(u-.3)/.7;
+    for(const [d,k] of [[0,1],[.18,.7]]){const qq=clamp((q-d)/(1-d));if(qq<=0)continue;
+      s+=`<ellipse cx="${x}" cy="${y}" rx="${(12+80*eout(qq)).toFixed(1)}" ry="${(4+15*eout(qq)).toFixed(1)}" fill="none" stroke="#fff" stroke-width="6" opacity="${((1-qq)*.9*k).toFixed(2)}"/>`;}
+  }
+  return s;
+}
+// sun glint on the water in verse 3
+function glint(x,y,u){
+  if(u<0||u>1)return '';const o=Math.sin(Math.PI*u);
+  return sparkle(x,y-10,.9*o,o)+`<ellipse cx="${x}" cy="${y}" rx="${30*o}" ry="6" fill="#FFF6C2" opacity="${(.7*o).toFixed(2)}"/>`;
+}
+
+function render(t){
+  const singing=t>START-.4&&t<END+.3;
+  const p=t<END+.5?beatPulse(LINES,t):0;
+  const flow=singing?1:(t<START?prog(t,1,START-.4):1-.7*prog(t,END,END+2));
+  const by=585+4*Math.sin(t*2.1);
+  const clear=eio(prog(t,V3-1.5,V3+3));       // rain stops, sky clears
+  const op=1-eio(prog(t,V3+.5,V3+2.5))*.9;    // umbrella closes
+  const umbO=eout(prog(t,4.0,4.8));           // umbrella opens after the title
+  const bye=t>END+.6, wv=bye?Math.sin((t-END)*6):0;
+  let behind='',bank='',air='',far='',chars='',front='',sky='',pops='',cap='';
+
+  // rainy grey sky that clears in verse 3; Rain Cloud drifts left and smiles; the sun comes out
+  behind+=`<rect width="1280" height="720" fill="#9FB3C8" opacity="${(.5*(1-clear)).toFixed(2)}"/>`;
+  if(clear>0)behind+=`<g opacity="${clear.toFixed(2)}">${sun(t,1150,100+60*(1-clear))}</g>`;
+  behind+=cloud(760+10*Math.sin(t*.25),70,.6,.9*(1-clear*.5),'#E3EAF2')+cloud(1060+170*clear,96,.8,1-clear,'#DCE4EE');
+  const rcx=lerp(150,110,clear)+8*Math.sin(t*.5), rcy=118+4*Math.sin(t*.9);
+  sky+=rainCloud(rcx.toFixed(1),rcy.toFixed(1),lerp(1,.8,clear)+(bye?.04*wv:0),blink(t,.8));
+
+  // the far bank: reeds and a round tree
+  bank+=tree(1180,BANK+6,.5)+tree(90,BANK+6,.45);
+  for(let i=0;i<5;i++)bank+=reed(170+i*26,BANK+8,70+(i%2)*20,t,i);
+  for(let i=0;i<4;i++)bank+=reed(980+i*28,BANK+8,64+(i%2)*22,t,i+5);
+
+  // rain (behind the boat), stops in verse 3
+  air+=rainfall(t,1-clear,op*umbO);
+  for(const Lx of LINES)if(Lx.index===2){
+    [0,3,6,9].forEach((wi,k)=>{const u=(t-Lx.words[wi].t0)/1.2;
+      if(Lx.verse<2)air+=plip(RIP_X[k],RIP_Y[k],u);else air+=glint(RIP_X[k],RIP_Y[k],u);});
+  }
+
+  // verse 2: Little Turtle floats in on a lily pad and stays by the boat, waving on the beat
+  if(t>V2-3){
+    const u=eio(prog(t,V2-3,V2+1)), tx=lerp(1400,1010,u), ty=560+3*Math.sin(t*1.8);
+    far+=lilyPad(tx,ty)+place(tx-10,ty-4-(u<1?0:(bye?Math.abs(wv)*8:3*p)),turtle({eye:blink(t,1.7),step:u<1?t*3:0}),{s:.55});
+  }
+
+  // Lulu rows, one stroke every one and a half beats; Frog sits at the back
+  const ph=singing?2*Math.PI*(t-START)/(3*SPB):0;
+  const row=Math.sin(ph)*flow;
+  const oa=38+16*row;
+  const lw=bye?Math.sin((t-END)*6)*28*prog(t,END+.6,END+1):0;
+  chars+=boatBack(BX,by);
+  chars+=place(BX-168,by-70-6*p-(bye?Math.abs(wv)*10:0),frog({eye:blink(t,2.2)}),{s:.72,rot:2*Math.sin(t*1.6)});
+  if(umbO>0)chars+=umbrella(UX,by-30,US*umbO,op,UR+2*Math.sin(t*1.1));
+  chars+=place(BX+10,by-58-5*p,duck({eye:blink(t,0),wing:bye?-60+lw:-10-22*row}),{s:.95,rot:3*row});
+  front+=boatFront(BX,by)+oar(BX+138,by-66,oa);
+  const bladeX=BX+138+100*Math.sin(oa*Math.PI/180);
+  front+=`<ellipse cx="${bladeX.toFixed(1)}" cy="${by+14}" rx="${30+10*row}" ry="7" fill="#fff" opacity="${(.5*flow).toFixed(2)}"/>`;
+  for(let k=0;k<3;k++){const q=((t*.9+k/3)%1);front+=`<path d="M${BX-220-q*140},${by-4+q*10} q-20,-6 -40,0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="${((1-q)*.6*flow).toFixed(2)}"/>`;}
+
+  // a dream bubble on "Life is but a dream": Lulu dreams of jumping into a puddle, splash!
+  for(const Lx of LINES)if(Lx.index===3&&t>=Lx.t0-.2&&t<Lx.t1+.7){
+    const o=prog(t,Lx.t0-.2,Lx.t0+.3)*(1-prog(t,Lx.t1+.1,Lx.t1+.7));
+    const q=((t-Lx.t0)/1.6)%1, jy=Math.sin(Math.PI*clamp(q/.6))*46, su=(q-.6)/.4;
+    sky+=`<g opacity="${o.toFixed(2)}"><circle cx="748" cy="330" r="10" fill="#fff"/><circle cx="782" cy="296" r="15" fill="#fff"/>
+      <ellipse cx="930" cy="232" rx="118" ry="84" fill="#fff"/><ellipse cx="930" cy="232" rx="104" ry="70" fill="#E3F4FF"/>
+      ${puddle(930,282,70,0,su>0?su:-1)}
+      ${place(930,282-jy,duck({wing:-50}),{s:.5})}${splash(930,276,su,.5,46)}</g>`;
+  }
+
+  // title card, then the words of the song, then bye-bye
+  const to=1-prog(t,3.9,4.5);
+  if(to>0)pops=`<g opacity="${to}">`+pop('Row, Row, Row',640,165,96,'#FF5D8F',t,.4,-2,'#fff')+pop('Your Boat',640,285,112,'#1B7FD6',t,1.0,2,'#fff')+`</g>`;
+  cap=t<END+.6?karaoke(LINES,t,'#1B7FD6'):caption('Bye-bye, Rain Cloud!',t-END,.6);
+
+  svg.innerHTML=bg(t,0,behind,{noFlowers:true,noClouds:true,noSun:true})+bank+stream(t,WATER,0,38*flow+6)+air+far+chars+front+sky+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let behind=`<rect width="1280" height="720" fill="#9FB3C8" opacity=".5"/>`+cloud(1060,96,.8,1,'#DCE4EE');
+  let s=bg(0,0,behind,{noFlowers:true,noClouds:true,noSun:true});
+  s+=tree(1180,BANK+6,.5)+tree(90,BANK+6,.45);
+  for(let i=0;i<5;i++)s+=reed(170+i*26,BANK+8,70+(i%2)*20,0,i);
+  s+=stream(0,WATER,0,0)+rainfall(3,1,1);
+  s+=lilyPad(1040,560)+place(1030,556,turtle({}),{s:.55});
+  const by=590;
+  s+=boatBack(BX,by)+place(BX-168,by-70,frog({}),{s:.72})+umbrella(UX,by-30,US,1,UR)+place(BX+10,by-58,duck({wing:-20}),{s:.95});
+  s+=boatFront(BX,by)+oar(BX+138,by-66,30)+rainCloud(105,96,.8,1);
+  s+=label('Row, Row, Row',640,160,110,'#FF5D8F',-3,'#fff')+label('in the Rain',640,680,96,'#1B7FD6',-2,'#fff');
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
