@@ -1,0 +1,307 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 180 - Lulu and the Missing Cookie (long evening story, about 2.5 minutes, summer garden).
+   Hook: a cookie wiggles, slides off the table and rolls away; a little pink tail flicks out of sight. "Who took my cookie?"
+   Lulu counts: only two cookies. Little crumbs on the grass: follow the crumbs!
+   Try 1: Bunny ("Not me! I like carrots."). Try 2: Bird ("Not me! I like seeds.").
+   Try 3: surprise splash, Frog on a lily pad ("Not me! I was swimming."). Frog finds more crumbs.
+   The crumbs stop at a little hole by the big bush: the cookie is stuck in the door, wiggling! Pop! Little Mouse tumbles out.
+   It is too big for her door. She took it and says sorry; next time she will ask. Lulu: let's share!
+   Snap: two halves; a half fits in Mouse's door. Back at the table: a piece for everyone, yum.
+   Answer: Little Mouse took the cookie. Sunset, bye Bird and Frog, Mouse goes home; Lulu and Bunny sleep by the bush. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', BROWN='#A65D2A';
+const GY=520;
+const TX=640, TOP=428;        // the table and its top
+const CK=[TX-50,TX,TX+50];    // cookies on the plate
+const MX=760, MY=560, MS=.42; // Little Mouse's hole by the big bush
+const PX=930;                 // the pond
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#2F6B2A" opacity=".22"/>`;
+const DEFS=`<defs><clipPath id="hL"><rect x="-300" y="-400" width="300" height="560"/></clipPath><clipPath id="hR"><rect x="0" y="-400" width="300" height="560"/></clipPath></defs>`;
+// half a cookie (side -1 = left half, +1 = right half), origin at the bottom of the whole cookie
+const half=(x,y,s,side=-1,rot=0)=>`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot}) scale(${s})"><g clip-path="url(#${side<0?'hL':'hR'})">${cookie(0,0,1)}</g></g>`;
+const ck=(x,y,s=.32,rot=0)=>`<g transform="rotate(${rot} ${x} ${y-70*s})">${cookie(x,y,s)}</g>`;
+// little cookie crumbs on the grass at the given x positions
+function crumbs(xs,y=550,o=1){
+  return xs.map((x,k)=>{const dy=((k*7)%3)*5-5, r=7+(k%2)*2;
+    return `<g opacity="${o}"><circle cx="${x}" cy="${y+dy}" r="${r}" fill="#C98A3E"/><circle cx="${x+13}" cy="${y+dy+5}" r="${r-3}" fill="#E8B266"/></g>`;}).join('');
+}
+// scrolling crumbs for walking scenes
+function crumbRun(lt,speed,y=552){
+  const xs=[];for(let k=0;k<18;k++){xs.push(((k*80-lt*speed)%1440+1440)%1440-80);}
+  return crumbs(xs,y);
+}
+// Lulu. o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave, rot}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.rot||0});
+}
+// Bunny. o = {x, y, hops, h, d, eye, ear, turn, s, sy, carrot}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return shade(o.x,48*s/.9,y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)})+
+    (o.carrot?carrot(o.x+34,y+j.y-40,.55):'')+(o.half?half(o.x+8,y+j.y-46,.32,1,-10):'');
+}
+// Bird: standing or flying. o = {x, y, fly, flip, peck, hops, half}
+function Bd(lt,t,o){
+  const s=o.s||.6, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||12);
+  const wing=o.fly?-40*Math.abs(Math.sin(lt*12)):(o.wing||0);
+  return (o.fly||o.noShade?'':shade(o.x,40*s/.6,y+2))+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.1),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy,rot:o.peck||0})+
+    (o.half?half(o.x+(o.flip?-48:48),y+j.y-28,.22,o.flip?1:-1,0):'');
+}
+// Frog. o = {x, y, hops, h, s, half}
+function Fr(lt,t,o){
+  const s=o.s||.7, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||40);
+  return (o.noShade?'':shade(o.x,46*s/.7,y+2))+place(o.x,y+j.y,frog({eye:o.eye!=null?o.eye:blink(t,2.2)}),{s,sx:j.sx,sy:j.sy})+
+    (o.half?half(o.x+4,y+j.y-8,.26,-1,8):'');
+}
+// Little Mouse (faces right, flip = faces left). o = {x, y, flip, s, ear, hops, h, half, eye, asleep}
+function mou(lt,t,o){
+  const s=o.s||.62, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.45,o.h||16);
+  const d=o.flip?-1:1;
+  return (o.noShade?'':shade(o.x,34*s/.55,y+2))+place(o.x,y+j.y,mouse({eye:o.eye!=null?o.eye:blink(t,2.4),ear:o.ear||0,tail:Math.sin(t*3),asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy})+
+    (o.half?half(o.x+d*58*s/.62,y+j.y-10,.3*s/.62,-d,0):'');
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=40+60*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+// little seeds on the grass for Bird
+const seeds=(x,y=548)=>[0,1,2,3,4].map(k=>`<ellipse cx="${x+k*16-32}" cy="${y+(k%2)*5}" rx="5" ry="3.5" fill="#8A6A3A"/>`).join('');
+// scrolling garden for walking scenes
+function runway(lt,speed){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    s+=k%2==0?tree(x,GY,.62):bush(x,GY,.5);
+  }
+  return s;
+}
+const fl=t=>flower(80,590,90,'#FF7FB0',t,0,.5)+flower(1200,590,90,'#FFD23F',t,2,.5,'#FF8C1A');
+
+/* ---------- places ---------- */
+function tableSpot(t,n=3,extra='',noTree=false){
+  let c='';for(let k=0;k<n;k++)c+=cookie(CK[k],TOP-14,.32);
+  return (noTree?'':tree(1130,GY,.8))+table(TX,GY,170)+plate(TX,TOP,.75)+c+extra;
+}
+const treeSpot=()=>tree(1020,GY,1)+bush(170,GY,.45);
+const pondSpot=(t)=>pond(PX,566,250)+lilyPad(PX+70,556)+reed(PX+230,560,95,t,0)+reed(PX+262,556,120,t,1);
+// the big bush and Mouse's hole; inside = what is in the hole (clipped)
+function bushSpot(inside=''){
+  return bush(1060,GY,.95)+burrowBack(MX,MY,MS)+burrowClip('mc',MX,MY,MS)+`<g clip-path="url(#mc)">${inside}</g>`+burrowFront(MX,MY,MS);
+}
+
+/* ---------- scenes ---------- */
+const S=[];
+// 0: hook: a cookie wiggles, slides off the table and rolls away; a pink tail flicks away
+S.push((lt,t)=>{
+  let c=cookie(CK[0],TOP-14,.32)+cookie(CK[1],TOP-14,.32), x=CK[2], y=TOP-14, r=0;
+  if(lt<1){r=10*Math.sin(lt*22)*clamp(lt*3);}
+  else if(lt<1.4){const u=eio(prog(lt,1,1.4));x=lerp(CK[2],830,u);}
+  else if(lt<1.8){const u=prog(lt,1.4,1.8);x=lerp(830,870,u);y=lerp(TOP-14,GY+12,u*u);r=u*90;}
+  else {const u=eio(prog(lt,1.8,2.8));x=lerp(870,1180,u);y=GY+12;r=90+u*400;}
+  const mx=lerp(1060,1420,eio(prog(lt,1.9,3)));
+  return {z:1.7,cx:700,cy:400,w:tableSpot(t,0,c+ck(x,y,.32,r))+mou(lt,t,{x:mx,s:.5}),
+  pops:pop('Oh!',300,165,100,PINK,lt,1.1,-4),cap:caption('Who took my cookie?',lt,1.4)};});
+// 1: title: Lulu runs to the table
+S.push((lt,t)=>{const x=lerp(260,440,eout(prog(lt,0,1.2)));
+  return {w:fl(t)+tableSpot(t,2)+lulu(lt,t,{x,hops:every(0,1.2,.4),h:12,d:.4}),
+  pops:pop(LULU+' and the',640,118,84,PINK,lt,.2,-2)+pop('Missing Cookie',640,222,100,ORANGE,lt,.6,-2),cap:caption('Where did it go?',lt,1.3)};});
+// 2: close-up: one, two... only two!
+S.push((lt,t)=>({z:1.6,cx:560,cy:400,w:tableSpot(t,2)+lulu(lt,t,{x:440,eye:lt>2?1:undefined})+twinkle(CK[0],350,1,clamp((lt-.3)*3)*(lt<1.6?1:0))+twinkle(CK[1],350,1,clamp((lt-.9)*3)*(lt<1.6?1:0)),
+  pops:pop('1',688,250,80,ORANGE,lt,.3,0)+pop('2',768,250,80,ORANGE,lt,.9,0),cap:caption('One, two... only two!',lt,1.4)}));
+// 3: close-up on the grass: little crumbs!
+S.push((lt,t)=>{let tw='';[700,780,860,940,1020].forEach((x,k)=>tw+=twinkle(x+8,540,.8,clamp(lt-.4-k*.25)*(.6+.4*Math.sin(t*5+k))));
+  return {z:1.7,cx:880,cy:470,w:fl(t)+table(TX,GY,170)+crumbs(every(700,1300,80))+tw,
+  pops:pop('Crumbs!',640,165,100,BROWN,lt,.3,-3),cap:caption('Look! Little crumbs!',lt,.8)};});
+// 4: Lulu follows the crumbs
+S.push((lt,t)=>({w:runway(lt,200)+crumbRun(lt,200)+lulu(lt,t,{x:540,hops:every(0,4,.42),h:12,d:.4,wing:-5}),
+  pops:pop('Step, step!',300,165,96,TEAL,lt,.3,-3),cap:caption("Let's follow the crumbs!",lt,.8)}));
+// 5: Bunny hops in with a carrot
+S.push((lt,t)=>{const bx=lerp(-120,280,eout(prog(lt,0,1.4)));
+  return {w:treeSpot()+crumbs(every(560,1280,80))+bun(lt,t,{x:bx,hops:[0,.6,1.2],h:24,carrot:true})+lulu(lt,t,{x:560,flip:lt>.4,wave:lt>1.2&&lt<2.2}),
+  pops:pop('Hi, Bunny!',640,165,96,PINK,lt,1,-3),cap:caption('Bunny, did you take my cookie?',lt,1.4)};});
+// 6: close-up Bunny: not me! I like carrots.
+S.push((lt,t)=>({z:1.7,cx:380,cy:420,w:treeSpot()+bun(lt,t,{x:280,turn:lt<1.4?14*Math.sin(lt*10):0,carrot:true,hops:[2.2],h:10})+lulu(lt,t,{x:560,flip:true}),
+  pops:'',cap:caption('Not me! I like carrots.',lt,.3)}));
+// 7: Lulu and Bunny follow the crumbs
+S.push((lt,t)=>({w:runway(lt+2,200)+crumbRun(lt+2,200)+bun(lt,t,{x:360,hops:every(0,4,.5),h:22,d:.46,carrot:true})+lulu(lt,t,{x:600,hops:every(.1,4,.42),h:12,d:.4,wing:-5}),
+  pops:'',cap:caption('The crumbs go on and on.',lt,.5)}));
+// 8: under the big tree, Bird flies down
+S.push((lt,t)=>{const u=eout(prog(lt,0,2));
+  return {w:treeSpot()+seeds(900)+crumbs(every(560,780,80))+bun(lt,t,{x:240,carrot:true})+lulu(lt,t,{x:430,wave:lt>2.2&&lt<3.6})+
+  Bd(lt,t,{x:lerp(1340,860,u),y:lerp(160,GY,u),fly:u<1,flip:true,noShade:u<1,hops:[2.4],h:10}),
+  pops:pop('Tweet!',300,165,100,BLUE,lt,1.8,-3),cap:caption('Hello, Bird!',lt,1.4)};});
+// 9: was it you, Bird?
+S.push((lt,t)=>({w:treeSpot()+seeds(900)+crumbs(every(560,780,80))+bun(lt,t,{x:240,carrot:true})+lulu(lt,t,{x:430,hops:[.4],h:14})+
+  Bd(lt,t,{x:860,flip:true,peck:lt>1.6?-18*Math.max(0,Math.sin(lt*7)):0}),
+  pops:qmarks(lt,600,300),cap:caption('Was it you, Bird?',lt,.4)}));
+// 10: close-up Bird pecks seeds: not me! I like seeds.
+S.push((lt,t)=>({z:1.9,cx:840,cy:440,w:treeSpot()+seeds(900)+Bd(lt,t,{x:860,flip:true,peck:-22*Math.max(0,Math.sin(lt*6)),hops:[2.6],h:10}),
+  pops:'',cap:caption('Not me! I like seeds.',lt,.3)}));
+// 11: on and on, Bird flies along
+S.push((lt,t)=>({w:runway(lt+5,200)+crumbRun(lt+5,200)+bun(lt,t,{x:340,hops:every(0,4,.5),h:22,d:.46,carrot:true})+lulu(lt,t,{x:560,hops:every(.1,4,.42),h:12,d:.4,wing:-5})+
+  Bd(lt,t,{x:820+20*Math.sin(lt*2),y:300+10*Math.sin(lt*3),fly:true}),
+  pops:'',cap:caption('Where do the crumbs go?',lt,.5)}));
+// pond: Frog's position (jumps out of the water onto the lily pad from local time a)
+function frogOut(lt,a){
+  if(lt<a)return {x:PX-40,y:600,show:false};
+  const u=prog(lt,a,a+.8);
+  return {x:lerp(PX-40,PX+70,u),y:lerp(590,550,u)-Math.sin(Math.PI*u)*150,show:true,u};
+}
+// 12: surprise: splash! Frog jumps out of the pond
+S.push((lt,t)=>{const f=frogOut(lt,.6);
+  return {w:pondSpot(t)+crumbs(every(80,560,80))+bun(lt,t,{x:140,carrot:true,hops:[.8],h:16})+lulu(lt,t,{x:330,eye:lt>.7&&lt<2?1.2:undefined,hops:[.8],h:16})+Bd(lt,t,{x:510})+
+  (f.show?Fr(lt,t,{x:f.x,y:f.y,noShade:true}):'')+splash(PX-40,580,prog(lt,.6,1.4),.7,30)+splash(PX+70,556,prog(lt,1.4,2),.4,40),
+  pops:pop('Splash!',1000,165,100,BLUE,lt,.6,3),cap:caption('Ribbit! Hello, Lulu!',lt,1.4)};});
+// 13: was it you, Frog?
+S.push((lt,t)=>({w:pondSpot(t)+crumbs(every(80,560,80))+bun(lt,t,{x:140,carrot:true})+lulu(lt,t,{x:330,hops:[.4],h:14})+Bd(lt,t,{x:510})+Fr(lt,t,{x:PX+70,y:550,noShade:true}),
+  pops:qmarks(lt,900,380),cap:caption('Was it you, Frog?',lt,.4)}));
+// 14: close-up Frog: not me! I was swimming.
+S.push((lt,t)=>({z:2,cx:PX+40,cy:470,w:pondSpot(t)+Fr(lt,t,{x:PX+70,y:550,noShade:true,hops:[.5,1.3],h:24})+splash(PX+70,556,prog(lt,1.8,2.4),.3,40),
+  pops:'',cap:caption('Not me! I was swimming.',lt,.3)}));
+// 15: Lulu wonders: who can it be? Bunny gives her a hug of hearts
+S.push((lt,t)=>({w:pondSpot(t)+hearts(lt,1.4,180,330)+bun(lt,t,{x:140,carrot:true,hops:[1.4],h:14})+lulu(lt,t,{x:330,eye:.6,wing:-5})+Bd(lt,t,{x:510,flip:true})+Fr(lt,t,{x:PX+70,y:550,noShade:true}),
+  pops:qmarks(lt,420,300),cap:caption('Who can it be?',lt,.4)}));
+// 16: Frog hops along: look! more crumbs!
+S.push((lt,t)=>({z:1.6,cx:640,cy:470,w:runway(lt+8,150)+crumbRun(lt+8,150,556)+Fr(lt,t,{x:640,hops:every(.3,4,.8),h:46,d:.6}),
+  pops:pop('Hop!',640,165,100,GREEN,lt,.3,-3),cap:caption('Look! More crumbs!',lt,.6)}));
+// 17: the crumbs stop at a little hole by the big bush
+S.push((lt,t)=>({w:bushSpot()+crumbs(every(80,700,80))+bun(lt,t,{x:180,carrot:true})+lulu(lt,t,{x:360,hops:[1],h:12})+Bd(lt,t,{x:510})+Fr(lt,t,{x:620,s:.55}),
+  pops:pop('Hmm...',300,165,96,PURPLE,lt,.4,-3),cap:caption('The crumbs stop here.',lt,1.0)}));
+// the stuck cookie in the door (wiggling)
+const stuck=(lt,amp)=>ck(MX+4*Math.sin(lt*9)*amp,MY+30,.62,9*Math.sin(lt*7)*amp);
+// 18: close-up: the cookie is stuck in the door, wiggling!
+S.push((lt,t)=>({z:1.6,cx:700,cy:450,w:bushSpot(stuck(lt,lt>.4?1:0))+crumbs(every(80,700,80))+lulu(lt,t,{x:420,eye:lt>.6?1.2:undefined})+Fr(lt,t,{x:620,s:.55}),
+  pops:pop('Wiggle!',1000,165,100,ORANGE,lt,.4,3),cap:caption('Look! My cookie!',lt,1.0)}));
+// 19: pull, pull! Pop! the cookie pops out, and Little Mouse tumbles out
+S.push((lt,t)=>{
+  let inside='', out='';
+  if(lt<1.4)inside=stuck(lt,1.3);
+  else {const u=prog(lt,1.4,2);out=ck(lerp(MX,880,u),lerp(MY+30,GY+40,u)-Math.sin(Math.PI*u)*120,.62,u*200);}
+  const up=eout(prog(lt,1.7,2.3));
+  inside+=lt>1.6?mou(lt,t,{x:MX-6,y:lerp(650,MY+6,up),noShade:true}):'';
+  return {z:1.6,cx:740,cy:450,w:bushSpot(inside)+out+crumbs(every(80,700,80))+lulu(lt,t,{x:420,eye:lt>1.5?1.2:undefined,hops:[1.5],h:14})+burst(lt,1.4,MX,500),
+  pops:pop('Pull, pull!',1000,165,96,PURPLE,lt,.2,3)+pop('Pop!',300,165,110,ORANGE,lt,1.4,-4),cap:''};});
+// 20: it is Little Mouse!
+S.push((lt,t)=>({w:bushSpot(mou(lt,t,{x:MX-6,y:MY+6,noShade:true,ear:lt>.4&&lt<1.4?10*Math.sin(lt*12):0}))+ck(880,GY+40,.62)+crumbs(every(80,700,80))+
+  bun(lt,t,{x:180,carrot:true})+lulu(lt,t,{x:360,hops:[.6],h:16})+Bd(lt,t,{x:510})+Fr(lt,t,{x:620,s:.55,hops:[.9],h:20}),
+  pops:pop('Squeak!',300,165,100,PURPLE,lt,.3,-3),cap:caption('Oh! It is Little Mouse!',lt,.8)}));
+// 21: Mouse climbs out and pats the cookie: it is too big for my door!
+S.push((lt,t)=>{const u=eout(prog(lt,.1,.9));
+  const m=lt<.5?bushSpot(mou(lt,t,{x:MX-6,y:MY+6,noShade:true})):bushSpot();
+  return {z:1.7,cx:800,cy:450,w:m+ck(880,GY+40,.62,lt>1.4?4*Math.sin(lt*10):0)+(lt>=.5?mou(lt,t,{x:lerp(MX,800,u),y:GY+36,hops:[1.4,2],h:10}):''),
+  pops:'',cap:caption('It is too big for my door!',lt,.5)};});
+// 22: the answer: I took your cookie. I am sorry.
+S.push((lt,t)=>({w:bushSpot()+ck(880,GY+40,.62)+bun(lt,t,{x:180,carrot:true})+lulu(lt,t,{x:360})+Bd(lt,t,{x:510})+Fr(lt,t,{x:620,s:.55})+mou(lt,t,{x:800,y:GY+36,flip:true,eye:.55}),
+  pops:'',cap:caption('I took it. I am sorry.',lt,.4)}));
+// 23: close-up Mouse: next time, I will ask.
+S.push((lt,t)=>({z:2,cx:780,cy:470,w:bushSpot()+ck(880,GY+40,.62)+mou(lt,t,{x:775,y:GY+36,flip:true,ear:lt>1.4&&lt<2.4?8*Math.sin(lt*10):0}),
+  pops:'',cap:caption('Next time, I will ask.',lt,.3)}));
+// 24: Lulu: that is okay. Let's share!
+S.push((lt,t)=>({w:bushSpot()+hearts(lt,.8,520,360)+ck(880,GY+40,.62)+bun(lt,t,{x:180,carrot:true,hops:[1.6],h:14})+lulu(lt,t,{x:360,hops:[.6],h:24,wing:lt>.6?30:undefined})+Bd(lt,t,{x:510,hops:[1.8],h:12})+Fr(lt,t,{x:620,s:.55})+mou(lt,t,{x:800,y:GY+36,flip:true,hops:[2.2],h:18}),
+  pops:pop('Share!',1000,165,100,PINK,lt,1.6,3),cap:caption("That's okay! Let's share.",lt,.4)}));
+// 25: snap! two halves
+S.push((lt,t)=>{const u=eout(prog(lt,.6,1.2));
+  const c=lt<.6?ck(880,GY+40,.62,0):half(880-30*u,GY+40,.62,-1,-8*u)+half(880+30*u,GY+40,.62,1,8*u);
+  return {z:1.7,cx:820,cy:450,w:bushSpot()+c+burst(lt,.6,880,470)+lulu(lt,t,{x:700})+mou(lt,t,{x:1050,y:GY+36,flip:true,hops:[1.6],h:14}),
+  pops:pop('Snap!',1000,165,100,BROWN,lt,.6,3),cap:caption('Two halves!',lt,1.2)};});
+// 26: a half fits in Mouse's door!
+S.push((lt,t)=>{const u=eio(prog(lt,.3,1.8)), d=eio(prog(lt,2,2.8));
+  const hx=lerp(850,MX+4,u), hy=lerp(GY+40,MY+30,u)+d*40;
+  const inside=lt>1.8?half(hx,hy,.62,-1,0):'', outside=lt<=1.8?half(hx,hy,.62,-1,0):'';
+  return {z:1.7,cx:800,cy:450,w:bushSpot(inside)+outside+half(1010,GY+40,.62,1,8)+mou(lt,t,{x:lerp(930,MX+90,u),y:GY+36,flip:true,hops:lt>2.4?[2.6]:[],h:16})+burst(lt,2.2,MX,480),
+  pops:pop('It fits!',300,165,100,GREEN,lt,2.2,-3),cap:caption('Push, push...',lt,.3)};});
+// at the table: everyone together. o.halves = how many halves still on the plate; held = everyone holds a half
+function party(lt,t,o){
+  let p='';const hs=[[TX-62,-1],[TX-38,1],[TX+38,-1],[TX+62,1]];
+  for(let k=0;k<(o.halves||0);k++)p+=half(hs[k][0],TOP-14,.32,hs[k][1],0);
+  const munch=o.munch?Math.max(0,Math.sin(lt*9))*.06:0;
+  return tableSpot(t,o.whole||0,p,o.noTree)+
+    bun(lt,t,{x:170,hops:o.hops?[1.2]:[],h:14,half:o.held,sy:1-munch})+
+    lulu(lt,t,{x:370,hops:o.hops?[.6]:[],h:18,wing:o.held?30:undefined,sy:1-munch})+(o.held?half(370+92,GY-82,.3,-1,-12):'')+
+    mou(lt,t,{x:770,y:TOP,s:.48,flip:true,half:o.held||o.mhalf,hops:o.hops?[1.6]:[],h:12})+
+    Bd(lt,t,{x:930,flip:true,half:o.held,hops:o.hops?[2]:[],h:10})+
+    Fr(lt,t,{x:1080,s:.62,half:o.held,hops:o.hops?[2.4]:[],h:20});
+}
+// 27: back at the table: a piece for everyone!
+S.push((lt,t)=>{const u=prog(lt,.4,2.4);
+  const whole=u<.5?2:0, halves=u<.5?0:4;
+  return {w:party(lt,t,{whole,halves,mhalf:true})+burst(lt,1.4,TX,380),pops:pop('Snap, snap!',640,165,96,BROWN,lt,1.4,-3),cap:caption('A piece for everyone!',lt,.4)};});
+// 28: yum, yum, yum!
+S.push((lt,t)=>({w:party(lt,t,{held:true,munch:true})+hearts(lt,1,560,320),pops:pop('Yum, yum!',640,165,100,PINK,lt,.4,-3),cap:caption('Yum, yum, yum!',lt,.8)}));
+// 29: the answer: who took the cookie? Little Mouse!
+S.push((lt,t)=>({z:1.8,cx:760,cy:380,w:party(lt,t,{held:true})+burst(lt,1.4,770,330),
+  pops:pop('Little Mouse!',640,165,100,PURPLE,lt,1.4,-3),cap:caption('Who took the cookie?',lt,.3)}));
+// 30: sharing is more fun!
+S.push((lt,t)=>({w:party(lt,t,{held:false,hops:true})+hearts(lt,.4,300,330)+hearts(lt,1.2,820,320),pops:'',cap:caption('Sharing is more fun!',lt,.4)}));
+// 31: the sun goes down
+S.push((lt,t)=>({n:lerp(.2,.38,prog(lt,0,4)),sun:true,w:party(lt,t,{noTree:true}),pops:'',cap:caption('The sun goes down.',lt,.4)}));
+// 32: bye-bye, Bird! bye-bye, Frog!
+S.push((lt,t)=>{const u=eio(prog(lt,.4,3.2)), fx=lerp(1080,1400,prog(lt,.8,3.6));
+  return {n:lerp(.38,.5,prog(lt,0,4)),sun:true,w:tableSpot(t,0,'',true)+bun(lt,t,{x:170,ear:lt<3?6*Math.sin(lt*8):0})+lulu(lt,t,{x:370,wave:lt<3.4})+mou(lt,t,{x:770,y:TOP,s:.48,flip:true})+
+  Bd(lt,t,{x:lerp(930,1360,u),y:lerp(GY,150,u),fly:u>0,noShade:u>0})+Fr(lt,t,{x:fx,s:.62,hops:every(.8,3.6,.7),h:30}),
+  pops:pop('Bye-bye!',300,165,96,BLUE,lt,.4,-3),cap:caption('Bye-bye, Bird! Bye, Frog!',lt,.6)};});
+// 33: Little Mouse goes home into her hole
+S.push((lt,t)=>{const u=eio(prog(lt,.6,2.4)), dn=eio(prog(lt,2.4,3.4));
+  const m=lt<2.4?'':mou(lt,t,{x:MX-6,y:lerp(MY+6,650,dn),noShade:true,s:.62});
+  return {n:lerp(.55,.68,prog(lt,0,4)),w:bushSpot(m)+bun(lt,t,{x:260,ear:lt<2?6*Math.sin(lt*8):0})+lulu(lt,t,{x:440,wave:lt>1&&lt<3.4})+(lt<2.4?mou(lt,t,{x:lerp(900,MX,u),y:GY+36,flip:true,hops:every(.6,2.4,.4),h:10,d:.36}):''),
+  pops:'',cap:caption('Good night, Little Mouse!',lt,.4)};});
+// home bed by the big bush
+function bed(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return bushSpot()+bun(lt,t,{x:250,eye:asleep?.12:.6,sy:asleep?br(1):1})+lulu(lt,t,{x:420,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+cosyBlanket(335,GY+20,330,52,u,'#B9A7FF','#FFFFFF');
+}
+// 34: snug and cosy (night)
+S.push((lt,t)=>({n:lerp(.78,.92,prog(lt,0,4)),moon:true,w:bed(lt,t,lt>3,eio(prog(lt,.4,2.2))),pops:'',cap:caption('Snug and cosy.',lt,.3)}));
+// 35: close-up: Little Mouse asleep in her door, her half cookie beside her
+S.push((lt,t)=>({n:1,moon:true,z:2.4,cx:MX,cy:500,w:bushSpot(mou(lt,t,{x:MX-6,y:MY+6,noShade:true,asleep:true})+half(MX+30,MY+34,.4,-1,0)),pops:zzz(lt,700,330,.6),cap:caption('Little Mouse is asleep.',lt,.3)}));
+// 36: Lulu and Bunny asleep
+S.push((lt,t)=>({n:1,moon:true,z:1.4,cx:400,cy:420,w:bed(lt,t,true),pops:zzz(lt,560,300,.6),cap:caption('Good night, friends.',lt,.3)}));
+// 37: the end
+S.push((lt,t)=>({n:1,moon:true,w:bed(lt,t,true),pops:zzz(lt,520,330,.2)+pop('The End',640,160,112,GOLD,lt,.6,-3,NAVY),cap:''}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  const o={noFlowers:true,noSun:!r.sun,noClouds:true,noMoon:!r.moon};
+  const world=bg(t,n,'',o)+r.w+nightTint(n);
+  svg.innerHTML=DEFS+cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=DEFS+bg(0,0,'',{noFlowers:true,noSun:true})+tree(1130,GY,.8)+table(TX,GY,170)+plate(TX,TOP,.75)+cookie(CK[0],TOP-14,.32)+cookie(CK[1],TOP-14,.32);
+  s+=crumbs(every(840,1280,80))+ck(900,GY+30,.5,20);
+  s+=lulu(0,0,{x:400,eye:1.2,wing:30})+mou(0,0,{x:1040,y:GY+30,s:.62,flip:true});
+  s+=label(LULU+' and the',640,118,88,PINK,-2);
+  s+=label('Missing Cookie',640,232,108,ORANGE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
