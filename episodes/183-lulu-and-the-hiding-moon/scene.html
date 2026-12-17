@@ -1,0 +1,300 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 183 - Lulu and the Hiding Moon (long evening story, about 2.5 minutes, night meadow).
+   Hook: Lulu waves good night to the moon, and a big cloud drifts over it. "Who took the moon?"
+   Lulu takes her lantern to look for it. Bunny comes. Try 1: behind the big rocks? Only stars.
+   Try 2: in the big tree? Two round eyes blink... surprise: it is Owl ("I am awake at night").
+   Try 3: in the pond? Splash, Frog: no moon in the pond, only me.
+   Owl flies up high and looks: a big, sleepy cloud! The moon is behind it.
+   The wind comes, the cloud moves slowly... peek-a-boo, the moon is back, and the pond shines too.
+   Answer: a cloud hid the moon. Thank you, Owl. Home, good night, Moon; Lulu and Bunny sleep. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', YEL='#FFD23F';
+const GY=520;
+const NIGHT=.72;              // night sky level for the story
+const MOX=1100, MOY=128;      // the moon in the sky
+const TRX=300;                // the big tree (Owl's home)
+const PX=860, PY=566;         // the pond
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const sh=(x,w,lift=0,y=GY)=>shadow(x,y+2,w,lift);
+// Lulu. o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave, lamp}
+function L(lt,t,o){
+  const s=o.s||1, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return sh(o.x,62*s,-j.y,y)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// the lantern Lulu carries (drawn in the glow layer, after the night tint)
+const lamp=(lt,o,g=1)=>{const j=jumps(lt,o.hops||[],o.d||.6,o.h||18);return lantern(o.x+(o.flip?-78:78),GY-34+j.y,g,.62);};
+// Bunny
+function B(lt,t,o){
+  const s=o.s||.85, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return sh(o.x,56*s,-j.y,y)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Frog
+function F(lt,t,o){
+  const s=o.s||.7, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||40);
+  return (o.noShade?'':sh(o.x,46*s/.7,-j.y,y))+place(o.x,y+j.y,frog({eye:o.eye!=null?o.eye:blink(t,2.2)}),{s,sx:j.sx,sy:j.sy});
+}
+// Owl. o = {x, y, s, hops, wing, tilt, turn, flip, fly}
+function O(lt,t,o){
+  const s=o.s||.6, j=jumps(lt,o.hops||[],o.d||.5,o.h||10);
+  const wing=o.fly?-50+40*Math.sin(lt*10):(o.wing||0);
+  return place(o.x,o.y+j.y,owl({eye:o.eye!=null?o.eye:blink(t,2.4),wing,tilt:o.tilt||0,turn:o.turn||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFE58A')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y,r=50){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=r+70*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+
+/* ---------- the moon and the sleepy cloud ---------- */
+// where the cloud is (its centre x) at time t
+function cloudX(t){
+  if(t<1.8)return lerp(MOX-380,MOX,eio(prog(t,0,1.8)));
+  if(t<112)return MOX+6*Math.sin((t-1.8)*.5);
+  if(t<120)return MOX+60*eio(prog(t,112,120));
+  if(t<124)return MOX+60+110*eio(prog(t,120,124));
+  if(t<126)return MOX+170+90*eio(prog(t,124,126));
+  return MOX+260+(t-126)*3;
+}
+// a big, soft, sleepy cloud (origin near its middle; about 380 wide and 250 tall at s=1)
+function sleepyCloud(x,y,s=1,t=0){
+  const b=1+.015*Math.sin(t*1.6);
+  return `<g transform="translate(${x.toFixed(1)},${y}) scale(${(s*b).toFixed(3)},${s})">
+  <g fill="#9FA3DC"><ellipse cx="0" cy="34" rx="182" ry="64"/><circle cx="-84" cy="-4" r="72"/><circle cx="20" cy="-46" r="96"/><circle cx="116" cy="8" r="66"/></g>
+  <g fill="#B4B8EA"><ellipse cx="-6" cy="24" rx="150" ry="46"/><circle cx="10" cy="-44" r="74"/><circle cx="-80" cy="0" r="52"/></g>
+  <path d="M-46,8 Q-34,20 -22,8 M22,8 Q34,20 46,8" stroke="#5A5E9E" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M-12,40 Q0,50 12,40" stroke="#5A5E9E" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="-66" cy="34" r="14" fill="#E7A6C8" opacity=".7"/><circle cx="66" cy="34" r="14" fill="#E7A6C8" opacity=".7"/></g>`;
+}
+// the night sky picture: moon behind the cloud (shine = extra glow when the moon is back)
+function sky(t,shine=0){
+  const cx=cloudX(t);
+  let s=`<circle cx="${MOX}" cy="${MOY}" r="130" fill="#FFF3B8" opacity="${(.1+.12*shine).toFixed(2)}"/>`+moon(MOX,MOY);
+  s+=sleepyCloud(cx,MOY+30,.92,t);
+  return s;
+}
+// extra stars (drawn in the sky)
+function stars(t,list){return list.map(([x,y,s],k)=>twinkle(x,y,s,.55+.45*Math.sin(t*2.2+k*1.7),'#FFF6C8')).join('');}
+const STAR_SET=[[160,90,1],[330,60,.7],[520,110,.9],[700,70,.6],[860,140,.8],[250,210,.6],[620,220,.7]];
+
+/* ---------- places ---------- */
+const home=(t)=>bush(560,GY,.7)+flower(1180,600,90,'#B58CFF',t,3,.42)+flower(90,600,90,'#FF7FB0',t,0,.45);
+const rocks=()=>rockHill(880,GY,.9);
+const treeSpot=()=>tree(TRX,GY,.9)+bush(1150,GY,.4);
+const owlBranch=()=>branch(TRX+40,GY-250,TRX+190,GY-262);
+const pondSpot=(t)=>pond(PX,PY,300)+lilyPad(PX+90,PY-6)+reed(PX+290,PY-6,110,t,0)+reed(PX+320,PY-10,130,t,1)+bush(150,GY,.4);
+// round eyes blinking in the leaves
+function eyes(x,y,e){
+  const one=dx=>`<g transform="translate(${x+dx},${y}) scale(1,${e.toFixed(2)})"><circle r="17" fill="#FBEFD6"/><circle r="9" fill="#2b1d12"/><circle cx="3" cy="-3" r="3" fill="#fff"/></g>`;
+  return one(-22)+one(22);
+}
+// scrolling night meadow for walking scenes
+function runway(lt,speed){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    s+=k%2==0?tree(x,GY,.62):bush(x,GY,.5);
+  }
+  return s;
+}
+// wind lines blowing across
+function wind(lt,y0=300){
+  let s='';
+  for(let k=0;k<5;k++){const q=((lt*.6+k*.23)%1), x=lerp(-200,1400,q), y=y0+k*60+10*Math.sin(lt*2+k);
+    s+=`<path d="M${x.toFixed(1)},${y.toFixed(1)} q60,-18 120,0 t120,0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity="${(Math.sin(Math.PI*q)*.7).toFixed(2)}"/>`;}
+  return s;
+}
+// little leaves blown by the wind
+function blownLeaves(lt){
+  let s='';
+  for(let k=0;k<4;k++){const q=((lt*.35+k*.27)%1), x=lerp(-60,1340,q), y=380+k*40+30*Math.sin(q*9+k);
+    s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="16" ry="8" fill="${['#58C063','#3FA34D','#7DCB6A','#47AD47'][k]}" transform="rotate(${(q*720+k*40).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;}
+  return s;
+}
+// moon reflection on the pond
+const reflection=(o)=>o>0?`<g opacity="${o.toFixed(2)}"><ellipse cx="${PX-60}" cy="${PY}" rx="54" ry="11" fill="#FFF3B8"/><ellipse cx="${PX-60}" cy="${PY}" rx="80" ry="15" fill="#FFF3B8" opacity=".3"/></g>`:'';
+
+/* ---------- scenes ---------- */
+// each scene returns {w: world, g: glow layer (after the night tint), pops, cap, z, cx, cy, n, shine}
+const S=[];
+// 0: hook: Lulu waves good night to the moon, and a big cloud drifts over it
+S.push((lt,t)=>({w:home(t)+L(lt,t,{x:440,wave:lt<1.2,wing:lt>=1.2?30:undefined,eye:lt>1.6?1.2:undefined,hops:[1.7],h:14}),g:lantern(560,GY+14,1,.62),
+  pops:pop('Oh!',300,165,100,PINK,lt,1.4,-4),cap:caption('Who took the moon?',lt,1.7)}));
+// 1: title
+S.push((lt,t)=>({w:home(t)+L(lt,t,{x:440,flip:true,eye:1.1,wing:30}),g:lantern(560,GY+14,1,.62),
+  pops:pop(LULU+' and the',520,118,84,PINK,lt,.2,-2)+pop('Hiding Moon',520,222,100,GOLD,lt,.6,-2,NAVY),cap:caption('Where did it go?',lt,1.3)}));
+// 2: close-up: it was right there!
+S.push((lt,t)=>({z:1.8,cx:470,cy:430,w:home(t)+L(lt,t,{x:440,wing:lt>.4?34+6*Math.sin(lt*6):undefined,eye:1.1,hops:[.3],h:10}),g:lantern(560,GY+14,1,.62),
+  pops:qmarks(lt,240,300),cap:caption('It was right there!',lt,.4)}));
+// 3: Lulu picks up her lantern
+S.push((lt,t)=>{const u=eio(prog(lt,.4,1.4));
+  return {w:home(t)+L(lt,t,{x:440,hops:[1.8],h:20,wing:lt>1.8&&lt<2.6?30:undefined}),g:u<1?lantern(lerp(560,518,u),lerp(GY+14,GY-34,u),1,.62):lamp(lt,{x:440,hops:[1.8],h:20}),
+  pops:pop('I can help!',300,165,92,ORANGE,lt,1.8,-3),cap:caption('I will find it!',lt,1.6)};});
+// 4: Lulu walks with her lantern
+S.push((lt,t)=>{const o={x:540,hops:every(0,4,.42),h:12,d:.4};
+  return {w:runway(lt,200)+L(lt,t,Object.assign({wing:-5},o)),g:lamp(lt,o),
+  pops:pop('Step, step!',300,165,96,TEAL,lt,.3,-3),cap:caption("Let's look for the moon.",lt,.8)};});
+// 5: Bunny hops in
+S.push((lt,t)=>{const bx=lerp(1400,860,eout(prog(lt,0,1.4)));
+  return {w:bush(1060,GY,.55)+B(lt,t,{x:bx,hops:[0,.6,1.2],h:24})+L(lt,t,{x:560,wave:lt>1.2&&lt<2.2}),g:lamp(lt,{x:560}),
+  pops:pop('Hi, Bunny!',300,165,96,PINK,lt,1,-3),cap:caption('Bunny, the moon is gone!',lt,1.6)};});
+// 6: close-up Bunny: is it behind the rocks?
+S.push((lt,t)=>({z:1.8,cx:820,cy:420,w:bush(1060,GY,.55)+B(lt,t,{x:860,ear:lt<1.6?8*Math.sin(lt*9):0,turn:lt>2?-10:0,hops:[.4],h:10})+L(lt,t,{x:560}),g:lamp(lt,{x:560}),
+  pops:'',cap:caption('Is it behind the rocks?',lt,.3)}));
+// 7: off they go together
+S.push((lt,t)=>{const o={x:620,hops:every(.1,4,.42),h:12,d:.4};
+  return {w:runway(lt+2,200)+B(lt,t,{x:400,hops:every(0,4,.5),h:22,d:.46})+L(lt,t,Object.assign({wing:-5},o)),g:lamp(lt,o),
+  pops:pop('Hop, hop!',300,165,96,GREEN,lt,.3,-3),cap:caption('Off we go!',lt,.6)};});
+// 8: the big rocks
+S.push((lt,t)=>{const x=lerp(240,420,eout(prog(lt,0,1.4)));
+  return {w:rocks()+B(lt,t,{x:x-180,hops:[0,.6],h:18})+L(lt,t,{x,hops:[0,.5],h:10}),g:lamp(lt,{x,hops:[0,.5],h:10}),
+  pops:pop('Big rocks!',300,165,96,PURPLE,lt,1.2,-3),cap:caption('Is it behind the rocks?',lt,1.6)};});
+// 9: behind the rocks: no moon, only stars
+S.push((lt,t)=>{const x=lerp(330,520,eout(prog(lt,0,1.2)));
+  return {w:rockHill(120,GY,.9)+stars(t,STAR_SET.slice(2))+B(lt,t,{x:x-170})+L(lt,t,{x,eye:lt>1.6?.65:undefined}),g:lamp(lt,{x}),
+  pops:pop('Hmm...',640,165,96,PURPLE,lt,1.4,-3),cap:caption('No moon. Only stars.',lt,1.4)};});
+// 10: Bunny comforts Lulu
+S.push((lt,t)=>({z:1.5,cx:470,cy:420,w:rockHill(120,GY,.9)+hearts(lt,.6,370,350)+B(lt,t,{x:360,hops:[.5],h:12})+L(lt,t,{x:540,eye:lt<1.8?.65:undefined,sy:lt<1.4?.97:1}),g:lamp(lt,{x:540}),
+  pops:'',cap:caption("Don't worry, Lulu!",lt,.3)}));
+// 11: walk to the big tree
+S.push((lt,t)=>{const o={x:620,hops:every(.1,4,.42),h:12,d:.4};
+  return {w:runway(lt+5,180)+B(lt,t,{x:400,hops:every(0,4,.5),h:22,d:.46})+L(lt,t,Object.assign({wing:-5},o)),g:lamp(lt,o),
+  pops:'',cap:caption("Let's look in the tree.",lt,.5)};});
+// 12: the big tree: two round eyes blink in the leaves
+S.push((lt,t)=>{const x=lerp(900,720,eout(prog(lt,0,1.2)));
+  return {w:treeSpot()+B(lt,t,{x:x+180})+L(lt,t,{x,flip:true}),g:lamp(lt,{x,flip:true})+(lt>1.4?eyes(TRX+30,GY-300,blink(t,.4)):''),
+  pops:qmarks(lt,640,330),cap:caption('Is it in the tree?',lt,.9)};});
+// 13: close-up: two round eyes!
+S.push((lt,t)=>({z:2,cx:TRX+40,cy:GY-260,w:treeSpot(),g:eyes(TRX+30,GY-300,lt>1.4&&lt<1.7?.1:(lt>2.6&&lt<2.9?.1:1)),
+  pops:pop('Blink, blink!',640,165,96,GOLD,lt,1.4,-3,NAVY),cap:caption('Two round eyes!',lt,.4)}));
+// 14: surprise: Owl hops out onto her branch
+S.push((lt,t)=>{const u=eout(prog(lt,.3,1.1));
+  return {z:1.5,cx:TRX+160,cy:GY-200,w:treeSpot()+owlBranch()+O(lt,t,{x:lerp(TRX+40,TRX+170,u),y:GY-268+(1-u)*10-Math.sin(Math.PI*u)*30,s:.6,wing:lt<1.4?-30*Math.sin(lt*12):0})+L(lt,t,{x:720,flip:true,hops:[.8],h:16}),
+  g:lamp(lt,{x:720,flip:true,hops:[.8],h:16}),pops:pop('Hoo! Hoo!',1020,165,92,ORANGE,lt,.6,3),cap:caption('Hello, Owl!',lt,1.4)};});
+// 15: Owl: I am awake at night
+S.push((lt,t)=>({w:treeSpot()+owlBranch()+O(lt,t,{x:TRX+170,y:GY-268,s:.6,tilt:8*Math.sin(lt*2)})+B(lt,t,{x:900})+L(lt,t,{x:720,flip:true}),g:lamp(lt,{x:720,flip:true}),
+  pops:'',cap:caption('I am awake at night.',lt,.3)}));
+// 16: did you see the moon? Owl turns her head
+S.push((lt,t)=>({w:treeSpot()+owlBranch()+O(lt,t,{x:TRX+170,y:GY-268,s:.6,turn:lt>1.4&&lt<3.4?Math.sin((lt-1.4)*Math.PI)*.9:0})+B(lt,t,{x:900})+L(lt,t,{x:720,flip:true,hops:[.4],h:12}),g:lamp(lt,{x:720,flip:true,hops:[.4],h:12}),
+  pops:qmarks(lt,640,300),cap:caption('Did you see the moon?',lt,.4)}));
+// 17: close-up Owl: no. Look in the pond!
+S.push((lt,t)=>({z:2.2,cx:TRX+170,cy:GY-320,w:treeSpot()+owlBranch()+O(lt,t,{x:TRX+170,y:GY-268,s:.6,wing:lt>1.4&&lt<3?-25*Math.abs(Math.sin(lt*6)):0,hops:[1.4],h:8}),
+  pops:'',cap:caption('No. Look in the pond!',lt,.3)}));
+// 18: to the pond! Owl flies along
+S.push((lt,t)=>{const o={x:620,hops:every(.1,4,.42),h:12,d:.4};
+  return {w:runway(lt+8,200)+B(lt,t,{x:400,hops:every(0,4,.5),h:22,d:.46})+L(lt,t,Object.assign({wing:-5},o))+O(lt,t,{x:880+20*Math.sin(lt*2),y:330+10*Math.sin(lt*3),s:.45,fly:true}),g:lamp(lt,o),
+  pops:'',cap:caption('To the pond!',lt,.5)};});
+// pond: Frog jumps out of the water onto the lily pad from local time a
+function frogOut(lt,a){
+  if(lt<a)return {x:PX-40,y:600,show:false};
+  const u=prog(lt,a,a+.8);
+  return {x:lerp(PX-40,PX+90,u),y:lerp(590,PY-10,u)-Math.sin(Math.PI*u)*150,show:true};
+}
+const pondFriends=(lt,t,o={})=>B(lt,t,{x:140,hops:o.hops?[.8]:[],h:16})+L(lt,t,{x:330,eye:o.eye,hops:o.hops?[.8]:[],h:16,wave:o.wave})+(o.noOwl?'':O(lt,t,{x:500,y:GY,s:.5,hops:o.ohops||[],h:12}));
+// 19: surprise splash: Frog!
+S.push((lt,t)=>{const f=frogOut(lt,.6);
+  return {w:pondSpot(t)+pondFriends(lt,t,{hops:true,eye:lt>.7&&lt<2?1.2:undefined})+(f.show?F(lt,t,{x:f.x,y:f.y,noShade:true}):'')+splash(PX-40,580,prog(lt,.6,1.4),.7,30)+splash(PX+90,PY-6,prog(lt,1.4,2),.4,40),
+  g:lamp(lt,{x:330,hops:[.8],h:16}),pops:pop('Splash!',640,165,100,BLUE,lt,.6,3),cap:caption('Ribbit! Hello, Lulu!',lt,1.4)};});
+// 20: Lulu looks in the pond: the water is dark, no moon
+S.push((lt,t)=>({z:1.5,cx:640,cy:470,w:pondSpot(t)+pondFriends(lt,t)+F(lt,t,{x:PX+90,y:PY-10,noShade:true}),g:lamp(lt,{x:330}),
+  pops:qmarks(lt,640,330),cap:caption('No moon in the pond.',lt,.8)}));
+// 21: close-up Frog: not here! only me!
+S.push((lt,t)=>({z:2,cx:PX+60,cy:470,w:pondSpot(t)+F(lt,t,{x:PX+90,y:PY-10,noShade:true,hops:[.5,1.3],h:24})+splash(PX+90,PY-6,prog(lt,1.8,2.4),.3,40),
+  pops:'',cap:caption('Not here! Only me!',lt,.3)}));
+// 22: where can it be?
+S.push((lt,t)=>({w:pondSpot(t)+hearts(lt,1.4,180,330)+pondFriends(lt,t,{eye:.6})+F(lt,t,{x:PX+90,y:PY-10,noShade:true}),g:lamp(lt,{x:330}),
+  pops:qmarks(lt,620,300),cap:caption('Where can it be?',lt,.4)}));
+// 23: Owl: I can fly up high!
+S.push((lt,t)=>({z:1.6,cx:460,cy:420,w:pondSpot(t)+pondFriends(lt,t,{ohops:[1.2,1.9]})+F(lt,t,{x:PX+90,y:PY-10,noShade:true}),g:lamp(lt,{x:330}),
+  pops:pop('Flap, flap!',640,165,96,ORANGE,lt,1.2,-3),cap:caption('I can fly up high!',lt,.3)}));
+// 24: Owl flies up into the sky
+S.push((lt,t)=>{const u=eio(prog(lt,.2,3.6));
+  return {w:pondSpot(t)+pondFriends(lt,t,{eye:1.2,noOwl:true})+F(lt,t,{x:PX+90,y:PY-10,noShade:true}),
+  ow:O(lt,t,{x:lerp(500,860,u),y:lerp(GY,300,u),s:.5,fly:true}),g:lamp(lt,{x:330}),
+  pops:pop('Whoosh!',300,165,100,BLUE,lt,.4,-3),cap:caption('Up, up, up!',lt,.8)};});
+// 25: up in the sky: a big, sleepy cloud!
+S.push((lt,t)=>({z:1.6,cx:1000,cy:230,w:'',ow:O(lt,t,{x:lerp(760,850,eout(prog(lt,0,1.4))),y:330+8*Math.sin(lt*3),s:.5,fly:true}),
+  top:zzz(lt,MOX+60,MOY-40,.8),pops:'',cap:caption('A big, sleepy cloud!',lt,.6)}));
+// 26: Owl flies back down: the moon is behind it!
+S.push((lt,t)=>{const u=eio(prog(lt,0,1.6));
+  return {w:pondSpot(t)+pondFriends(lt,t,{hops:lt>2,noOwl:true})+F(lt,t,{x:PX+90,y:PY-10,noShade:true}),
+  ow:O(lt,t,{x:lerp(860,500,u),y:lerp(300,GY,u),s:.5,fly:u<1}),g:lamp(lt,{x:330,hops:[2],h:16}),
+  pops:'',cap:caption('The moon is behind it!',lt,1.4)};});
+// 27: close-up Lulu: behind a cloud?
+S.push((lt,t)=>({z:2,cx:300,cy:430,w:pondSpot(t)+pondFriends(lt,t,{eye:1.2}),g:lamp(lt,{x:330}),
+  pops:pop('Oh!',640,165,110,PINK,lt,.3,-3),cap:caption('Behind a cloud?',lt,.6)}));
+// 28: here comes the wind
+S.push((lt,t)=>({w:pondSpot(t)+pondFriends(lt,t,{})+F(lt,t,{x:PX+90,y:PY-10,noShade:true}),top:wind(lt)+blownLeaves(lt),g:lamp(lt,{x:330}),
+  pops:pop('Whoosh!',300,165,100,TEAL,lt,.4,-3),cap:caption('Here comes the wind.',lt,.8)}));
+// 29: the cloud moves slowly (sky view)
+S.push((lt,t)=>({z:1.5,cx:1000,cy:250,w:pondSpot(t),top:wind(lt,180),pops:'',cap:caption('The cloud moves slowly...',lt,.4)}));
+// 30: peek-a-boo! a bit of the moon
+S.push((lt,t)=>({z:1.5,cx:1000,cy:250,w:pondSpot(t),top:twinkle(MOX-70,MOY-50,1.3,clamp((lt-1)*2)*(.6+.4*Math.sin(t*5))),
+  pops:pop('Peek-a-boo!',400,165,96,GOLD,lt,1,-3,NAVY),cap:caption('Look! There it is!',lt,1.4)}));
+// 31: the moon is back! hooray!
+S.push((lt,t)=>({shine:clamp(lt/2),w:pondSpot(t)+pondFriends(lt,t,{hops:true,ohops:[1,1.6]})+F(lt,t,{x:PX+90,y:PY-10,noShade:true,hops:[1.2],h:30})+reflection(clamp(lt/2)),
+  g:lamp(lt,{x:330,hops:[.8],h:16})+burst(lt,.6,MOX,MOY,80),pops:pop('Hooray!',400,165,100,PINK,lt,.6,-3),cap:caption('The moon is back!',lt,1.2)}));
+// 32: the answer: a cloud hid the moon
+S.push((lt,t)=>({shine:1,w:pondSpot(t)+reflection(1)+pondFriends(lt,t,{wave:lt>.6&&lt<3,ohops:[1.2]})+F(lt,t,{x:PX+90,y:PY-10,noShade:true}),g:lamp(lt,{x:330}),pops:'',cap:caption('A cloud hid the moon!',lt,.4)}));
+// 33: the pond shines too
+S.push((lt,t)=>({shine:1,z:1.6,cx:PX-20,cy:480,w:pondSpot(t)+reflection(.8+.2*Math.sin(t*2))+F(lt,t,{x:PX+90,y:PY-10,noShade:true,hops:[1.4],h:20})+twinkle(PX-60,PY-24,.9,clamp(lt-.6)*(.6+.4*Math.sin(t*4))),
+  pops:'',cap:caption('The pond shines too!',lt,.4)}));
+// 34: thank you, Owl! Owl flies home to her tree
+S.push((lt,t)=>{const u=eio(prog(lt,1,3.8));
+  return {shine:1,w:treeSpot()+owlBranch()+B(lt,t,{x:760,ear:lt<2?6*Math.sin(lt*8):0})+L(lt,t,{x:940,flip:true,wave:lt>.4&&lt<3.4})+hearts(lt,.4,600,360),
+  ow:O(lt,t,{x:lerp(640,TRX+170,u),y:lerp(GY,GY-268,u)-Math.sin(Math.PI*u)*60,s:lerp(.5,.6,u),fly:u>0&&u<1,flip:true}),g:lamp(lt,{x:940,flip:true}),
+  pops:pop('Hoo!',640,165,96,ORANGE,lt,2.6,-3),cap:caption('Thank you, Owl!',lt,.4)};});
+// home bed by the bush
+function bed(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return home(t)+B(lt,t,{x:360,eye:asleep?.12:.6,sy:asleep?br(1):1})+L(lt,t,{x:540,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+cosyBlanket(450,GY+20,340,52,u,'#B9A7FF','#FFFFFF');
+}
+// 35: home: good night, Moon! (Lulu waves, then the blanket)
+S.push((lt,t)=>({shine:1,n:lerp(NIGHT,.85,prog(lt,0,4)),w:lt<1.8?home(t)+B(lt,t,{x:360})+L(lt,t,{x:540,wave:true}):bed(lt,t,false,eio(prog(lt,1.8,3.4))),g:lantern(720,GY+14,lerp(1,.55,prog(lt,2,4)),.62),
+  pops:'',cap:caption('Good night, Moon!',lt,.4)}));
+// 36: asleep
+S.push((lt,t)=>({shine:1,n:.9,z:1.4,cx:500,cy:420,w:bed(lt,t,lt>.8),g:lantern(720,GY+14,.55,.62),pops:zzz(lt,640,300,1),cap:caption('Good night, friends.',lt,.3)}));
+// 37: the end
+S.push((lt,t)=>({shine:1,n:.95,w:bed(lt,t,true),g:lantern(720,GY+14,.5,.62),pops:zzz(lt,600,330,.2)+pop('The End',520,160,112,GOLD,lt,.6,-3,NAVY),cap:''}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n!=null?r.n:NIGHT;
+  const world=bg(t,n,sky(t,r.shine||0),{noFlowers:true,noSun:true,noClouds:true,noMoon:true})+(r.w||'')+(r.ow||'')+(r.top||'')+nightTint(n)+(r.g||'');
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  const t=.5;
+  let s=bg(t,NIGHT,`<circle cx="${MOX}" cy="${MOY}" r="130" fill="#FFF3B8" opacity=".1"/>`+moon(MOX,MOY)+sleepyCloud(MOX+120,MOY+40,.92,t),{noFlowers:true,noSun:true,noClouds:true,noMoon:true});
+  s+=home(t)+B(0,0,{x:330,eye:1.2,ear:-8})+L(0,0,{x:520,eye:1.2,wing:30})+nightTint(NIGHT)+lantern(640,GY+14,1,.62);
+  s+=label(LULU+' and the',480,118,88,PINK,-2);
+  s+=label('Hiding Moon',480,232,108,GOLD,-2,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
