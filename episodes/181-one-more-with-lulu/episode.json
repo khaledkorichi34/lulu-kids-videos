@@ -1,0 +1,130 @@
+{
+  "number": 181,
+  "slug": "one-more-with-lulu",
+  "format": "learning",
+  "ages": "3-6",
+  "title": "One More with Lulu: Counting On in the Snow | Learning for Kids",
+  "description": "Lulu the little duck learns that one more makes the next number!\n1 snowman, 2 penguins, 3 snowballs, 4 birds and 5 snowflakes: each time one more arrives, so we count on together.\nA short, gentle counting video for children aged 3 to 6.",
+  "duration": 53.0,
+  "seed": 181,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 1.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 2.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 5.35,
+      "type": "pop"
+    },
+    {
+      "t": 8.7,
+      "type": "ding"
+    },
+    {
+      "t": 13.35,
+      "type": "pop"
+    },
+    {
+      "t": 13.75,
+      "type": "pop"
+    },
+    {
+      "t": 16.7,
+      "type": "ding"
+    },
+    {
+      "t": 21.35,
+      "type": "pop"
+    },
+    {
+      "t": 21.75,
+      "type": "pop"
+    },
+    {
+      "t": 22.15,
+      "type": "pop"
+    },
+    {
+      "t": 24.7,
+      "type": "ding"
+    },
+    {
+      "t": 29.35,
+      "type": "pop"
+    },
+    {
+      "t": 29.75,
+      "type": "pop"
+    },
+    {
+      "t": 30.15,
+      "type": "pop"
+    },
+    {
+      "t": 30.55,
+      "type": "pop"
+    },
+    {
+      "t": 32.7,
+      "type": "ding"
+    },
+    {
+      "t": 37.35,
+      "type": "pop"
+    },
+    {
+      "t": 37.75,
+      "type": "pop"
+    },
+    {
+      "t": 38.15,
+      "type": "pop"
+    },
+    {
+      "t": 38.55,
+      "type": "pop"
+    },
+    {
+      "t": 38.95,
+      "type": "pop"
+    },
+    {
+      "t": 40.7,
+      "type": "ding"
+    },
+    {
+      "t": 48.4,
+      "type": "sparkle"
+    }
+  ],
+  "check_times": [
+    2.8,
+    7.4,
+    8.3,
+    9.2,
+    11.5,
+    15.4,
+    16.3,
+    17.2,
+    19.5,
+    23.4,
+    24.3,
+    25.2,
+    27.5,
+    31.4,
+    32.3,
+    33.2,
+    35.5,
+    39.4,
+    40.3,
+    41.2,
+    43.5,
+    49.5,
+    51.2
+  ]
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 181 - One More with Lulu (counting on: one more is the next number).
+   In the snow: 1 snowman + one more = 2, 2 penguins + one more = 3, 3 snowballs + one more = 4,
+   4 birds + one more = 5, 5 snowflakes + one more = 6. Each scene: the group appears with number
+   badges ("2 penguins"), then "One more!" and a new one arrives, its badge and the big number
+   change to the next number ("Now there are 3!"). No sun, flowers, clouds or falling snow in
+   the counting scenes (nothing extra to count). */
+const SCN=8.0;
+const SC=[0,5];
+for(let N=1;N<=5;N++)SC.push(+(SC[SC.length-1]+SCN).toFixed(2));
+SC.push(+(SC[SC.length-1]+8).toFixed(2));
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const COL=['#FF5D8F','#FF9F1C','#19B8A6','#7B5CFF','#3FA9F5','#E63946'];
+const T0=.35, STEP=.4, TA=2.8, LAND=.9, TB=5.35;   // appear, "One more!", landing, "Now there are"
+const NAMES=['1 snowman','2 penguins','3 snowballs','4 birds','5 snowflakes'];
+const BIRD_COL=[['#2979E8','#1B5FC4','#CFE6FF'],['#E63946','#B82835','#FFD6D9'],['#2979E8','#1B5FC4','#CFE6FF'],['#E63946','#B82835','#FFD6D9'],['#19B8A6','#12897B','#CFF5EF']];
+const SLOTS=[[700,1000],[560,800,1040],[520,700,880,1060],[490,655,820,985,1150],[480,620,760,900,1040,1180]];
+
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0+.1,t0+.4);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="27" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="36" fill="${NAVY}">${k+1}</text></g>`;
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<9;k++){const q=lt-(t0+k*.4);if(q>0){const y=610-q*120,x=110+k*132+25*Math.sin(q*2+k),o=clamp((y-50)/140)*clamp(q*3)*.9;
+    if(y>40)s+=heart(x,y,1+(k%3)*.25,['#FF5D8F','#FF9F1C','#FFFFFF'][k%3],o);}}
+  return s;
+}
+function snowfall(t,o=1){
+  let s='';
+  for(let k=0;k<18;k++){const sp=28+(k%4)*7, y=((k*83+t*sp)%560)-30, x=(k*151+40)%1280+18*Math.sin(t*.8+k);
+    const near=y>40&&y<290?.15:1;
+    s+=snowflake(x,y,.5+(k%3)*.18,t*20+k*30,o*.9*near);}
+  return s;
+}
+const ground=()=>`<path d="M0,440 Q300,330 640,410 T1280,400 L1280,720 L0,720Z" fill="#E4EFF9"/><path d="M0,500 Q380,440 760,490 T1280,470 L1280,720 L0,720Z" fill="#CFE2F3"/>`;
+
+// a big, clear snowflake for counting: six arms, each with two little V branches
+function bigFlake(x,y,s,rot,op=1){
+  let d='';for(let k=0;k<6;k++){const a=k*Math.PI/3,c=Math.cos(a),sn=Math.sin(a);
+    const P=(r,q)=>`${(c*r-sn*q).toFixed(1)},${(sn*r+c*q).toFixed(1)}`;
+    d+=`M0,0 L${P(48,0)} M${P(20,-11)} L${P(30,0)} L${P(20,11)} M${P(32,-9)} L${P(41,0)} L${P(32,9)} `;}
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})" opacity="${op}"><path d="${d}" stroke="#7FC1EE" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle r="9" fill="#fff" stroke="#7FC1EE" stroke-width="3"/></g>`;
+}
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',sky='';
+  const o={noSun:true,noFlowers:true,noClouds:true};
+  if(i===0){
+    const j=jumps(lt,[1.6,2.6],.6,30);
+    sky=snowfall(t);
+    chars=shadow(640,522,66,-j.y)+place(640,520+j.y,duck({wing:20+20*Math.sin(lt*9),eye:blink(t,0)}),{s:1.1,sx:j.sx,sy:j.sy});
+    pops=pop('One More',640,128,90,NAVY,lt,.3)+pop('with '+LULU,640,250,110,NAVY,lt,.7,-3);
+    for(let k=0;k<6;k++)pops+=pop(String(k+1),315+k*130,676,92,COL[k],lt,1.5+k*.3,(k%2?4:-4));
+  }else if(i<=5){
+    const N=i, xs=SLOTS[N-1], tl=TA+LAND;            // N old ones, one new one
+    const grow=k=>lt>T0+k*STEP?back(prog(lt,T0+k*STEP,T0+k*STEP+.35)):0;
+    const cheer=k=>jumps(lt,[tl+.25+k*.06],.55,26);
+    const after=lt>=tl;
+    const lj=jumps(lt,[tl+.2],.55,12);
+    chars=shadow(200,522,52,-lj.y)+place(200,520+lj.y,duck({eye:blink(t,0),wing:after?30*Math.abs(Math.sin(lt*10)):0}),{s:.9,sx:lj.sx,sy:lj.sy});
+    pops=after?pop(String(N+1),200,318,260,COL[N],lt,tl,-4):pop(String(N),200,318,260,COL[N-1],lt,.3,-4);
+    // arrival progress of the new one (0 at TA, 1 at landing)
+    const a=prog(lt,TA,tl), ea=eio(a);
+    for(let k=0;k<=N;k++){
+      const isNew=k===N;
+      let g, j, x=xs[k], tk;
+      if(isNew){ if(lt<TA)continue; g=1; tk=tl-.1; j=jumps(lt,[tl+.25+k*.06],.55,26);}
+      else { g=grow(k); if(g<=0)continue; tk=T0+k*STEP; j=cheer(k); }
+      const col=isNew?COL[N]:COL[N-1];
+      if(N===1){
+        if(isNew)x=lerp(1420,xs[k],ea);
+        chars+=`<ellipse cx="${x}" cy="522" rx="${62*g}" ry="${12*g}" fill="#9FB4C8" opacity=".35"/>`+place(x,520+j.y,snowman({eye:blink(t,.4+k),arm:after?.5+.5*Math.sin(lt*6+k):0}),{s:.85*g,sx:j.sx,sy:j.sy});
+        pops+=badge(x,228,k,col,lt,tk);
+      }else if(N===2){
+        let y=0;
+        if(isNew){x=lerp(1420,xs[k],ea); y=-Math.abs(Math.sin(a*Math.PI*4))*16*(1-a*.3);}
+        chars+=shadow(x+10,522,60,-(j.y+y))+place(x,520+j.y+y,penguin({eye:blink(t,k*.8),flap:after||isNew&&a<1?Math.sin(lt*9+k):0}),{s:g,sx:j.sx,sy:j.sy});
+        pops+=badge(x+10,268,k,col,lt,tk);
+      }else if(N===3){
+        const r=60; let rot=(k%2?1:-1)*Math.sin(lt*2+k)*12;
+        if(isNew){x=lerp(1420,xs[k],ea); rot=-(1-ea)*(1420-xs[k])/r*57.3;}
+        props+=shadow(x,522,46,-j.y)+`<g transform="translate(${x},${520+j.y}) scale(${g*j.sx},${g*j.sy})">${snowball(0,0,r,rot)}</g>`;
+        pops+=badge(x,358,k,col,lt,tk);
+      }else if(N===4){
+        const c=BIRD_COL[k]; let y=0, w=after?-25*Math.abs(Math.sin(lt*10)):0;
+        if(isNew){x=lerp(1400,xs[k],ea); y=-(1-ea)*300+Math.sin(a*Math.PI)*-30; if(a<1)w=-35*Math.abs(Math.sin(lt*14));}
+        chars+=shadow(x,522,44*(.4+.6*ea),-(j.y+y))+place(x,520+j.y+y,bird({eye:blink(t,k*.6),wing:w,col:c[0],dark:c[1],belly:c[2]}),{s:.8*g,sx:j.sx,sy:j.sy,flip:false});
+        pops+=badge(x+20,305,k,col,lt,tk);
+      }else{
+        const by=[340,255,340,255,340,255][k];
+        let y=by+8*Math.sin(t*2+k)+j.y*.5;
+        if(isNew)y=lerp(-80,by,ea)+8*Math.sin(t*2+k)*a+j.y*.5;
+        props+=bigFlake(x,y,1.15*g,lt*15+k*20,1);
+        pops+=badge(x,y-92,k,col,lt,tk);
+      }
+    }
+    if(lt<TA) cap=caption(NAMES[N-1],lt,.3);
+    else if(lt<TB) cap=caption('One more!',lt,TA);
+    else cap=caption('Now there are '+(N+1)+'!',lt,TB);
+  }else{
+    const j=jumps(lt,[3.8,4.9,6.0],.6,35);
+    sky=snowfall(t,.8);
+    props=hearts(lt,3.4);
+    chars=shadow(640,522,66,-j.y)+place(640,520+j.y,duck({wing:25+25*Math.sin(lt*10),eye:blink(t,0)}),{s:1.1,sx:j.sx,sy:j.sy});
+    const X=[150,346,542,738,934,1130];
+    for(let k=0;k<6;k++){
+      pops+=pop(String(k+1),X[k],215,150,COL[k],lt,.4+k*.45,(k%2?5:-5));
+      if(k<5)pops+=pop('+1',X[k]+98,130,44,NAVY,lt,.6+k*.45);
+    }
+    cap=caption('One more each time!',lt,3.2);
+  }
+  svg.innerHTML=bg(t,0,'',o)+ground()+sky+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=`<defs>${skyGrad('g','#4DB9FF','#DDF5FF')}${CLIP}</defs><rect width="1280" height="720" fill="url(#g)"/>`;
+  for(let k=0;k<10;k++)s+=snowflake(40+(k%5)*115+(k>4?55:0),70+(k>4?150:0)+(k%2)*40,.6+(k%3)*.25,k*25,.95);
+  s+=`<path d="M0,500 Q300,410 640,480 T1280,470 L1280,720 L0,720Z" fill="#EAF3FA"/>`;
+  s+=`<path d="M0,580 Q380,510 760,565 T1280,550 L1280,720 L0,720Z" fill="#FFFFFF"/>`;
+  s+=shadow(100,662,56)+place(95,660,penguin({}),{s:1.0});
+  s+=shadow(235,662,56)+place(230,660,penguin({flap:.6}),{s:1.0});
+  s+=shadow(450,662,100)+place(445,658,duck({wing:22}),{s:1.5});
+  s+=label(`<tspan fill="${COL[1]}">2</tspan> + 1 = <tspan fill="${COL[2]}">3</tspan>`,955,300,125,NAVY,-3);
+  s+=label('One More',930,470,90,NAVY)+label('with '+LULU,930,610,120,NAVY,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
