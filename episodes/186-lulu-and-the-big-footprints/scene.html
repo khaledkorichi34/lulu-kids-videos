@@ -1,0 +1,285 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 186 - Lulu and the Big Footprints (long evening story, about 2.5 minutes, snowy woods).
+   Hook: Lulu hops into the snow and finds great big paw prints. "Who made these big footprints?"
+   Her own feet are small. Bunny comes, they follow the prints.
+   Try 1: is it Fox? (peek-a-boo from the snowy bush) Not me, my feet are small. Fox comes too.
+   Try 2: is it Snowman? Hee hee, snowmen can't walk! The prints go on.
+   Try 3: Squirrel on the stump (plop, an acorn): I saw a big, brown friend, he went to the cave!
+   At the cave: two little eyes blink, out comes Bear Cub with a big yawn. His foot fits the print:
+   Cub made the footprints! Bears sleep a lot in winter, but Cub can't sleep, his bed is cold.
+   Help 1: soft leaves for a bed. Help 2: Lulu gives him her warm pink hat. Help 3: friends hum softly.
+   Cub falls asleep. Who made the big footprints? Cub! Home at dusk, Lulu and Bunny sleep; Cub sleeps in his den.
+   Facts kept simple and true: bears sleep a lot in winter, a bear's home for winter is a den, bears line it with leaves. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', BROWN='#A65D2A';
+const GY=520;
+const DX=880;                 // the bear den
+const PY=585;                 // footprints line in the snow
+const HAT_OFF=28*4+1.4;       // Lulu gives her hat to Cub at this time
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#7F93B0" opacity=".28"/>`;
+// Lulu (pink woolly hat until she gives it away). o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  const hat=o.hat!=null?o.hat:t<HAT_OFF;
+  return shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep})+(hat?woollyHat(42,-138,.62,PINK):''),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Bunny. o = {x, y, hops, h, d, eye, ear, turn, s, sy}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return shade(o.x,48*s/.9*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Fox (faces the viewer). o = {x, y, hops, h, d, s, ear, tilt, noShade}
+function fx(lt,t,o){
+  const s=o.s||.75, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||20);
+  return (o.noShade?'':shade(o.x,44*s/.75,y+2))+place(o.x,y+j.y,fox({eye:o.eye!=null?o.eye:blink(t,1.7),tail:Math.sin(t*2.2),ear:o.ear||0,tilt:o.tilt||0}),{s,sx:j.sx,sy:j.sy});
+}
+// Squirrel (faces right, flip = faces left). o = {x, y, hops, h, d, flip, acorn, chew, s}
+function squ(lt,t,o){
+  const s=o.s||.7, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||22);
+  return (o.noShade?'':shade(o.x,44*s/.7,y+2))+place(o.x,y+j.y,squirrel({eye:o.eye!=null?o.eye:blink(t,.9),tail:Math.sin(t*2.4),acorn:!!o.acorn,chew:o.chew||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+// Bear Cub. o = {x, y, s, hops, h, d, eye, asleep, yawn, arm, sy, shiver}
+function cub(lt,t,o){
+  const s=o.s||.85, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||16);
+  const hat=o.hat!=null?o.hat:(t>=HAT_OFF+.6?PINK:null);
+  const jit=o.shiver?2.2*Math.sin(lt*26):0;
+  return (o.noShade?'':shade(o.x,62*s/.85,y+2))+place(o.x+jit,y+j.y,bear({eye:o.eye!=null?o.eye:blink(t,1.3),asleep:o.asleep,yawn:o.yawn||0,arm:o.arm||0,hat}),{s,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+const yawnAt=(lt,a,b)=>Math.sin(Math.PI*prog(lt,a,b));
+function snowfall(t,o=1,count=18){
+  if(o<=0)return '';
+  let s='';for(let k=0;k<count;k++){const x0=(k*97+30)%1280, sp=26+(k%5)*6, y=((t*sp+k*61)%640)-30, x=x0+18*Math.sin(t*.9+k);
+    s+=snowflake(x,y,.45+(k%3)*.16,t*20+k*30,o*.85);}
+  return s;
+}
+function snowyBush(x,y,s=1){
+  return bush(x,y,s)+`<g transform="translate(${x},${y}) scale(${s})" fill="#fff">
+  <ellipse cx="0" cy="-142" rx="52" ry="15"/><ellipse cx="-62" cy="-130" rx="40" ry="12"/><ellipse cx="62" cy="-130" rx="40" ry="12"/>
+  <ellipse cx="-118" cy="-94" rx="30" ry="9"/><ellipse cx="118" cy="-94" rx="30" ry="9"/></g>`;
+}
+const snowyStump=(x,s=1)=>stump(x,GY,s)+`<ellipse cx="${x}" cy="${GY-74*s}" rx="${56*s}" ry="${12*s}" fill="#fff"/>`;
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y,r=40){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=r+60*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+// music notes floating up from (x,y) (humming)
+function notes(lt,x,y,t0=0){let s='';for(let k=0;k<4;k++){let q=lt-t0-k*.7;if(q>0){q%=2.8;const u=q/2.8;
+  s+=musicNote(x+k*30+16*Math.sin(q*2.4+k),y-110*u,.8,[GOLD,'#FFB3C7','#B9A7FF','#9FE3D6'][k],Math.sin(Math.PI*u));}}return s;}
+// a falling leaf (autumn colours) carried in to make a bed
+function leafDrop(x0,y0,x1,y1,u,k){
+  if(u<=0||u>=1)return '';
+  const x=lerp(x0,x1,u)+20*Math.sin(u*9+k), y=lerp(y0,y1,eio(u));
+  return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="18" ry="9" fill="${['#E8742A','#F4A12C','#C9522B','#F7C548'][k%4]}" transform="rotate(${(u*400+k*50).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+}
+// two round eyes blinking in the dark
+function eyes(x,y,e){
+  const one=dx=>`<g transform="translate(${x+dx},${y}) scale(1,${e.toFixed(2)})"><circle r="13" fill="#FBEFD6"/><circle r="7" fill="#2b1d12"/><circle cx="2.5" cy="-2.5" r="2.4" fill="#fff"/></g>`;
+  return one(-20)+one(20);
+}
+// scrolling snowy woods with big paw prints for walking scenes
+function runway(lt,speed,prints=true){
+  let s='';
+  for(let k=0;k<5;k++){
+    const x=((k*430-lt*speed)%2150+2150)%2150-260;
+    s+=winterTree(x,GY,k%2==0?.75:.6,1);
+  }
+  if(prints)for(let k=0;k<10;k++){const x=((k*150-lt*speed)%1500+1500)%1500-110;s+=bearPrint(x,PY+(k%2?10:-10),1);}
+  return s;
+}
+
+/* ---------- places ---------- */
+const woods=()=>winterTree(1120,GY,1,1)+snowyBush(120,556,.45);
+const trail=(u=1)=>bearTrail(120,1260,PY,u,135,1);
+const bushSpot=()=>winterTree(200,GY,.85,1);
+const stumpSpot=()=>winterTree(1040,GY,1.2,1)+snowyStump(820,1);
+const den=()=>winterTree(260,GY,.9,1)+bearDen(DX,GY,1);
+const home=()=>fence(560,1240,505,115)+snowyBush(170,556,.5);
+
+/* ---------- scenes ---------- */
+// each scene returns {w (world), n (night), z/cx/cy (camera), pops, cap, moon, fall (snowfall)}
+const S=[];
+// 0: hook: Lulu hops into the snow and finds great big paw prints
+S.push((lt,t)=>{const x=lerp(-80,330,eout(prog(lt,0,1)));
+  return {z:1.35,cx:560,cy:430,w:woods()+trail()+lulu(lt,t,{x,hops:[0,.5],h:20,d:.5,eye:lt>1.2?1.2:undefined,wing:lt>1.2?30:undefined}),
+  pops:pop('Oh!',640,165,110,PINK,lt,1.1,-4),cap:caption('Who made these big footprints?',lt,1.6)};});
+// 1: title
+S.push((lt,t)=>({w:woods()+trail()+lulu(lt,t,{x:330,eye:1.1,wing:30,hops:[1.2],h:12}),
+  pops:pop(LULU+' and the',640,118,84,PINK,lt,.2,-2)+pop('Big Footprints',640,222,100,ORANGE,lt,.6,-2),cap:caption('Whose feet are so big?',lt,1.3)}));
+// 2: close-up: Lulu's small footprint next to the big one
+S.push((lt,t)=>({z:1.5,cx:450,cy:480,w:woods()+trail()+footprint(420,PY+12,1.3,0,clamp((lt-1)*2))+lulu(lt,t,{x:330,hops:[.6],h:10,eye:lt>1.6?1.15:undefined}),
+  top:burst(lt,1.1,420,PY+6,20),pops:pop('So big!',900,165,100,ORANGE,lt,1.6,3),cap:caption('My feet are small.',lt,.4)}));
+// 3: Bunny hops in
+S.push((lt,t)=>{const bx=lerp(1400,760,eout(prog(lt,0,1.5)));
+  return {w:woods()+trail()+bun(lt,t,{x:bx,hops:[0,.6,1.2],h:24})+lulu(lt,t,{x:420,wave:lt>1.2&&lt<2.4}),
+  pops:pop('Hi, Bunny!',640,165,96,PINK,lt,1,-3),cap:caption('Look! Big footprints!',lt,1.7)};});
+// 4: close-up Bunny: let's follow them!
+S.push((lt,t)=>({z:1.8,cx:700,cy:440,w:woods()+trail()+bun(lt,t,{x:760,ear:lt<1.6?8*Math.sin(lt*9):0,hops:[1.8,2.4],h:16})+lulu(lt,t,{x:420}),
+  pops:'',cap:caption("Let's follow them!",lt,.3)}));
+// 5: off they go along the prints
+S.push((lt,t)=>({w:runway(lt,190)+bun(lt,t,{x:420,hops:every(0,4,.5),h:22,d:.46})+lulu(lt,t,{x:640,hops:every(.1,4,.42),h:12,d:.4,wing:-5}),
+  pops:pop('Step, step!',640,165,96,TEAL,lt,.3,-3),cap:caption('Off we go!',lt,.6)}));
+// fox behind the snowy bush (u = 0 hidden, 1 head up)
+const foxBush=(lt,t,u)=>fx(lt,t,{x:900,y:lerp(555,470,u),noShade:true,ear:lt>1?Math.abs(Math.sin(lt*5)):0})+snowyBush(900,560,.75);
+// 6: a snowy bush: two pointy ears wiggle
+S.push((lt,t)=>{const x=lerp(260,430,eout(prog(lt,0,1.2)));
+  return {w:bushSpot()+bearTrail(120,700,PY,1,135)+foxBush(lt,t,.25*eout(prog(lt,1,1.6)))+bun(lt,t,{x:x-170,hops:[0,.6],h:16})+lulu(lt,t,{x,hops:[0,.5],h:10}),
+  pops:qmarks(lt,580,330),cap:caption('Is it Fox?',lt,1.4)};});
+// 7: Fox pops up: peek-a-boo!
+S.push((lt,t)=>({w:bushSpot()+bearTrail(120,700,PY,1,135)+(lt<1?foxBush(lt,t,lerp(.25,1,eout(prog(lt,.3,1)))):fx(lt,t,{x:lerp(900,700,eio(prog(lt,1,2))),hops:[1,1.5],h:30}))+(lt>=1?snowyBush(900,560,.75):'')+bun(lt,t,{x:260})+lulu(lt,t,{x:430,hops:[.6],h:12}),
+  pops:pop('Peek-a-boo!',640,165,96,ORANGE,lt,.4,-3),cap:caption('Hello, Fox!',lt,1.4)}));
+// 8: close-up Fox: her small print next to the big one
+S.push((lt,t)=>({z:1.9,cx:640,cy:520,w:bushSpot()+bearTrail(120,700,PY,1,135)+snowyBush(900,560,.75)+bearPrint(600,PY+16,.42,clamp((lt-1.2)*2))+fx(lt,t,{x:700,hops:[.9],h:14}),
+  top:burst(lt,1.3,600,PY+10,16),pops:'',cap:caption('Not me! My feet are small.',lt,.3)}));
+// 9: Fox comes too
+S.push((lt,t)=>({w:runway(lt+3,190)+fx(lt,t,{x:260,hops:every(.2,4,.5),h:18,d:.44})+bun(lt,t,{x:460,hops:every(0,4,.5),h:22,d:.46})+lulu(lt,t,{x:660,hops:every(.1,4,.42),h:12,d:.4,wing:-5}),
+  pops:pop('Hop, hop!',640,165,96,GREEN,lt,.3,-3),cap:caption('Fox comes too!',lt,.6)}));
+// the snowman clearing
+const snowmanSpot=(t)=>winterTree(1180,GY,.8,1)+place(900,GY,snowman({eye:blink(t,1.9)}),{s:.85})+bearTrail(100,1240,PY+20,1,135);
+const three=(lt,t,o={})=>fx(lt,t,{x:o.fx||220,hops:o.hops?[.8]:[],h:16})+bun(lt,t,{x:o.bx||380,hops:o.hops?[.9]:[],h:16,eye:o.beye})+lulu(lt,t,{x:o.lx||560,hops:o.hops?[1]:[],h:12,eye:o.eye});
+// 10: is it Snowman?
+S.push((lt,t)=>({w:snowmanSpot(t)+three(lt,t,{hops:lt>.6}),pops:qmarks(lt,680,300),cap:caption('Is it Snowman?',lt,.6)}));
+// 11: Bunny giggles: snowmen can't walk!
+S.push((lt,t)=>({z:1.5,cx:520,cy:420,w:snowmanSpot(t)+three(lt,t,{beye:lt>.4&&lt<2.6?.25:undefined}),
+  pops:pop('Hee hee!',640,165,100,PINK,lt,.4,-3),cap:caption("Snowmen can't walk!",lt,1)}));
+// 12: the prints go on (camera slides along them)
+S.push((lt,t)=>({z:1.6,cx:lerp(760,1140,eio(prog(lt,0,3.6))),cy:470,w:snowmanSpot(t)+three(lt,t,{}),
+  pops:'',cap:caption('The prints go on!',lt,.4)}));
+// 13: walking on, the sun is getting low
+S.push((lt,t)=>({n:lerp(.05,.15,prog(lt,0,4)),w:runway(lt+6,190)+fx(lt,t,{x:260,hops:every(.2,4,.5),h:18,d:.44})+bun(lt,t,{x:460,hops:every(0,4,.5),h:22,d:.46})+lulu(lt,t,{x:660,hops:every(.1,4,.42),h:12,d:.4,wing:-5}),
+  pops:'',cap:caption('Where do they go?',lt,.4)}));
+// Squirrel on the snowy stump (stump top at GY-74)
+const squStump=(lt,t,o={})=>squ(lt,t,Object.assign({x:820,y:GY-72,noShade:true,s:.68,flip:true},o));
+// 14: plop! an acorn falls by Lulu: Squirrel on the stump
+S.push((lt,t)=>{const u=prog(lt,.5,1.2), ax=lerp(800,700,u), ay=lerp(GY-150,GY+30,u*u);
+  return {n:.15,w:stumpSpot()+bearTrail(80,620,PY,1,135)+squStump(lt,t,{acorn:lt<.5,chew:lt<.5?Math.sin(lt*20):0})+(lt>.5?acorn(ax,ay,1.3,u*300):'')+three(lt,t,{fx:200,bx:360,lx:540,hops:lt>1.2,eye:lt>1.2&&lt<2.2?1.2:undefined}),
+  pops:pop('Plop!',640,165,100,BROWN,lt,1.2,-3),cap:caption('Hello, Squirrel!',lt,1.8)};});
+// 15: close-up: did you see a big friend?
+S.push((lt,t)=>({n:.15,z:1.7,cx:640,cy:400,w:stumpSpot()+acorn(700,GY+30,1.3,300)+squStump(lt,t,{hops:[2],h:10})+three(lt,t,{fx:200,bx:360,lx:540}),
+  pops:'',cap:caption('Did you see a big friend?',lt,.3)}));
+// 16: Squirrel: yes! big and brown!
+S.push((lt,t)=>({n:.17,z:1.9,cx:800,cy:380,w:stumpSpot()+squStump(lt,t,{hops:[.4,1],h:20}),
+  top:burst(lt,.5,820,300,50),pops:pop('Yes!',300,165,110,ORANGE,lt,.4,-3),cap:caption('Big and brown!',lt,.9)}));
+// 17: Squirrel hops down: he went to the cave!
+S.push((lt,t)=>{const u=prog(lt,.4,1.2);
+  return {n:.2,w:stumpSpot()+acorn(700,GY+30,1.3,300)+(u<1?squ(lt,t,{x:lerp(820,960,u),y:lerp(GY-72,GY,u)-Math.sin(Math.PI*u)*60,noShade:true,s:.68}):squ(lt,t,{x:960,s:.68,hops:[2.2],h:12}))+three(lt,t,{fx:200,bx:360,lx:540,hops:lt>2}),
+  pops:'',cap:caption('He went to the cave!',lt,.5)};});
+// 18: to the cave (four friends)
+S.push((lt,t)=>({n:lerp(.2,.28,prog(lt,0,4)),w:runway(lt+9,190)+squ(lt,t,{x:180,hops:every(.3,4,.45),h:20,d:.4,s:.62})+fx(lt,t,{x:340,hops:every(.2,4,.5),h:18,d:.44})+bun(lt,t,{x:510,hops:every(0,4,.5),h:22,d:.46})+lulu(lt,t,{x:690,hops:every(.1,4,.42),h:12,d:.4,wing:-5}),
+  pops:pop('To the cave!',640,165,96,PURPLE,lt,.3,-3),cap:caption('Step, step, step.',lt,.8)}));
+// the den clearing with the four friends on the left
+const four=(lt,t,o={})=>squ(lt,t,{x:120,s:.62,hops:o.hops?[.7]:[]})+fx(lt,t,{x:250,hops:o.hops?[.9]:[]})+bun(lt,t,{x:400,hops:o.hops?[.8]:[],eye:o.beye})+lulu(lt,t,{x:560,hops:o.hops?[1]:[],h:12,eye:o.eye,wave:o.wave,flip:o.flip});
+const denPrints=()=>bearTrail(40,700,PY,1,135);
+// 19: a big cave in the rocks; the prints go inside
+S.push((lt,t)=>({n:.3,w:den()+denPrints()+four(lt,t,{}),pops:qmarks(lt,600,240),cap:caption('Who is in the cave?',lt,.5)}));
+// 20: close-up: two little eyes blink in the dark
+S.push((lt,t)=>({n:.3,z:2,cx:DX,cy:GY-110,w:den()+denPrints()+(lt>1?eyes(DX,GY-140,lt>2.2&&lt<2.45?.1:1):''),
+  pops:pop('Blink, blink!',640,165,96,GOLD,lt,1.2,-3,NAVY),cap:caption('Two little eyes!',lt,1.6)}));
+// 21: Bear Cub steps out with a big yawn
+S.push((lt,t)=>{const u=eout(prog(lt,0,1.2));
+  return {n:.3,w:den()+denPrints()+cub(lt,t,{x:DX,y:GY,s:lerp(.7,.85,u),yawn:yawnAt(lt,1.2,3),eye:lt>1.2&&lt<3?.3:undefined})+four(lt,t,{eye:lt>.4&&lt<1.6?1.2:undefined}),
+  pops:pop('Yaaawn!',640,165,100,BROWN,lt,1.3,-3),cap:caption('Hello! I am Bear Cub.',lt,2)};});
+// 22: the answer: Cub steps onto the trail, hops aside, and his new print is the same as the others
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.2)), v=prog(lt,1.4,1.9);
+  const cx=lt<1.4?lerp(DX,700,u):lerp(700,860,eio(v)), cy=lt<1.4?lerp(GY,PY+8,u):PY+8;
+  return {n:.3,z:1.8,cx:700,cy:500,w:den()+bearTrail(40,560,PY,1,135)+bearPrint(700,PY+10,1,clamp((lt-1.6)*3))+cub(lt,t,{x:cx,y:cy,hops:[1.4],h:30,d:.5}),
+  top:burst(lt,1.9,700,PY+4,30),pops:pop('The same!',300,165,100,GREEN,lt,1.9,-3),cap:caption('Cub made the footprints!',lt,2.2)};});
+// 23: bears sleep a lot in winter
+S.push((lt,t)=>({n:.32,w:den()+bearTrail(40,560,PY,1,135)+cub(lt,t,{x:720,yawn:yawnAt(lt,1.4,2.8),eye:lt>1.4&&lt<2.8?.4:undefined})+four(lt,t,{}),
+  top:zzz(lt,780,330,.6),pops:'',cap:caption('Bears sleep a lot in winter.',lt,.3)}));
+// 24: but Cub can't sleep
+S.push((lt,t)=>({n:.34,z:1.8,cx:740,cy:420,w:den()+cub(lt,t,{x:720,eye:.75})+lulu(lt,t,{x:560,eye:.8}),
+  pops:'',cap:caption("But I can't sleep.",lt,.3)}));
+// 25: inside the den: my bed is cold
+S.push((lt,t)=>({n:.36,z:1.7,cx:DX,cy:GY-90,w:den()+cub(lt,t,{x:DX,eye:.75,shiver:lt>1&&lt<3})+bearTrail(40,560,PY,1,135),
+  pops:pop('Brrr!',300,165,100,BLUE,lt,1,-3),cap:caption('My bed is cold.',lt,.3)}));
+// leaves in front of Cub in the den (the leaf bed), u = 0..1 how big it is
+const leafBed=u=>leafPile(DX,GY+8,u,.5);
+// 26: help 1: soft leaves for a bed
+S.push((lt,t)=>{let lv='';for(let k=0;k<6;k++)lv+=leafDrop(80+k*90,260,DX-60+k*24,GY,prog(lt,.3+k*.35,1.6+k*.35),k);
+  return {n:.38,w:den()+cub(lt,t,{x:DX,hops:lt>3.2?[3.2]:[],h:10})+leafBed(eout(prog(lt,1,3.6)))+four(lt,t,{hops:lt>.4}),top:lv,
+  pops:pop('Swish!',640,165,96,ORANGE,lt,.5,-3),cap:caption('Here are soft leaves!',lt,1)};});
+// 27: still a bit cold
+S.push((lt,t)=>({n:.4,z:1.7,cx:DX,cy:GY-90,w:den()+cub(lt,t,{x:DX,eye:.8,shiver:lt>.6&&lt<2.6})+leafBed(1),
+  pops:'',cap:caption('Soft, but still a bit cold.',lt,.3)}));
+// 28: help 2: Lulu gives her warm pink hat
+S.push((lt,t)=>{const u=eio(prog(lt,1.4,2.4));
+  const hat=lt>=1.4&&lt<2.4?woollyHat(lerp(560+42*.62,DX,u),lerp(GY-138*.62,GY-150*.85,u)-Math.sin(Math.PI*u)*80,.62*lerp(1,.85,u),PINK):'';
+  return {n:.42,z:1.3,cx:700,cy:420,w:den()+cub(lt,t,{x:DX,eye:lt>2.4?1.15:.8})+leafBed(1)+four(lt,t,{}),top:hat,
+  pops:pop('Here!',300,165,100,PINK,lt,1.3,-3),cap:caption('Take my warm hat!',lt,.4)};});
+// 29: so warm! thank you!
+S.push((lt,t)=>({n:.44,z:1.6,cx:780,cy:420,w:den()+cub(lt,t,{x:DX,arm:lt>.6&&lt<3?.6+.3*Math.sin(lt*7):0})+leafBed(1)+lulu(lt,t,{x:620,hops:[1.6],h:12}),
+  top:hearts(lt,.4,720,320),pops:'',cap:caption('So warm! Thank you!',lt,.3)}));
+// 30: help 3: can you hum for me?
+S.push((lt,t)=>({n:.48,w:den()+cub(lt,t,{x:DX,eye:.85,yawn:yawnAt(lt,2,3.4)})+leafBed(1)+four(lt,t,{}),
+  pops:'',cap:caption('Can you hum for me?',lt,.3)}));
+// 31: the friends hum softly, Cub gets sleepy
+S.push((lt,t)=>({n:.52,w:den()+cub(lt,t,{x:DX,eye:lerp(.85,.2,prog(lt,.6,3.4)),sy:1-.03*prog(lt,1,3)})+leafBed(1)+four(lt,t,{beye:.4,eye:.5}),
+  top:notes(lt,420,330,.2),pops:pop('Hmm, hmm...',780,165,96,PURPLE,lt,.4,-3),cap:caption('A soft, sleepy song.',lt,.9)}));
+// 32: Cub is asleep
+S.push((lt,t)=>({n:.56,z:1.8,cx:DX,cy:GY-100,w:den()+cub(lt,t,{x:DX,asleep:true,sy:1+.02*Math.sin(lt*2)})+leafBed(1),
+  top:zzz(lt,DX+50,GY-200,.4),pops:pop('Shh!',300,165,100,PURPLE,lt,.6,-3),cap:caption('Sleep well, Cub!',lt,1)}));
+// 33: who made the big footprints? the prints light up one by one: Cub!
+S.push((lt,t)=>{let tw='';for(let k=0;k<5;k++){const x=40+k*135;tw+=twinkle(x,PY-30+(k%2?10:-10),1,clamp((lt-.4-k*.35)*3)*(.6+.4*Math.sin(t*5+k)));}
+  return {n:.6,z:1.3,cx:560,cy:440,w:den()+denPrints()+cub(lt,t,{x:DX,asleep:true,sy:1+.02*Math.sin(lt*2)})+leafBed(1),top:tw,
+  pops:pop('Cub!',1000,165,110,BROWN,lt,2.4,3),cap:caption('Who made the big footprints?',lt,.3)};});
+// 34: tiptoe home at dusk: see you in spring, Cub!
+S.push((lt,t)=>({n:lerp(.62,.72,prog(lt,0,4)),moon:true,fall:.15,w:runway(lt,110,false)+bun(lt,t,{x:460,hops:every(0,4,.8),h:12,d:.5})+lulu(lt,t,{x:660,hops:every(.2,4,.8),h:8,d:.5,wing:-5}),
+  pops:'',cap:caption('See you in spring, Cub!',lt,.3)}));
+// home bed by the fence
+function homeBed(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return home()+bun(lt,t,{x:520,eye:asleep?.12:.6,sy:asleep?br(1):1})+lulu(lt,t,{x:700,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+cosyBlanket(610,GY+20,340,52,u,'#B9A7FF','#FFFFFF');
+}
+// 35: home: snug under the blanket
+S.push((lt,t)=>({n:lerp(.78,.9,prog(lt,0,4)),moon:true,fall:.1,w:homeBed(lt,t,lt>3.2,eio(prog(lt,.4,2.2))),pops:'',cap:caption('Good night, Cub.',lt,.3)}));
+// 36: asleep
+S.push((lt,t)=>({n:.95,moon:true,fall:0,z:1.4,cx:620,cy:420,w:homeBed(lt,t,true),pops:zzz(lt,880,270,.6),cap:caption('Good night, friends.',lt,.3)}));
+// 37: the end: Cub asleep in his den, with the pink hat
+S.push((lt,t)=>({n:1,moon:true,fall:0,w:den()+cub(lt,t,{x:DX,asleep:true,sy:1+.02*Math.sin(lt*2)})+leafBed(1),
+  pops:zzz(lt,DX+60,300,.2)+pop('The End',400,160,112,GOLD,lt,.6,-3,NAVY),cap:''}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  const o={noFlowers:true,noSun:true,noClouds:n>0,noMoon:!r.moon};
+  const fall=r.fall!=null?r.fall:.45;
+  const world=bg(t,n,'',o)+snowHills(1,n)+r.w+nightTint(n)+snowfall(t,fall)+(r.top||'');
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,.1,'',{noFlowers:true,noSun:true,noClouds:true})+snowHills(1,.1)+winterTree(200,GY,.9,1)+bearDen(DX,GY,1);
+  s+=bearTrail(40,700,PY,1,135)+cub(0,0,{x:DX,eye:1,arm:.6,hat:null})+bun(0,0,{x:330,eye:1})+lulu(0,0,{x:520,eye:1.2,wing:30,hat:true})+nightTint(.1)+snowfall(3,.6,14);
+  s+=label(LULU+' and the',640,118,88,PINK,-2);
+  s+=label('Big Footprints',640,232,108,ORANGE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

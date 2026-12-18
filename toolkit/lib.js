@@ -3053,3 +3053,61 @@ function boot(x,y,s=1,col='#3FA9F5'){
   <rect x="-56" y="-184" width="86" height="40" rx="20" fill="#FFFFFF"/>
   <circle cx="-40" cy="-172" r="9" fill="#F4F9FF"/><circle cx="8" cy="-174" r="10" fill="#F4F9FF"/></g>`;
 }
+
+/* ---------- bear cub, big paw prints and a snowy den (episode 186) ---------- */
+// bear(o): a round brown bear cub, facing the viewer, origin at the feet (about 215 tall at s=1).
+// o.eye = 0..1 eye openness, o.asleep = closed eyes, o.yawn = 0..1 open mouth (a yawn),
+// o.arm = 0..1 raises the right arm (a wave), o.hat = colour of a woolly hat on its head (or null).
+function bear(o={}){
+  const e=o.eye==null?1:o.eye, y=clamp(o.yawn||0), arm=clamp(o.arm||0);
+  const C='#A8703F', D='#8A5A30', W='#EBCDA6', K='#3a2414';
+  const eye=x=>o.asleep
+    ?`<path d="M${x-8},-140 Q${x},-132 ${x+8},-140" stroke="#2b1d12" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+    :`<g transform="translate(${x},-140) scale(1,${e})"><circle r="7.5" fill="#2b1d12"/><circle cx="2.4" cy="-2.6" r="2.6" fill="#fff"/></g>`;
+  const mouth=y>.05
+    ?`<ellipse cx="0" cy="${(-100+4*y).toFixed(1)}" rx="${(7+5*y).toFixed(1)}" ry="${(3+11*y).toFixed(1)}" fill="#7A2B2B"/><ellipse cx="0" cy="${(-94+8*y).toFixed(1)}" rx="${(4+3*y).toFixed(1)}" ry="${(2+3*y).toFixed(1)}" fill="#FF8FA3"/>`
+    :`<path d="M0,-112 L0,-104 M0,-104 Q-8,-96 -14,-101 M0,-104 Q8,-96 14,-101" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  return `
+  <ellipse cx="-28" cy="-8" rx="26" ry="13" fill="${D}"/><ellipse cx="28" cy="-8" rx="26" ry="13" fill="${D}"/>
+  <ellipse cx="0" cy="-58" rx="58" ry="56" fill="${C}"/>
+  <ellipse cx="0" cy="-50" rx="34" ry="36" fill="${W}"/>
+  <ellipse cx="-52" cy="-66" rx="17" ry="32" fill="${D}" transform="rotate(18 -52 -66)"/>
+  <g transform="rotate(${(-150*arm).toFixed(1)} 46 -92)"><ellipse cx="52" cy="-66" rx="17" ry="32" fill="${D}" transform="rotate(-18 52 -66)"/></g>
+  <circle cx="-40" cy="-172" r="21" fill="${C}"/><circle cx="-40" cy="-172" r="11" fill="#D9A779"/>
+  <circle cx="40" cy="-172" r="21" fill="${C}"/><circle cx="40" cy="-172" r="11" fill="#D9A779"/>
+  <circle cx="0" cy="-128" r="56" fill="${C}"/>
+  <ellipse cx="0" cy="-108" rx="27" ry="21" fill="${W}"/>
+  <ellipse cx="0" cy="-119" rx="10" ry="7" fill="${K}"/><ellipse cx="-3" cy="-121" rx="3" ry="2" fill="#fff" opacity=".7"/>
+  ${mouth}${eye(-22)}${eye(22)}
+  <circle cx="-38" cy="-112" r="9" fill="#FF9AA2" opacity=".75"/><circle cx="38" cy="-112" r="9" fill="#FF9AA2" opacity=".75"/>
+  ${o.hat?woollyHat(0,-150,.62,o.hat):''}`;
+}
+// bearPrint(x,y,s,o): one big round paw print in the snow (pad and four toes, toes pointing up the
+// screen), about 64 wide and 36 tall at s=1 (flattened for the ground). o = opacity.
+function bearPrint(x,y,s=1,o=1){
+  if(o<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${s},${(s*.55).toFixed(3)})" opacity="${o.toFixed(2)}" fill="#A9BEDA">
+  <ellipse cx="0" cy="8" rx="26" ry="22"/><circle cx="-24" cy="-22" r="9"/><circle cx="-8" cy="-32" r="9.5"/><circle cx="8" cy="-32" r="9.5"/><circle cx="24" cy="-22" r="9"/></g>`;
+}
+// bearTrail(x0,x1,y,u,gap,s): a trail of big paw prints from x0 to x1, alternating a little above and
+// below y; u = 0..1 how far along the trail the prints have appeared (they fade in one by one).
+function bearTrail(x0,x1,y,u=1,gap=110,s=1){
+  let out='';const n=Math.max(1,Math.floor(Math.abs(x1-x0)/gap)), dir=x1>=x0?1:-1;
+  for(let k=0;k<=n;k++){const q=clamp(u*(n+1)-k);if(q<=0)break;
+    out+=bearPrint(x0+dir*k*gap,y+(k%2?10:-10)*s,s,q);}
+  return out;
+}
+// bearDen(x,y,s,o): a big snowy rock hill with a dark round cave opening (a bear den), origin at the
+// middle of its bottom (about 440 wide and 300 tall at s=1). The opening is about x-80..x+80, up to y-170.
+// o.glow = 0..1 warm light inside, o.bed = true shows a soft bed of autumn leaves inside.
+function bearDen(x,y,s=1,o={}){
+  const g=o.glow||0;
+  return rockHill(x,y,s)+`<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M-96,2 Q-100,-176 0,-180 Q100,-176 96,2 Z" fill="#6E7187"/>
+  <path d="M-80,2 Q-84,-160 0,-164 Q84,-160 80,2 Z" fill="#33304F"/>
+  ${g>0?`<ellipse cx="0" cy="-50" rx="70" ry="70" fill="#FFD98A" opacity="${(.22*g).toFixed(2)}"/>`:''}
+  ${o.bed?`<path d="M-74,2 Q-70,-34 0,-38 Q70,-34 74,2 Z" fill="#E8742A"/><ellipse cx="-34" cy="-22" rx="20" ry="9" fill="#F4A12C"/><ellipse cx="26" cy="-26" rx="22" ry="9" fill="#C9522B"/><ellipse cx="0" cy="-12" rx="22" ry="8" fill="#F7C548"/>`:''}
+  <path d="M-206,-110 Q-150,-196 -40,-268 Q30,-300 96,-252 Q60,-262 0,-246 Q-80,-212 -150,-130 Z" fill="#fff"/>
+  <ellipse cx="0" cy="-184" rx="104" ry="18" fill="#fff"/>
+  <ellipse cx="0" cy="0" rx="230" ry="12" fill="#fff"/></g>`;
+}
