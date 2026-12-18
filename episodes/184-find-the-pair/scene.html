@@ -1,0 +1,130 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 184 - Find the Pair with Lulu: matching (same and different). Title; "two that match make a pair"
+   (two purple spotty socks); three rounds, each a question scene (one card on the left, three choices on the
+   right) and an answer scene (the matching one slides next to it): mittens (colour), socks (pattern),
+   boots (size); recap of the three pairs counted 1, 2, 3; finale. New sock() and boot() in lib.js. */
+// TIMING-START
+const SC=[0,5,11, 16.5,21.5, 27,32, 37.5,42.5, 49.5,55];
+const DUR=SC[SC.length-1];
+// TIMING-END
+const INK='#2D2A6E', CARD='#FFF3C4', EDGE='#FFC93B';
+const RED='#E63946', BLUE='#3FA9F5', YEL='#FFC93B', GRN='#3DB54A', ORA='#FF9F1C', PUR='#9B6BFF';
+// item specs: [kind, colour, extra] ; extra = sock pattern or boot size
+const ROUNDS=[
+  {word:'mittens', target:['mitten',RED], choices:[['mitten',BLUE],['mitten',RED],['mitten',YEL]], ok:1,
+   q:'Which mitten is the same?', a:'Both are red. A pair!'},
+  {word:'socks', target:['sock',GRN,'stripes'], choices:[['sock',GRN,'spots'],['sock',GRN,'plain'],['sock',GRN,'stripes']], ok:2,
+   q:'Which sock is the same?', a:'Both have stripes. A pair!'},
+  {word:'boots', target:['boot',BLUE,.62], choices:[['boot',BLUE,.62],['boot',BLUE,1],['boot',ORA,.62]], ok:0,
+   q:'Which boot is the same?', a:'Small and blue. A pair!'},
+];
+const TX=290, SX=500, CX=[740,940,1140], CW=180, CTOP=250, CBOT=490, IY=462;
+
+function item(sp,x,y,s=1){
+  const [k,c,e]=sp;
+  if(k==='mitten')return mitten(x-4*s,y,.95*s,c);
+  if(k==='sock')return sock(x-2*s,y,s,c,e);
+  return boot(x,y,s*(e||1),c);
+}
+function card(x,w,o=1,sc=1,glow=0){
+  if(sc<=0)return '';
+  const h=CBOT-CTOP, cy=(CTOP+CBOT)/2;
+  return `<g transform="translate(${x},${cy}) scale(${sc})" opacity="${o}">
+  ${glow>0?`<rect x="${-w/2-12}" y="${-h/2-12}" width="${w+24}" height="${h+24}" rx="30" fill="#FFFFFF" opacity="${.85*glow}"/>`:''}
+  <rect x="${-w/2}" y="${-h/2+8}" width="${w}" height="${h}" rx="24" fill="#000" opacity=".12"/>
+  <rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="24" fill="${CARD}" stroke="${EDGE}" stroke-width="6"/></g>`;
+}
+function slot(x,o=1,q=true){
+  const h=CBOT-CTOP, cy=(CTOP+CBOT)/2;
+  return `<g transform="translate(${x},${cy})" opacity="${o}"><rect x="${-CW/2}" y="${-h/2}" width="${CW}" height="${h}" rx="24" fill="#FFFFFF" opacity=".35" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="18 14"/>
+  ${q?`<text y="34" text-anchor="middle" font-size="110" fill="#FFFFFF" opacity=".9">?</text>`:''}</g>`;
+}
+function badge(x,y,k,lt,t0,col){
+  const u=prog(lt,t0,t0+.3);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="30" fill="#fff" stroke="${col}" stroke-width="6"/><text y="13" text-anchor="middle" font-size="38" fill="${INK}">${k+1}</text></g>`;
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<9;k++){const q=lt-(t0+k*.4);if(q>0){const y=610-q*120,x=110+k*132+25*Math.sin(q*2+k),o=clamp((y-300)/120)*clamp(q*3)*.9;
+    if(y>300)s+=heart(x,y,1+(k%3)*.25,['#FF5D8F','#FF9F1C','#FFFFFF'][k%3],o);}}
+  return s;
+}
+function lulu(x,lt,t,jt,s=.6,cheer=false){
+  const j=jumps(lt,jt,.55,16);
+  return shadow(x,522,56*s/.8,-j.y)+place(x,520+j.y,duck({eye:blink(t,0),wing:cheer?28*Math.abs(Math.sin(lt*10)):0}),{s,sx:j.sx,sy:j.sy});
+}
+const wob=(t,k)=>3*Math.sin(t*2.2+k*1.7);
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='';
+  const o={noSun:true,noFlowers:true,noClouds:true};
+  if(i===0){
+    props=card(640,300,1,back(prog(lt,1.2,1.7)))+item(['sock',PUR,'spots'],595,IY+10,back(prog(lt,1.5,1.9)))+item(['sock',PUR,'spots'],705,IY+10,back(prog(lt,1.8,2.2)));
+    chars=lulu(160,lt,t,[2.4,3.4],.8,true);
+    pops=pop('Find the Pair',640,140,96,INK,lt,.3)+pop(`<tspan fill="${INK}">with </tspan>`+LULU,1060,330,84,INK,lt,.8,-4);
+  }else if(i===1){
+    const u=eio(prog(lt,.4,1.4));
+    props=card(640,320,1,1,prog(lt,2.4,2.8));
+    props+=item(['sock',PUR,'spots'],lerp(420,580,u),IY+10,1)+item(['sock',PUR,'spots'],lerp(860,710,u),IY+10,1);
+    if(lt>2.4&&lt<3.4)props+=sparkle(640,230,1.1,1-prog(lt,2.4,3.4))+sparkle(500,300,.8,1-prog(lt,2.5,3.4))+sparkle(790,300,.8,1-prog(lt,2.6,3.4));
+    chars=lulu(160,lt,t,[2.5],.8,lt>2.4);
+    pops=pop('a pair',640,170,100,'#FF5D8F',lt,2.4,-3);
+    cap=lt<2.4?caption('These two socks match.',lt,.3):caption('Two that match: a pair!',lt,2.4);
+  }else if(i<8){
+    const r=ROUNDS[Math.floor((i-2)/2)], ans=(i-2)%2===1;
+    if(!ans){
+      props=card(TX,CW,1,back(prog(lt,.2,.6)))+item(r.target,TX,IY+wob(t,0)*.3,back(prog(lt,.3,.7)));
+      props+=slot(SX,prog(lt,.5,.9));
+      r.choices.forEach((c,k)=>{const g=back(prog(lt,.9+k*.35,1.3+k*.35));props+=card(CX[k],CW,1,g)+(g>0?item(c,CX[k],IY+wob(t,k+1),g):'');});
+      chars=lulu(95,lt,t,[2.2],.6,false);
+      pops=pop(r.word,940,175,86,'#FF5D8F',lt,2.0);
+      cap=caption(r.q,lt,.3);
+    }else{
+      const u=eio(prog(lt,.4,1.4)), kx=CX[r.ok];
+      props=card(TX,CW,1,1,prog(lt,1.4,1.8))+card(SX,CW,prog(lt,1.3,1.6),1,prog(lt,1.4,1.8))+slot(SX,1-prog(lt,1.2,1.5),false)+item(r.target,TX,IY);
+      r.choices.forEach((c,k)=>{const fade=k===r.ok?1:1-.55*prog(lt,0,.5);props+=card(CX[k],CW,fade);if(k!==r.ok)props+=`<g opacity="${fade}">${item(c,CX[k],IY)}</g>`;});
+      props+=item(r.choices[r.ok],lerp(kx,SX,u),IY-130*Math.sin(Math.PI*u),1);
+      if(lt>1.4&&lt<2.4)props+=sparkle(SX+70,CTOP+20,1,1-prog(lt,1.4,2.4))+sparkle(TX-70,CTOP+30,.8,1-prog(lt,1.5,2.4))+sparkle((TX+SX)/2,CTOP-10,.9,1-prog(lt,1.6,2.4));
+      chars=lulu(95,lt,t,[1.6,2.4],.6,lt>1.5);
+      pops=pop('A pair!',(TX+SX)/2,175,96,'#FF5D8F',lt,1.5,-3);
+      cap=lt<1.5?caption('This one!',lt,.2):caption(r.a,lt,1.5);
+    }
+  }else if(i===8){
+    const PX=[230,640,1050];
+    ROUNDS.forEach((r,k)=>{const g=back(prog(lt,.2+k*.25,.6+k*.25));if(g<=0)return;
+      props+=card(PX[k],340,1,g);
+      const sp=r.target, d=sp[0]==='boot'?70:78;
+      props+=item(sp,PX[k]-d,IY,g)+item(sp,PX[k]+d,IY,g);});
+    for(let k=0;k<3;k++)pops+=badge(PX[k],CTOP-6,k,lt,1.6+k*.8,'#FF5D8F');
+    pops+=pop('3 pairs',640,150,96,INK,lt,4.2);
+    cap=lt<4.2?caption('Count the pairs!',lt,.3):caption('One, two, three pairs!',lt,4.2);
+  }else{
+    props=hearts(lt,1.0);
+    chars=lulu(640,lt,t,[1.0,2.0,3.0],.9,true);
+    pops=pop('Well done!',640,150,110,'#FF9F1C',lt,.3,-3);
+    cap=caption('Great matching!',lt,.8);
+  }
+  svg.innerHTML=bg(t,0,'',o)+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=`<defs>${skyGrad('g','#4DB9FF','#DDF5FF')}${CLIP}</defs><rect width="1280" height="720" fill="url(#g)"/>`;
+  s+=`<path d="M0,500 Q300,410 640,480 T1280,470 L1280,720 L0,720Z" fill="#9ADB6F"/>`;
+  s+=`<path d="M0,580 Q380,510 760,565 T1280,550 L1280,720 L0,720Z" fill="#6CC24A"/>`;
+  const cd=(x,y,w,h)=>`<rect x="${x-w/2}" y="${y-h/2+10}" width="${w}" height="${h}" rx="28" fill="#000" opacity=".12"/><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="28" fill="${CARD}" stroke="${EDGE}" stroke-width="7"/>`;
+  s+=cd(250,500,380,270)+mitten(165,612,1.05,RED)+mitten(325,612,1.05,RED);
+  s+=cd(1030,500,380,270)+sock(950,612,1.1,GRN,'stripes')+sock(1105,612,1.1,GRN,'stripes');
+  s+=shadow(640,662,80)+place(640,658,duck({wing:22}),{s:1.25});
+  s+=label('Find the Pair',640,150,110,INK,-2)+label(`<tspan fill="${INK}">with </tspan>`+LULU,640,270,96,INK,2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

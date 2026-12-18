@@ -3650,5 +3650,23 @@
     "videoId": "ZFD_df3Y2Kk",
     "tiktokPostId": 473287479,
     "published": "2026-12-17"
+  },
+  {
+    "number": 184,
+    "slug": "find-the-pair",
+    "format": "learning",
+    "ages": "3-6",
+    "title": "Find the Pair with Lulu | Matching Video for Kids",
+    "topic": "Matching, find the pair (same and different): two purple spotty socks, two that match make a pair; matching cards: which mitten is the same? (red, not blue or yellow: colour); which sock is the same? (green stripes, not spots or plain: pattern); which boot is the same? (small blue, not big blue or small orange: size); the match slides next to it, A pair!; count three pairs 1, 2, 3; Well done, great matching (new sock() and boot() in lib)",
+    "cast": [
+      "duck",
+      "mitten",
+      "sock",
+      "boot",
+      "matching cards"
+    ],
+    "videoId": "q7WgnycLntA",
+    "tiktokPostId": 474064022,
+    "published": "2026-12-18"
   }
 ]

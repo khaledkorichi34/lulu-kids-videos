@@ -3024,3 +3024,32 @@ function grassTuft(x,y,s=1,c='#4FB64A'){
   <path d="M-24,0 Q-26,-50 -16,-80 Q-6,-48 -6,0Z" fill="${c}"/><path d="M24,0 Q28,-50 20,-78 Q6,-46 6,0Z" fill="${c}"/>
   <path d="M-10,0 Q-4,-56 2,-88 Q12,-52 10,0Z" fill="${mix(c,'#FFFFFF',.15)}"/></g>`;
 }
+
+/* ---------- sock and single boot (episode 184) ---------- */
+// sock(x,y,s,col,pattern): one sock, toe pointing right, origin at the middle of its bottom
+// (about 125 wide and 190 tall at s=1). pattern = 'plain', 'stripes' or 'spots' (white).
+function sock(x,y,s=1,col='#5CC85A',pattern='plain'){
+  const dk=mix(col,'#1d2433',.22), lt=mix(col,'#ffffff',.45);
+  let pat='';
+  if(pattern==='stripes')pat=[-150,-122,-94].map(yy=>`<rect x="-58" y="${yy}" width="60" height="14" fill="#fff" opacity=".92"/>`).join('');
+  if(pattern==='spots')pat=[[-40,-140],[-14,-120],[-42,-100],[-14,-84],[12,-32],[-24,-30]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#fff" opacity=".92"/>`).join('');
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M-58,-170 L2,-170 L2,-72 Q2,-56 18,-56 L36,-56 Q62,-54 62,-28 Q62,0 36,0 L-30,0 Q-58,0 -58,-28 Z" fill="${col}"/>
+  ${pat}
+  <path d="M38,-56 Q62,-54 62,-28 Q62,0 38,0 Q48,-28 38,-56 Z" fill="${dk}"/>
+  <path d="M-58,-44 L-58,-28 Q-58,0 -30,0 L-24,0 Q-30,-32 -58,-44 Z" fill="${dk}"/>
+  <rect x="-63" y="-190" width="70" height="28" rx="10" fill="${lt}"/>
+  ${[-50,-36,-22,-8].map(rx=>`<rect x="${rx}" y="-186" width="6" height="20" rx="3" fill="${col}" opacity=".35"/>`).join('')}</g>`;
+}
+// boot(x,y,s,col): one snow boot (like one of boots()), toe pointing right, white fluffy top,
+// origin at the middle of its sole (about 140 wide and 185 tall at s=1).
+function boot(x,y,s=1,col='#3FA9F5'){
+  const dk=mix(col,'#1d2433',.3);
+  return `<g transform="translate(${x},${y}) scale(${s}) translate(-14,0)">
+  <path d="M-48,-150 L22,-150 L24,-62 Q74,-62 80,-26 L80,-12 L-50,-12 Z" fill="${col}"/>
+  <rect x="-54" y="-16" width="138" height="16" rx="8" fill="${dk}"/>
+  <path d="M-46,-110 L22,-110 M-46,-80 L23,-80" stroke="${dk}" stroke-width="5" opacity=".35" stroke-linecap="round"/>
+  <ellipse cx="-34" cy="-124" rx="7" ry="16" fill="#fff" opacity=".3"/>
+  <rect x="-56" y="-184" width="86" height="40" rx="20" fill="#FFFFFF"/>
+  <circle cx="-40" cy="-172" r="9" fill="#F4F9FF"/><circle cx="8" cy="-174" r="10" fill="#F4F9FF"/></g>`;
+}
