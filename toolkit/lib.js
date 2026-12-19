@@ -1340,6 +1340,7 @@ function elephant(o={}){
 // snowman({eye, arm, asleep}): friendly little snowman facing the viewer, origin at the bottom of the snow
 // (about 250 tall and 210 wide with the stick arms at s=1). arm = 0..1 lifts the right stick arm (viewer's right)
 // to wave; eye = blink. Red scarf, orange carrot nose pointing right, three dark buttons.
+// o.noNose (episode 189): draw the snowman without his carrot nose (use noseCarrot for a loose one).
 function snowman(o={}){
   const e=o.eye==null?1:o.eye, a=-(o.arm||0)*40;
   const eye=x=>o.asleep
@@ -1356,7 +1357,7 @@ function snowman(o={}){
   <path d="M14,-186 L30,-140 L44,-146 L26,-186 Z" fill="#E63946"/><path d="M20,-170 L40,-170" stroke="#FFD23F" stroke-width="4"/>
   <circle cx="0" cy="-150" r="5.5" fill="#2b2b3a"/><circle cx="0" cy="-128" r="5.5" fill="#2b2b3a"/><circle cx="0" cy="-80" r="6" fill="#2b2b3a"/><circle cx="0" cy="-54" r="6" fill="#2b2b3a"/>
   ${eye(-12)}${eye(12)}
-  <path d="M-2,-216 L28,-211 L-2,-206 Z" fill="#FF8C1A"/>
+  ${o.noNose?'':'<path d="M-2,-216 L28,-211 L-2,-206 Z" fill="#FF8C1A"/>'}
   <path d="M-11,-203 Q0,-196 11,-203" stroke="#2b2b3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
   <circle cx="-22" cy="-210" r="6" fill="#FF9AA2" opacity=".75"/><circle cx="22" cy="-210" r="6" fill="#FF9AA2" opacity=".75"/>`;
 }
@@ -3130,4 +3131,27 @@ function dotCard(x,y,size,n,col,shown=n,numbers=false,lt,d0,ds){
   });
   return `<g transform="translate(${x},${y})"><rect x="${-h+size*.03}" y="${-h+size*.05}" width="${size}" height="${size}" rx="${size*.16}" fill="#1c3d6e" opacity=".14"/>
   <rect x="${-h}" y="${-h}" width="${size}" height="${size}" rx="${size*.16}" fill="#fff" stroke="${col}" stroke-width="${size*.025}"/>${d}</g>`;
+}
+
+/* ---------- snowman's loose carrot nose and bunny prints (episode 189) ---------- */
+// noseCarrot(x,y,s,rot): the snowman's little carrot nose on its own, centred at (x,y), pointing right at rot 0
+// (about 34 long and 12 tall at s=1; snowman's nose sits at (x+13*s, GY-211*s) for a snowman at x with scale s).
+function noseCarrot(x,y,s=1,rot=0){
+  return `<g transform="translate(${x},${y}) scale(${s}) rotate(${rot})">
+  <path d="M-16,-6 L18,0 L-16,6 Z" fill="#FF8C1A"/><path d="M-8,-3 L-6,3 M0,-2 L1,2" stroke="#D96B00" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="-17" cy="-4" rx="5" ry="2.4" fill="#3FA34D" transform="rotate(-30 -17 -4)"/><ellipse cx="-17" cy="4" rx="5" ry="2.4" fill="#3FA34D" transform="rotate(30 -17 4)"/></g>`;
+}
+// bunnyPrint(x,y,s,o): one set of bunny tracks pressed into the snow, hopping right: two long back feet in front
+// and two small round front feet behind (about 70 wide and 30 tall at s=1, flattened for the ground). o = opacity.
+function bunnyPrint(x,y,s=1,o=1){
+  if(o<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${s},${s*.55})" opacity="${o}" fill="#B3C7DE">
+  <ellipse cx="18" cy="-16" rx="20" ry="9"/><ellipse cx="18" cy="16" rx="20" ry="9"/>
+  <circle cx="-22" cy="-5" r="7.5"/><circle cx="-36" cy="5" r="7.5"/></g>`;
+}
+// bunnyTrail(x0,x1,y,u,gap,s): a line of bunny prints from x0 to x1 (hopping right). u = 0..1 how many have appeared.
+function bunnyTrail(x0,x1,y,u=1,gap=120,s=1){
+  let out='';const n=Math.max(1,Math.floor((x1-x0)/gap));
+  for(let k=0;k<=n;k++){const q=clamp(u*(n+1)-k);if(q<=0)break;out+=bunnyPrint(x0+k*gap,y+(k%2?6:-6)*s,s,q);}
+  return out;
 }

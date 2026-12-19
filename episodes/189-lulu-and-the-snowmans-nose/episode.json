@@ -1,0 +1,234 @@
+{
+  "number": 189,
+  "slug": "lulu-and-the-snowmans-nose",
+  "format": "story",
+  "ages": "3-6",
+  "long": true,
+  "title": "Lulu and the Snowman's Nose | Bedtime Story for Kids",
+  "description": "Boing! The snowman's carrot nose flies away. Where did it go?\nLulu, Squirrel and Bird follow little prints in the snow to Bunny's burrow.\nThey bring the nose back, say good night and go to sleep.\nA calm bedtime story for children aged 3 to 6.",
+  "duration": 152,
+  "seed": 189,
+  "lullaby_from": 136.0,
+  "sfx": [
+    {
+      "t": 1.0,
+      "type": "boing_low"
+    },
+    {
+      "t": 1.2,
+      "type": "pop"
+    },
+    {
+      "t": 4.6,
+      "type": "pop"
+    },
+    {
+      "t": 8.5,
+      "type": "pop"
+    },
+    {
+      "t": 16.9,
+      "type": "pop"
+    },
+    {
+      "t": 17.3,
+      "type": "pop"
+    },
+    {
+      "t": 20.4,
+      "type": "pop"
+    },
+    {
+      "t": 20.8,
+      "type": "pop"
+    },
+    {
+      "t": 21.0,
+      "type": "ding"
+    },
+    {
+      "t": 21.8,
+      "type": "pop"
+    },
+    {
+      "t": 24.4,
+      "type": "pop"
+    },
+    {
+      "t": 24.8,
+      "type": "pop"
+    },
+    {
+      "t": 25.0,
+      "type": "ding"
+    },
+    {
+      "t": 25.8,
+      "type": "pop"
+    },
+    {
+      "t": 28.6,
+      "type": "pop"
+    },
+    {
+      "t": 37.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 40.3,
+      "type": "pop"
+    },
+    {
+      "t": 44.6,
+      "type": "pop"
+    },
+    {
+      "t": 52.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 53.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 65.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 73.2,
+      "type": "pop"
+    },
+    {
+      "t": 76.4,
+      "type": "pop"
+    },
+    {
+      "t": 76.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 80.6,
+      "type": "sparkle"
+    },
+    {
+      "t": 84.6,
+      "type": "pop"
+    },
+    {
+      "t": 97.0,
+      "type": "pop"
+    },
+    {
+      "t": 97.6,
+      "type": "pop"
+    },
+    {
+      "t": 98.4,
+      "type": "pop"
+    },
+    {
+      "t": 105.2,
+      "type": "pop"
+    },
+    {
+      "t": 106.0,
+      "type": "boing_high"
+    },
+    {
+      "t": 107.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 112.8,
+      "type": "sparkle"
+    },
+    {
+      "t": 116.6,
+      "type": "pop"
+    },
+    {
+      "t": 116.6,
+      "type": "ding"
+    },
+    {
+      "t": 120.3,
+      "type": "pop"
+    },
+    {
+      "t": 120.5,
+      "type": "boing_high"
+    },
+    {
+      "t": 121.5,
+      "type": "boing_high"
+    },
+    {
+      "t": 124.4,
+      "type": "pop"
+    },
+    {
+      "t": 128.6,
+      "type": "pop"
+    },
+    {
+      "t": 129.9,
+      "type": "pop"
+    },
+    {
+      "t": 132.6,
+      "type": "pop"
+    },
+    {
+      "t": 149.0,
+      "type": "sparkle"
+    }
+  ],
+  "check_times": [
+    1.5,
+    2.8,
+    6.8,
+    10.8,
+    14.8,
+    18.8,
+    22.8,
+    26.0,
+    26.8,
+    30.8,
+    34.8,
+    38.8,
+    42.8,
+    46.8,
+    50.8,
+    54.8,
+    58.8,
+    62.8,
+    66.8,
+    70.8,
+    74.8,
+    78.8,
+    82.8,
+    86.8,
+    90.8,
+    94.8,
+    98.8,
+    102.8,
+    106.0,
+    106.6,
+    106.8,
+    110.0,
+    110.8,
+    111.2,
+    114.8,
+    115.0,
+    118.0,
+    118.8,
+    122.8,
+    126.8,
+    130.8,
+    134.8,
+    138.8,
+    142.8,
+    146.8,
+    150.8
+  ]
+}
