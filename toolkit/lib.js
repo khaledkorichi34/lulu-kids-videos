@@ -3111,3 +3111,23 @@ function bearDen(x,y,s=1,o={}){
   <ellipse cx="0" cy="-184" rx="104" ry="18" fill="#fff"/>
   <ellipse cx="0" cy="0" rx="230" ry="12" fill="#fff"/></g>`;
 }
+
+/* ---------- dot card (episode 187) ---------- */
+// dotCard(x,y,size,n,col,shown,numbers,lt,d0,ds): white rounded card centred at (x,y), size = width,
+// with n dots (1..6) in the usual dice pattern, colour col. shown = how many dots are visible (in counting
+// order: left to right, top to bottom). numbers = write 1,2,3... in the dots; when lt,d0,ds are given,
+// dot k pops in at d0+k*ds.
+const DOT_POS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],
+  5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function dotCard(x,y,size,n,col,shown=n,numbers=false,lt,d0,ds){
+  if(size<=1)return '';
+  const h=size/2, r=size*.12, gap=size*.28;
+  let d='';
+  DOT_POS[n].slice(0,shown).forEach(([a,b],k)=>{
+    const s=lt==null?1:back(prog(lt,d0+k*ds,d0+k*ds+.3));
+    d+=`<g transform="translate(${a*gap},${b*gap}) scale(${s})"><circle r="${r}" fill="${col}"/><circle cx="${-r*.32}" cy="${-r*.35}" r="${r*.28}" fill="#fff" opacity=".35"/>`+
+      (numbers?`<text y="${r*.36}" text-anchor="middle" font-size="${r*1.05}" fill="#fff">${k+1}</text>`:'')+`</g>`;
+  });
+  return `<g transform="translate(${x},${y})"><rect x="${-h+size*.03}" y="${-h+size*.05}" width="${size}" height="${size}" rx="${size*.16}" fill="#1c3d6e" opacity=".14"/>
+  <rect x="${-h}" y="${-h}" width="${size}" height="${size}" rx="${size*.16}" fill="#fff" stroke="${col}" stroke-width="${size*.025}"/>${d}</g>`;
+}

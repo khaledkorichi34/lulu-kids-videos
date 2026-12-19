@@ -1,0 +1,137 @@
+{
+  "number": 187,
+  "slug": "count-the-dots",
+  "format": "learning",
+  "ages": "3-6",
+  "title": "Count the Dots with Lulu | Counting Video for Kids",
+  "description": "Lulu counts the dots on big dot cards, from 1 to 6!\nEach dot gets a number, then we count the same number of things: balls, apples, oranges, pears, strawberries and cupcakes.\n\nA short, gentle counting video for children aged 3 to 6.",
+  "duration": 64,
+  "seed": 187,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 0.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 5.85,
+      "type": "pop"
+    },
+    {
+      "t": 12.95,
+      "type": "pop"
+    },
+    {
+      "t": 13.5,
+      "type": "pop"
+    },
+    {
+      "t": 20.55,
+      "type": "pop"
+    },
+    {
+      "t": 21.1,
+      "type": "pop"
+    },
+    {
+      "t": 21.65,
+      "type": "pop"
+    },
+    {
+      "t": 28.65,
+      "type": "pop"
+    },
+    {
+      "t": 29.2,
+      "type": "pop"
+    },
+    {
+      "t": 29.75,
+      "type": "pop"
+    },
+    {
+      "t": 30.3,
+      "type": "pop"
+    },
+    {
+      "t": 37.25,
+      "type": "pop"
+    },
+    {
+      "t": 37.8,
+      "type": "pop"
+    },
+    {
+      "t": 38.35,
+      "type": "pop"
+    },
+    {
+      "t": 38.9,
+      "type": "pop"
+    },
+    {
+      "t": 39.45,
+      "type": "pop"
+    },
+    {
+      "t": 46.35,
+      "type": "pop"
+    },
+    {
+      "t": 46.9,
+      "type": "pop"
+    },
+    {
+      "t": 47.45,
+      "type": "pop"
+    },
+    {
+      "t": 48.0,
+      "type": "pop"
+    },
+    {
+      "t": 48.55,
+      "type": "pop"
+    },
+    {
+      "t": 49.1,
+      "type": "pop"
+    },
+    {
+      "t": 58.7,
+      "type": "boing_high"
+    },
+    {
+      "t": 59.7,
+      "type": "boing_high"
+    },
+    {
+      "t": 60.7,
+      "type": "boing_high"
+    }
+  ],
+  "check_times": [
+    2.8,
+    6.85,
+    8.65,
+    11.6,
+    14.5,
+    16.6,
+    19.2,
+    22.65,
+    25.05,
+    27.3,
+    31.3,
+    34.0,
+    35.9,
+    40.45,
+    43.45,
+    45.0,
+    50.1,
+    53.4,
+    54.6,
+    57.7,
+    59.1,
+    62.6
+  ]
+}
