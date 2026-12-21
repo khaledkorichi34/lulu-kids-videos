@@ -1,0 +1,240 @@
+{
+  "number": 192,
+  "slug": "lulu-and-the-tumbling-tower",
+  "format": "story",
+  "ages": "3-6",
+  "long": true,
+  "title": "Lulu and the Tumbling Tower | Bedtime Story for Kids",
+  "description": "Crash! Lulu's tall block tower tumbles down. Who knocked it over?\nLulu asks Bunny, Pip and Bird, and a little tail wags behind the bush.\nThey build a new tower together, say good night and go to sleep.\nA calm bedtime story for children aged 3 to 6.",
+  "duration": 140,
+  "seed": 192,
+  "lullaby_from": 124.0,
+  "sfx": [
+    {
+      "t": 1.3,
+      "type": "boing_low"
+    },
+    {
+      "t": 1.75,
+      "type": "pop"
+    },
+    {
+      "t": 1.95,
+      "type": "pop"
+    },
+    {
+      "t": 4.6,
+      "type": "ding"
+    },
+    {
+      "t": 12.8,
+      "type": "pop"
+    },
+    {
+      "t": 13.4,
+      "type": "pop"
+    },
+    {
+      "t": 14.0,
+      "type": "pop"
+    },
+    {
+      "t": 14.6,
+      "type": "pop"
+    },
+    {
+      "t": 15.2,
+      "type": "pop"
+    },
+    {
+      "t": 16.3,
+      "type": "boing_high"
+    },
+    {
+      "t": 17.6,
+      "type": "ding"
+    },
+    {
+      "t": 25.5,
+      "type": "pop"
+    },
+    {
+      "t": 29.3,
+      "type": "boing_low"
+    },
+    {
+      "t": 29.75,
+      "type": "pop"
+    },
+    {
+      "t": 29.95,
+      "type": "pop"
+    },
+    {
+      "t": 37.4,
+      "type": "ding"
+    },
+    {
+      "t": 44.8,
+      "type": "pop"
+    },
+    {
+      "t": 45.4,
+      "type": "pop"
+    },
+    {
+      "t": 46.0,
+      "type": "pop"
+    },
+    {
+      "t": 46.6,
+      "type": "pop"
+    },
+    {
+      "t": 47.2,
+      "type": "pop"
+    },
+    {
+      "t": 48.4,
+      "type": "ding"
+    },
+    {
+      "t": 53.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 58.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 60.8,
+      "type": "ding"
+    },
+    {
+      "t": 65.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 72.5,
+      "type": "boing_high"
+    },
+    {
+      "t": 73.8,
+      "type": "pop"
+    },
+    {
+      "t": 76.5,
+      "type": "ding"
+    },
+    {
+      "t": 80.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 81.2,
+      "type": "boing_low"
+    },
+    {
+      "t": 81.75,
+      "type": "pop"
+    },
+    {
+      "t": 81.95,
+      "type": "pop"
+    },
+    {
+      "t": 93.6,
+      "type": "sparkle"
+    },
+    {
+      "t": 98.2,
+      "type": "ding"
+    },
+    {
+      "t": 104.8,
+      "type": "pop"
+    },
+    {
+      "t": 105.35,
+      "type": "pop"
+    },
+    {
+      "t": 105.9,
+      "type": "pop"
+    },
+    {
+      "t": 106.45,
+      "type": "pop"
+    },
+    {
+      "t": 107.0,
+      "type": "pop"
+    },
+    {
+      "t": 109.8,
+      "type": "pop"
+    },
+    {
+      "t": 110.2,
+      "type": "ding"
+    },
+    {
+      "t": 112.8,
+      "type": "sparkle"
+    },
+    {
+      "t": 116.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 117.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 136.6,
+      "type": "sparkle"
+    }
+  ],
+  "check_times": [
+    2.8,
+    6.8,
+    10.8,
+    14.8,
+    18.8,
+    22.8,
+    26.8,
+    30.8,
+    34.8,
+    38.8,
+    42.8,
+    46.8,
+    50.8,
+    54.8,
+    58.8,
+    62.8,
+    66.8,
+    70.8,
+    74.8,
+    78.8,
+    82.8,
+    86.8,
+    90.8,
+    94.8,
+    98.8,
+    102.8,
+    106.8,
+    110.8,
+    114.8,
+    118.8,
+    122.8,
+    126.8,
+    130.8,
+    134.8,
+    138.8,
+    1.5,
+    29.5,
+    53.0,
+    81.5,
+    106.0
+  ]
+}

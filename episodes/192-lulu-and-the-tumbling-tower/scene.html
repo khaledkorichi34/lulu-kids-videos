@@ -1,0 +1,276 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 192 - Lulu and the Tumbling Tower (long evening story, about 2.3 minutes, green garden).
+   Hook: Lulu's tall block tower tumbles down. Crash! "Who knocked down my tower?"
+   She builds it again. Bunny: "Not me! I was eating my carrot." Crash, it falls again!
+   Pip the kitten: "Not me! I was playing with my ball." They build it again and watch it.
+   Bird lands on top: the tower stays up. "Not me! I am small and light." Bird flies up high
+   and sees a little tail wagging behind the bush. Out pops Puppy: woof! His tail wags so fast...
+   he spins with joy and his tail bumps the tower: it falls. "I am sorry. I was so happy to see you!"
+   "That's okay." Everyone carries a block to a new spot and builds together; Puppy sits with his
+   tail away from the tower. Answer: it was Puppy's waggy tail. Sunset, bye Pip and Bird,
+   Lulu and Bunny sleep under a blanket, Puppy sleeps by the tower under the moon. */
+const SC=[];for(let k=0;k<=35;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', BROWN='#A65D2A', RED='#E63946';
+const GY=520, PY=585;
+const TX=760, TX2=640, BS=.9, BH=64*BS;          // tower spots, block scale and height
+const COLS=[BLOCKS[4],BLOCKS[0],BLOCKS[3],BLOCKS[2],BLOCKS[5]];
+const LAND=[[0,0],[-78,-90],[84,90],[-140,-180],[136,180]];   // where fallen blocks land: dx, rotation
+const BUX=940, BUY=540, BUS=.72;                 // the bush (Puppy hides behind it)
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#2F6B2A" opacity=".22"/>`;
+// tower of 5 blocks at x. o = {fall: t0 of the fall, built: t0 of building up from the fallen blocks, g: gap, wob: tilt deg, n: blocks shown}
+function tower(x,lt,o={}){
+  let s='';
+  const n=o.n!=null?o.n:5;
+  for(let k=0;k<n;k++){
+    let px=x, py=GY-k*BH, r=0;
+    const [dx,rr]=LAND[k];
+    if(o.down){px=x+dx;py=GY;r=rr;}
+    if(o.fall!=null){const u=prog(lt,o.fall+k*.04,o.fall+.45+k*.13);
+      px=lerp(x,x+dx,eout(u)); py=lerp(GY-k*BH,GY,u*u)-(k?Math.sin(Math.PI*u)*24:0); r=lerp(0,rr,u);}
+    if(o.built!=null){const g=o.g||.6, v=eio(prog(lt,o.built+k*g,o.built+k*g+.5));
+      px=lerp(x+dx,x,v); py=lerp(GY,GY-k*BH,v)-Math.sin(Math.PI*v)*70; r=lerp(rr,0,v);}
+    s+=toyBlock(px,py,COLS[k],r,BS);
+  }
+  if(o.wob)return `<g transform="rotate(${o.wob.toFixed(2)} ${x} ${GY})">${s}</g>`;
+  return s;
+}
+// Lulu (faces right, flip = faces left). o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave, hold (block colour)}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:(o.hold?10:-25+6*Math.sin(lt*3)));
+  return shade(o.x,58*s,y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)})
+    +(o.hold?toyBlock(o.x+(o.flip?-1:1)*44*s,y+j.y-46*s,o.hold,0,.5):'');
+}
+// Bunny. o = {x, y, hops, h, d, eye, ear, s, sy, carrot, munch, hold}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const c=o.carrot?`<g transform="translate(${o.x+10},${y+j.y-40}) rotate(-60)">${carrot(0,0,.36*(1-.4*(o.munch||0)))}</g>`:'';
+  return shade(o.x,48*s/.9,y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)})+c
+    +(o.hold?toyBlock(o.x+4,y+j.y-36,o.hold,0,.5):'');
+}
+// Pip the kitten. o = {x, y, hops, h, d, eye, tilt, s, hold, asleep}
+function pip(lt,t,o){
+  const s=o.s||.72, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||18);
+  return shade(o.x,40,y+2)+place(o.x,y+j.y,kitten({eye:o.eye!=null?o.eye:blink(t,1.1),tail:Math.sin(t*2),tilt:o.tilt||0,asleep:o.asleep}),{s,sx:j.sx,sy:j.sy})
+    +(o.hold?toyBlock(o.x,y+j.y-150*s,o.hold,0,.5):'');
+}
+// Puppy (faces right, flip = faces left). o = {x, y, hops, h, d, flip, wag, eye, ear, asleep, s, hold, noShade}
+function pup(lt,t,o){
+  const s=o.s||.8, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||20);
+  const wag=o.wag!=null?o.wag:.4*Math.sin(t*3);
+  return (o.noShade?'':shade(o.x+(o.flip?6:-6),70*s,y+2))+place(o.x,y+j.y,puppy({eye:o.eye!=null?o.eye:blink(t,2),tail:wag,ear:o.ear||0,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)})
+    +(o.hold?toyBlock(o.x+(o.flip?-1:1)*92*s,y+j.y-74*s,o.hold,0,.5):'');
+}
+// Bird (faces right, flip = faces left). o = {x, y, s, fly, hops, h, flip, hold, noShade}
+function brd(lt,t,o){
+  const s=o.s||.45, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||16);
+  const wing=o.fly?-30+34*Math.sin(lt*22):0;
+  const sh=(o.noShade||y<GY-4)?'':shade(o.x,36,y+2);
+  return sh+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.4),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy})+(o.hold?toyBlock(o.x,y+j.y+26,o.hold,0,.45):'');
+}
+// Puppy's tail peeking out of the left side of the bush. out = 0..1 how far it shows, a = wag angle
+function tailPeek(out,a){
+  if(out<=0)return '';
+  return `<g transform="translate(878,488) rotate(${a.toFixed(1)}) scale(${out.toFixed(3)})"><path d="M0,0 Q-44,-4 -84,-40" stroke="#A86B3C" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="-86" cy="-42" r="8" fill="#E8C49A"/></g>`;
+}
+const swish=(lt,a,b)=>tailPeek(Math.sin(Math.PI*prog(lt,a,b)),18*Math.sin(lt*16));
+const bushAt=(lt,w=0)=>w?`<g transform="rotate(${w.toFixed(2)} ${BUX} ${BUY})">${bush(BUX,BUY,BUS)}</g>`:bush(BUX,BUY,BUS);
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y,r=40){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=r+60*eout(u); s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,1-.5*u,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+// a little dust puff where blocks land
+function puffs(lt,t0,x,y){let s='';for(let k=0;k<6;k++){const q=lt-t0-k*.05;if(q>0&&q<.8){const u=q/.8, a=-Math.PI*(.1+.8*k/5);
+  s+=`<circle cx="${(x+Math.cos(a)*70*u).toFixed(1)}" cy="${(y+Math.sin(a)*40*u).toFixed(1)}" r="${(8-4*u).toFixed(1)}" fill="#fff" opacity="${(.8*(1-u)).toFixed(2)}"/>`;}}return s;}
+const tufts=(xs)=>xs.map((x,i)=>grassTuft(x,PY+(i%2?14:-6),.8)).join('');
+
+/* ---------- places ---------- */
+// the garden: big tree on the left, the bush on the right
+const garden=(lt,w=0,tail='')=>tree(110,GY,.78)+tufts([300,1110,1220])+tail+bushAt(lt,w);
+// the new spot: a fence at the back, a small bush
+const newSpot=()=>fence(840,1300,505,115)+bush(1180,540,.42)+tufts([200,520,1000]);
+// scrolling path for the walk
+function runway(lt,speed){
+  let s='';
+  for(let k=0;k<4;k++){const x=((k*480-lt*speed)%1920+1920)%1920-200;s+=(k%2?bush(x,540,.4):tree(x,GY,.6));}
+  for(let k=0;k<8;k++){const x=((k*190-lt*speed)%1520+1520)%1520-120;s+=grassTuft(x,PY+(k%2?14:-6),.8);}
+  return s;
+}
+
+/* ---------- scenes ---------- */
+// each scene returns {w (world), n (night), z/cx/cy (camera), pops, cap, moon, top}
+const S=[];
+// 0: hook: the tall tower, a tail swishes out of the bush, crash!
+S.push((lt,t)=>{const w=lt>.8&&lt<1.6?2*Math.sin(lt*20):0;
+  return {z:1.15,cx:700,cy:400,w:garden(lt,w,swish(lt,.8,1.6))+tower(TX,lt,{fall:1.05})+lulu(lt,t,{x:520,wing:lt<1?20:30,eye:lt>1.15?1.2:undefined,hops:[.1],h:10}),
+  top:puffs(lt,1.6,TX-40,GY)+puffs(lt,1.8,TX+80,GY),pops:pop('Crash!',330,165,110,ORANGE,lt,1.3,-4),cap:caption('Who knocked down my tower?',lt,1.7)};});
+// 1: title over the fallen blocks
+S.push((lt,t)=>({w:garden(lt)+tower(TX,lt,{down:true})+lulu(lt,t,{x:520,eye:1.1,wing:30}),
+  pops:pop(LULU+' and the',640,92,74,PINK,lt,.2,-2)+pop('Tumbling Tower',640,180,92,ORANGE,lt,.6,-2),cap:caption('My tower fell down!',lt,1.2)}));
+// 2: close-up of the blocks on the grass
+S.push((lt,t)=>({z:1.9,cx:740,cy:470,w:garden(lt)+tower(TX,lt,{down:true})+lulu(lt,t,{x:520,flip:false,hops:[1.2],h:8}),
+  pops:pop('Oh no!',300,165,104,PINK,lt,.5,-3),cap:caption("Let's build it again!",lt,1)}));
+// 3: Lulu builds it again, block by block
+S.push((lt,t)=>({w:garden(lt)+tower(TX,lt,{built:.3,g:.6})+lulu(lt,t,{x:520,hops:every(.3,3.2,.6),h:12,d:.5,wing:5}),
+  pops:pop('Up it goes!',330,165,96,TEAL,lt,2.9,-3),cap:caption('Block by block.',lt,.4)}));
+// 4: Bunny hops in with her carrot
+S.push((lt,t)=>{const x=lerp(-100,340,eout(prog(lt,0,1.6)));
+  return {w:garden(lt)+tower(TX,lt)+bun(lt,t,{x,hops:every(0,1.6,.4),h:22,d:.4,carrot:true})+lulu(lt,t,{x:520,flip:lt>1.2,wave:lt>1.4&&lt<3}),
+  pops:pop('Hop, hop!',330,165,100,PINK,lt,.3,-3),cap:caption('Hello, Bunny!',lt,1.6)};});
+// 5: Lulu asks
+S.push((lt,t)=>({z:1.6,cx:430,cy:420,w:garden(lt)+tower(TX,lt)+bun(lt,t,{x:340,carrot:true,eye:lt>1?1.15:undefined})+lulu(lt,t,{x:520,flip:true,hops:[.4],h:10}),
+  pops:'',cap:caption('Did you knock my tower?',lt,.3)}));
+// 6: close-up: Bunny was eating her carrot
+S.push((lt,t)=>({z:2,cx:340,cy:420,w:garden(lt)+tower(TX,lt)+bun(lt,t,{x:340,carrot:true,munch:prog(lt,1.4,3.4),ear:lt>1.4?6*Math.sin(lt*8):0,eye:lt>1.4?.3:undefined}),
+  pops:pop('Munch!',940,165,100,ORANGE,lt,1.5,3),cap:caption('Not me! I was eating my carrot.',lt,.3)}));
+// 7: crash! it falls again (a tail swishes out of the bush)
+S.push((lt,t)=>{const w=lt>.8&&lt<1.6?2*Math.sin(lt*20):0;
+  return {w:garden(lt,w,swish(lt,.8,1.6))+tower(TX,lt,{fall:1.05})+bun(lt,t,{x:340,carrot:true,eye:lt>1.2?1.2:undefined})+lulu(lt,t,{x:520,flip:lt<1.25,eye:lt>1.2?1.2:undefined,wing:lt>1.25?30:undefined}),
+  top:puffs(lt,1.6,TX-40,GY)+puffs(lt,1.8,TX+80,GY),pops:pop('Crash!',330,165,110,ORANGE,lt,1.3,-4),cap:caption('It fell again!',lt,1.7)};});
+// 8: who did it? Lulu and Bunny look around
+S.push((lt,t)=>({z:1.3,cx:520,cy:400,w:garden(lt)+tower(TX,lt,{down:true})+bun(lt,t,{x:340,carrot:true,ear:lt>1?8*Math.sin(lt*3):0})+lulu(lt,t,{x:520,flip:Math.floor(lt/1.1)%2==0,hops:[1.1,2.2,3.3],h:8,d:.35}),
+  pops:qmarks(lt,600,300),cap:caption('Who did it?',lt,.3)}));
+// 9: Pip the kitten rolls his ball in
+S.push((lt,t)=>{const x=lerp(-100,170,eout(prog(lt,0,1.6))), bx=lerp(-30,250,eout(prog(lt,0,1.5)));
+  return {w:garden(lt)+tower(TX,lt,{down:true})+ball(bx,GY+20,26,bx*2.2)+pip(lt,t,{x,hops:every(0,1.6,.4),h:14,d:.4})+bun(lt,t,{x:340,carrot:true})+lulu(lt,t,{x:520,flip:true}),
+  pops:pop('Hello, Pip!',640,165,96,ORANGE,lt,1.4,-3),cap:caption('Did you knock my tower?',lt,2)};});
+// 10: close-up: Pip was playing with his ball
+S.push((lt,t)=>{const q=(lt*1.6)%1, by=-Math.abs(Math.sin(Math.PI*q))*70*(lt>.8?1:0);
+  return {z:2,cx:220,cy:420,w:garden(lt)+pip(lt,t,{x:170,tilt:lt>.8?8*Math.sin(lt*3):0})+ball(250,GY+20+by,26,0)+bun(lt,t,{x:340,carrot:true}),
+  pops:pop('Bounce!',1050,165,100,RED,lt,1,3),cap:caption('Not me! I was playing with my ball.',lt,.3)};});
+// 11: everyone builds it again
+S.push((lt,t)=>({w:garden(lt)+tower(TX,lt,{built:.3,g:.6})+ball(250,GY+20,26,0)+pip(lt,t,{x:170,hops:every(.5,3.2,.8),h:16})+bun(lt,t,{x:340,hops:every(.7,3.2,.8),h:18})+lulu(lt,t,{x:520,hops:every(.3,3.2,.6),h:12,d:.5,wing:5}),
+  pops:pop('Again!',330,165,104,TEAL,lt,2.9,-3),cap:caption('Build it one more time!',lt,.4)}));
+// 12: let's watch the tower
+S.push((lt,t)=>({z:1.35,cx:560,cy:400,w:garden(lt)+tower(TX,lt)+ball(250,GY+20,26,0)+pip(lt,t,{x:170,eye:lt>1?.75:undefined})+bun(lt,t,{x:340,eye:lt>1?.75:undefined})+lulu(lt,t,{x:520,eye:lt>1?.75:undefined}),
+  pops:pop('Shh!',330,165,110,PURPLE,lt,.4,-3),cap:caption("Let's watch the tower.",lt,1)}));
+// 13: Bird flies down and lands on top: the tower wobbles but stays up
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.6)), top=GY-5*BH, bx=lerp(1360,TX,u), by=lerp(150,top,u)-Math.sin(Math.PI*u)*40;
+  const q=lt-1.6, wob=q>0?3*Math.sin(q*10)*Math.exp(-q*2.2):0;
+  return {w:garden(lt)+ball(250,GY+20,26,0)+pip(lt,t,{x:170,eye:lt>1.6?1.2:undefined})+bun(lt,t,{x:340,eye:lt>1.6?1.2:undefined})+lulu(lt,t,{x:520,eye:lt>1.6?1.2:undefined})
+    +`<g transform="rotate(${wob.toFixed(2)} ${TX} ${GY})">${tower(TX,lt)+brd(lt,t,{x:bx,y:by,flip:true,fly:lt<1.6,noShade:true})}</g>`,
+  pops:pop('Tweet!',330,165,104,BLUE,lt,.4,-3),cap:caption('Is it Bird?',lt,1.9)};});
+// 14: close-up: Bird on top of the tower
+S.push((lt,t)=>({z:2,cx:TX,cy:300,w:garden(lt)+tower(TX,lt)+brd(lt,t,{x:TX,y:GY-5*BH,flip:true,hops:[1.2,1.8],h:12,noShade:true}),
+  top:burst(lt,2.4,TX,GY-5*BH-40,40),pops:'',cap:caption('Not me! I am small and light.',lt,.3)}));
+// 15: Bird flies up high to look around
+S.push((lt,t)=>{const u=eio(prog(lt,.5,3));
+  return {w:garden(lt)+tower(TX,lt)+ball(250,GY+20,26,0)+pip(lt,t,{x:170})+bun(lt,t,{x:340})+lulu(lt,t,{x:520})+brd(lt,t,{x:lerp(TX,900,u),y:lerp(GY-5*BH,250,u),fly:lt>.5,noShade:true}),
+  pops:pop('Up, up!',330,165,104,BLUE,lt,.8,-3),cap:caption('I can look from up high!',lt,.3)};});
+// 16: what Bird sees: a little tail wags behind the bush
+S.push((lt,t)=>({z:2,cx:940,cy:470,w:tower(TX,lt)+garden(lt,0,tailPeek(eout(prog(lt,.4,1)),18*Math.sin(lt*12))),
+  top:burst(lt,1.2,820,470,6),pops:pop('A tail!',940,165,110,BROWN,lt,1.1,3),cap:caption('Something is in the bush!',lt,1.6)}));
+// 17: everyone tiptoes to the bush
+S.push((lt,t)=>{const u=prog(lt,.2,3.4);
+  return {w:tower(TX,lt)+garden(lt,0,tailPeek(1,18*Math.sin(lt*12)))+ball(250,GY+20,26,0)+pip(lt,t,{x:lerp(170,230,u),hops:every(.2,3.4,.5),h:6,d:.4})+bun(lt,t,{x:lerp(340,380,u),hops:every(.4,3.4,.5),h:6,d:.4})+lulu(lt,t,{x:520,hops:every(.3,3.4,.5),h:5,d:.4,wing:-10})+brd(lt,t,{x:lerp(1300,1180,eout(prog(lt,.5,1.5))),y:lerp(300,GY,eout(prog(lt,.5,1.5))),flip:true,fly:lt<1.5}),
+  pops:pop('Tiptoe...',330,165,96,PURPLE,lt,.4,-3),cap:caption('Who is hiding there?',lt,1.2)};});
+// 18: surprise: Puppy pops out of the bush, woof!
+const three=(lt,t,o={})=>pip(lt,t,{x:230,hops:o.hops?[.7]:[],eye:o.eye})+bun(lt,t,{x:380,hops:o.hops?[.8]:[],eye:o.eye})+lulu(lt,t,{x:520,hops:o.hops?[.9]:[],h:12,eye:o.eye,wave:o.wave});
+S.push((lt,t)=>{const up=eout(prog(lt,.2,.8)), u=prog(lt,1.1,1.8);
+  const p=lt<1.1?pup(lt,t,{x:960,y:lerp(660,GY,up),flip:true,wag:Math.sin(lt*14),noShade:true})+bushAt(lt)
+    :bushAt(lt)+pup(lt,t,{x:lerp(960,890,u),y:GY-Math.sin(Math.PI*u)*90,flip:true,wag:Math.sin(lt*14),noShade:u<1});
+  return {w:tree(110,GY,.78)+tufts([300,1110,1220])+tower(TX,lt)+p+three(lt,t,{eye:lt>.4&&lt<1.6?1.2:undefined,hops:lt>2})+brd(lt,t,{x:1180,y:GY,flip:true,hops:[2.1]}),
+  pops:pop('Woof!',330,165,110,BROWN,lt,.5,-3),cap:caption('Hello, Puppy!',lt,1.8)};});
+// 19: close-up: his tail wags so fast
+S.push((lt,t)=>({z:2,cx:900,cy:420,w:garden(lt)+tower(TX,lt)+pup(lt,t,{x:890,flip:true,wag:Math.sin(lt*16),ear:.3+.3*Math.sin(lt*5)}),
+  pops:pop('Wag, wag!',950,165,96,BROWN,lt,.5,3),cap:caption('His tail wags so fast!',lt,1)}));
+// 20: Puppy spins with joy and his tail bumps the tower
+S.push((lt,t)=>{const u=prog(lt,.6,1.1), v=prog(lt,2,2.5);
+  return {w:garden(lt)+tower(TX,lt,{fall:1.2})+pup(lt,t,{x:lerp(lerp(890,850,u),1050,v),flip:lt<.85||lt>2,hops:[.6,2],h:30,d:.5,wag:Math.sin(lt*16),eye:lt>1.3?1.2:undefined})+three(lt,t,{eye:lt>1.3?1.2:undefined})+brd(lt,t,{x:1180,y:GY,flip:true}),
+  top:puffs(lt,1.75,TX-40,GY)+puffs(lt,1.95,TX+80,GY),pops:pop('Bump!',330,165,110,ORANGE,lt,1.2,-4),cap:caption('His waggy tail did it!',lt,1.9)};});
+// 21: Puppy is sorry
+S.push((lt,t)=>({z:1.7,cx:950,cy:420,w:garden(lt)+tower(TX,lt,{down:true})+pup(lt,t,{x:1050,flip:true,wag:0,eye:.55,sy:.97}),
+  pops:pop('Oops!',330,165,104,PINK,lt,.4,-3),cap:caption('Oh no! I am sorry.',lt,1)}));
+// 22: I was so happy to see you
+S.push((lt,t)=>({z:1.3,cx:640,cy:400,w:garden(lt)+tower(TX,lt,{down:true})+pup(lt,t,{x:1050,flip:true,wag:.3*Math.sin(lt*6),eye:lt>1.5?1:.6})+three(lt,t,{}),
+  pops:'',cap:caption('I was so happy to see you!',lt,.3)}));
+// 23: Lulu: that's okay
+S.push((lt,t)=>{const x=520;
+  return {z:1.5,cx:780,cy:410,w:garden(lt)+tower(TX,lt,{down:true})+pup(lt,t,{x:1050,flip:true,wag:Math.sin(lt*10)*prog(lt,1.4,2),hops:[2.2],h:16})+lulu(lt,t,{x,hops:[.3],h:10,wave:lt>1.2&&lt<2.6}),
+  top:hearts(lt,1.6,760,330),pops:pop('Friends!',330,165,104,PINK,lt,2,-3),cap:caption("That's okay, Puppy.",lt,.8)};});
+// 24: can I build with you? yes!
+S.push((lt,t)=>({w:garden(lt)+tower(TX,lt,{down:true})+pup(lt,t,{x:1050,flip:true,wag:Math.sin(lt*12),hops:[2.6],h:20})+three(lt,t,{hops:lt>2.3})+brd(lt,t,{x:1180,y:GY,flip:true,hops:[2.6]}),
+  pops:pop('Yes!',330,165,110,GREEN,lt,2.2,-3),cap:caption('Can I build with you?',lt,.3)}));
+// 25: everyone carries a block to a new spot
+S.push((lt,t)=>({w:runway(lt,170)+pip(lt,t,{x:200,hops:every(.1,4,.42),h:12,d:.4,hold:COLS[2]})+bun(lt,t,{x:370,hops:every(.2,4,.42),h:14,d:.4,hold:COLS[1]})+lulu(lt,t,{x:560,hops:every(0,4,.42),h:10,d:.4,hold:COLS[0]})
+  +pup(lt,t,{x:780,hops:every(.3,4,.42),h:12,d:.4,hold:COLS[3],wag:Math.sin(lt*10)})+brd(lt,t,{x:1000,y:330+12*Math.sin(lt*3),fly:true,hold:COLS[4]}),
+  pops:pop("Let's go!",640,165,100,TEAL,lt,.3,-3),cap:caption('Everyone carries a block.',lt,.9)}));
+// 26: at the new spot: build together, count the blocks
+S.push((lt,t)=>{let nums='';for(let k=0;k<5;k++)nums+=pop(String(k+1),560,GY-k*BH-12,52,[BLUE,RED,GREEN,ORANGE,PURPLE][k],lt,.75+k*.55,0);
+  return {w:newSpot()+tower(TX2,lt,{built:.3,g:.55})+pip(lt,t,{x:110,hops:[.4]})+bun(lt,t,{x:250,hops:[.9]})+lulu(lt,t,{x:390,hops:[1.4,2.5],h:12})+pup(lt,t,{x:930,flip:true,hops:[1.9]})+brd(lt,t,{x:1080,y:GY,flip:true,hops:[2.5]}),
+  top:nums,pops:'',cap:caption('Everyone helps!',lt,.2)};});
+// 27: Puppy sits with his tail far from the tower; Bird lands on top
+S.push((lt,t)=>{const u=eio(prog(lt,.6,1.8)), top=GY-5*BH;
+  return {z:1.2,cx:560,cy:400,w:newSpot()+tower(TX2,lt)+pip(lt,t,{x:110})+bun(lt,t,{x:250})+lulu(lt,t,{x:390})+pup(lt,t,{x:930,flip:true,wag:Math.sin(lt*12),sy:.96})+brd(lt,t,{x:lerp(1080,TX2,u),y:lerp(GY,top,u)-Math.sin(Math.PI*u)*120,flip:true,fly:lt>.6&&lt<1.8,noShade:true}),
+  pops:pop('Hooray!',330,165,104,PINK,lt,2.2,-3),cap:caption('My tail stays over here!',lt,.3)};});
+// 28: the answer: it was Puppy's waggy tail
+S.push((lt,t)=>({z:1.8,cx:880,cy:420,w:newSpot()+tower(TX2,lt)+brd(lt,t,{x:TX2,y:GY-5*BH,flip:true,noShade:true})+pup(lt,t,{x:930,flip:true,wag:Math.sin(lt*14)}),
+  top:burst(lt,.8,1010,410,30),pops:pop('Now we know!',900,150,92,GREEN,lt,.4,3),cap:caption("It was Puppy's waggy tail!",lt,1)}));
+// 29: everyone hops, a tall tower for all
+S.push((lt,t)=>({w:newSpot()+tower(TX2,lt)+brd(lt,t,{x:TX2,y:GY-5*BH,flip:true,noShade:true,hops:[.8,1.8]})+pip(lt,t,{x:110,hops:[.5,1.5]})+bun(lt,t,{x:250,hops:[.7,1.7],h:22})+lulu(lt,t,{x:390,hops:[.4,1.4],h:18})+pup(lt,t,{x:930,flip:true,hops:[.6,1.6],wag:Math.sin(lt*12)}),
+  top:hearts(lt,.6,420,300),pops:pop('Yay!',330,165,110,ORANGE,lt,.3,-3),cap:caption('A tall tower for all!',lt,.8)}));
+// 30: sunset: Pip and Bird go home
+S.push((lt,t)=>{const u=prog(lt,1,3.8);
+  return {n:lerp(.3,.5,prog(lt,0,4)),w:newSpot()+tower(TX2,lt)+pip(lt,t,{x:lerp(110,-130,u),hops:lt>1?every(1,4,.45):[],h:12,d:.4})+bun(lt,t,{x:250})+lulu(lt,t,{x:390,wave:lt>.5&&lt<3})+pup(lt,t,{x:930,flip:true})
+    +brd(lt,t,{x:lerp(TX2,1380,u),y:lerp(GY-5*BH,140,eout(u)),fly:lt>1,noShade:true}),
+  pops:'',cap:caption('Bye-bye, Pip and Bird!',lt,.3)};});
+// 31: yawn, time for bed
+S.push((lt,t)=>{const y=Math.sin(Math.PI*prog(lt,.6,2.4));
+  return {n:lerp(.6,.72,prog(lt,0,4)),moon:true,z:1.2,cx:560,cy:400,w:newSpot()+tower(TX2,lt)+bun(lt,t,{x:250,eye:1-.7*y})+lulu(lt,t,{x:390,eye:1-.75*y,wing:-25+40*y})+pup(lt,t,{x:930,flip:true,eye:1-.7*y}),
+  pops:pop('Yawn!',330,165,104,GOLD,lt,.8,-3,NAVY),cap:caption('Time for bed.',lt,.3)};});
+function bed(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return newSpot()+tower(TX2,lt)+bun(lt,t,{x:230,eye:asleep?.12:.6,sy:asleep?br(1):1})+lulu(lt,t,{x:390,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+cosyBlanket(310,GY+20,330,52,u,'#B9A7FF','#FFFFFF')
+    +pup(lt,t,{x:930,flip:true,asleep,eye:asleep?undefined:.6,wag:0,sy:asleep?br(2):1})+cosyBlanket(910,GY+20,200,46,u,'#8FB8FF','#FFFFFF');
+}
+// 32: snug under the blankets
+S.push((lt,t)=>({n:lerp(.8,.9,prog(lt,0,4)),moon:true,w:bed(lt,t,lt>3.2,eio(prog(lt,.4,2.2))),pops:'',cap:caption('Snug and warm.',lt,.3)}));
+// 33: asleep
+S.push((lt,t)=>({n:.95,moon:true,z:1.4,cx:600,cy:420,w:bed(lt,t,true),pops:zzz(lt,440,270,.6),cap:caption('Good night, friends.',lt,.3)}));
+// 34: the end: the tower under the moon, Puppy asleep beside it
+S.push((lt,t)=>({n:1,moon:true,w:bed(lt,t,true),top:twinkle(TX2,GY-5*BH-30,1.2,.5+.4*Math.sin(t*3)),
+  pops:pop('The End',330,160,112,GOLD,lt,.6,-3,NAVY),cap:caption('Good night, tower.',lt,.3)}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  const o={noSun:n>.55,noClouds:true,noMoon:!r.moon};
+  const world=bg(t,n,'',o)+r.w+nightTint(n)+(r.top||'');
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  const o={noClouds:true};
+  let s=bg(0,0,'',o)+garden(0,0,tailPeek(1,-6))+tower(TX,0,{fall:-.25})+lulu(0,0,{x:520,eye:1.2,wing:30});
+  s+=label(LULU+' and the',640,92,78,PINK,-2);
+  s+=label('Tumbling Tower',640,182,96,ORANGE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
