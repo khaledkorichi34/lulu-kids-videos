@@ -1,0 +1,104 @@
+{
+  "number": 191,
+  "slug": "mary-lamb-at-bedtime",
+  "format": "rhyme",
+  "ages": "2-6",
+  "title": "Mary Had a Little Lamb at Bedtime with Lulu | Nursery Rhyme for Kids",
+  "description": "Sing along to Mary Had a Little Lamb on the meadow, from a sunny afternoon to a starry night! The little lamb hops along, Bunny comes to listen, fireflies glow, and the lamb snuggles up to sleep.\nThe words light up with the music, for children aged 2 to 6.\nA classic nursery rhyme (words by Sarah Josepha Hale, 1830; traditional tune).",
+  "duration": 68,
+  "seed": 191,
+  "lullaby_from": null,
+  "rhyme": {
+    "name": "mary",
+    "bpm": 108,
+    "start": 5.0,
+    "repeat": 3,
+    "gap": 4
+  },
+  "sfx": [
+    {
+      "t": 0.4,
+      "type": "pop"
+    },
+    {
+      "t": 10.56,
+      "type": "boing_high"
+    },
+    {
+      "t": 12.78,
+      "type": "boing_high"
+    },
+    {
+      "t": 19.44,
+      "type": "sparkle"
+    },
+    {
+      "t": 21.5,
+      "type": "boing_low"
+    },
+    {
+      "t": 22.3,
+      "type": "boing_low"
+    },
+    {
+      "t": 23.1,
+      "type": "boing_low"
+    },
+    {
+      "t": 30.56,
+      "type": "boing_high"
+    },
+    {
+      "t": 32.78,
+      "type": "boing_high"
+    },
+    {
+      "t": 39.44,
+      "type": "sparkle"
+    },
+    {
+      "t": 43.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 50.56,
+      "type": "boing_high"
+    },
+    {
+      "t": 52.78,
+      "type": "boing_high"
+    },
+    {
+      "t": 59.44,
+      "type": "sparkle"
+    },
+    {
+      "t": 64.8,
+      "type": "ding"
+    }
+  ],
+  "check_times": [
+    2.0,
+    4.6,
+    7.0,
+    10.8,
+    13.0,
+    19.9,
+    21.0,
+    22.0,
+    23.6,
+    26.0,
+    30.8,
+    38.0,
+    41.0,
+    43.0,
+    45.0,
+    46.1,
+    50.8,
+    59.9,
+    61.5,
+    63.5,
+    65.5,
+    67.0
+  ]
+}

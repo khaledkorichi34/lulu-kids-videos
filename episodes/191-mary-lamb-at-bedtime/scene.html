@@ -1,0 +1,137 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script src="../../toolkit/rhymes.js"></script>
+<script>
+/* Episode 191 - Mary Had a Little Lamb at bedtime (sing-along, sixth time for this rhyme, new
+   setting: from a sunny afternoon to a calm starry night on the meadow).
+   Verse 1: sunny meadow, two butterflies flutter, Lulu and the lamb bob along, the lamb hops on
+   every "little lamb" and sparkles twinkle round its fleece on "white as snow" ("Baa!").
+   Verse 2: evening glow, the sun goes down, Bunny hops in to listen.
+   Verse 3: night, the moon and stars come out and three fireflies glow.
+   Ending: the lamb snuggles up to Mary and falls asleep under a cosy blanket -
+   "Good night, little lamb!" */
+const BPM=108, START=5.0;
+const LINES=rhymeTimes(RHYMES.mary,START,3,4,BPM);
+const END=rhymeEnd(LINES);
+const DUR=68, SC=[0,DUR];
+const VS=[0,4,8].map(i=>LINES[i].t0);      // verse starts
+const MX=300, LX0=590, DX=820, BX=1000;    // Mary, lamb, Lulu, Bunny
+const SNOW=LINES.filter(L=>L.index===3).map(L=>L.words[5].t0);
+const WHITE=LINES.filter(L=>L.index===3).map(L=>L.words[3].t0);
+const HOPS=[];LINES.forEach(L=>{if(L.index===1)HOPS.push(L.words[2].t0,L.words[5].t0);});
+const BN_IN=[VS[1]-3.6,VS[1]-.4];           // Bunny hops in
+const FF_IN=[VS[2]-3.4,VS[2]-.2];           // fireflies arrive
+const SLEEP=END+1.8;                        // the lamb falls asleep
+
+// how dark it is: day, then evening (verse 2), then night (verse 3)
+function night(t){return .45*eio(prog(t,VS[1]-4,VS[1]-.5))+.45*eio(prog(t,VS[2]-4,VS[2]-.5));}
+
+// the sun goes down behind the hills before verse 2, the moon comes up before verse 3
+function sky(t,n){
+  const sy=lerp(100,620,eio(prog(t,VS[1]-4.5,VS[1]-.5))), my=lerp(620,110,eio(prog(t,VS[2]-4.5,VS[2]-.5)));
+  return glow(n)+(sy<600?sun(t,1150,sy):'')+(my<600?moon(1150,my):'');
+}
+function lineAt(t){const li=currentLine(LINES,t);return li>=0&&t<LINES[li].t1+.05?LINES[li]:null;}
+function lambHop(t){for(const h of HOPS){const j=jump(t,h,.45,38);if(j)return j;}return {y:0,sx:1,sy:1};}
+const back_=u=>u<=0?0:back(u);
+
+// soft warm evening glow low in the sky (behind the hills)
+function glow(n){const o=.6*Math.sin(Math.PI*clamp(n/.9));if(o<.01)return '';
+  return `<defs><linearGradient id="eve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB27A" stop-opacity="0"/><stop offset="1" stop-color="#FF9A6B" stop-opacity="1"/></linearGradient></defs><rect y="150" width="1280" height="330" fill="url(#eve)" opacity="${o.toFixed(3)}"/>`;}
+
+// sparkles twinkling round the lamb's white fleece on "white as snow"
+function fleeceSparkles(t,lx){
+  let s='';
+  WHITE.forEach(w=>{const a=t-w;if(a<0||a>3.2)return;
+    const o=Math.min(1,a*3)*(1-prog(a,2.4,3.2));
+    for(let k=0;k<6;k++){const ang=k*Math.PI/3+a*.9, r=105+8*Math.sin(a*5+k);
+      s+=sparkle((lx+Math.cos(ang)*r).toFixed(1),(450+Math.sin(ang)*r*.7).toFixed(1),1.3+.4*Math.sin(a*7+k),o);}
+  });
+  return s;
+}
+
+// two butterflies in the sunny afternoon, they flutter away when evening comes
+function flutter(t){
+  const o=1-prog(t,VS[1]-4,VS[1]-1.5);if(o<=0)return '';
+  let s='';
+  [[470,300,0],[760,250,2]].forEach(([x,y,k])=>{const away=prog(t,VS[1]-4,VS[1]-1.5)*260;
+    s+=`<g opacity="${o.toFixed(3)}">`+butterfly((x+40*Math.sin(t*.8+k)).toFixed(1),(y+18*Math.sin(t*1.6+k)-away).toFixed(1),.5+.5*Math.sin(t*14+k))+`</g>`;});
+  return s;
+}
+
+// three fireflies drift in before verse 3 and glow softly
+function fireflies(t){
+  if(t<FF_IN[0])return '';
+  const u=eout(prog(t,FF_IN[0],FF_IN[1]));let s='';
+  [[430,175,0],[790,205,1],[970,165,2]].forEach(([x,y,k])=>{
+    const fx=lerp(x+500-k*120,x,u)+26*Math.sin(t*.9+k*2), fy=y+16*Math.sin(t*1.3+k);
+    s+=place(fx.toFixed(1),fy.toFixed(1),firefly({glow:.6+.4*Math.sin(t*2.2+k*1.7),flap:.5+.5*Math.sin(t*16+k),eye:blink(t,k)}),{s:.6});});
+  return s;
+}
+
+function render(t){
+  const n=night(t);
+  const p=t>START-.2&&t<END+.4?beatPulse(LINES,t):0;
+  const L=lineAt(t), li=L?L.index:-1;
+  let back='',chars='',lights='',pops='',cap='';
+
+  back+=flutter(t)+fleeceSparkles(t,LX0);
+
+  // Bunny hops in before verse 2, then bobs with the music
+  if(t>BN_IN[0]){const u=prog(t,BN_IN[0],BN_IN[1]), x=lerp(1400,BX,eio(u));
+    const hop=u<1?Math.abs(Math.sin(u*Math.PI*4))*34:0, bb=u>=1&&t<END+.4?5*p:0;
+    const asleep=t>SLEEP+.6;
+    chars+=shadow(x,524,48,hop)+place(x,520-hop-bb,bunny({eye:asleep?.12:blink(t,1.3),ear:u>=1?8*p:0}),{s:.78});}
+
+  // Lulu bobs and flaps with the beat; she falls asleep at the end
+  {const ly=520-(L?5*p:0), wing=L?-26*p:0, asleep=t>SLEEP+.3;
+   chars+=shadow(DX,524,56,520-ly)+place(DX,ly,duck({eye:blink(t,2.9),wing,asleep}),{s:.82,flip:true});}
+
+  // the lamb: bobs, hops on "lamb", fluffs up on "snow"; at the end it snuggles to Mary and sleeps
+  const lx=lerp(LX0,MX+175,eio(prog(t,END+.4,END+1.6)));
+  const h=lambHop(t);
+  let fluff=0;SNOW.forEach(s0=>{const a=t-s0;if(a>0&&a<1.2)fluff=Math.sin(a*Math.PI*4)*(1-a/1.2);});
+  const bob=(li===0||li===2)?5*p:0;
+  chars+=shadow(lx,524,70,-h.y)+place(lx,520+h.y-bob,lamb({eye:blink(t,2.3),fluff,ear:li>=0?14*p:0,asleep:t>SLEEP}),{s:1,sx:h.sx,sy:h.sy,flip:true});
+  chars+=cosyBlanket(lx+12,522,190,72,eout(prog(t,SLEEP+.2,SLEEP+1.2)),'#B9A7FF','#FFFFFF');
+
+  // Mary sways with the music and waves gently at the end
+  {let sway=0,my=520;if(L){sway=5*Math.sin((t-L.t0)*3);my-=4*p;}
+   const wv=0;
+   chars+=shadow(MX,524,54,520-my)+place(MX,my,mary({eye:blink(t,0),wave:wv,sway}),{s:1,flip:true});}
+
+  lights+=fireflies(t);
+
+  // "Baa!" from the lamb on "snow"
+  SNOW.forEach(s0=>{const a=t-s0;if(a<0||a>4.1)return;
+    const u=back_(prog(a,0,.35)), o=1-prog(a,3.7,4.1);
+    const bx=lx+30;
+    pops+=`<g opacity="${o}" transform="translate(${bx},285) scale(${u}) translate(${-bx},-285)">`+speech(bx,285,95,52,bx-50,360,'Baa!',58,'#3FA9F5')+`</g>`;});
+
+  // title card, then the words of the song, then good night
+  const to=1-prog(t,3.9,4.5);
+  if(to>0)pops+=`<g opacity="${to}">`+pop('Mary Had a',640,115,92,'#FF5D8F',t,.4,-2,'#fff')+pop('Little Lamb',640,205,100,'#3FA9F5',t,1.0,2,'#fff')+`</g>`;
+  cap=t<END+.6?karaoke(LINES,t,'#3FA9F5'):caption('Good night, little lamb!',t-END,.7);
+
+  svg.innerHTML=bg(t,n,sky(t,n),{noSun:true,noMoon:true})+back+chars+nightTint(.45*n)+lights+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  const n=.62;
+  let s=bg(3,n,glow(.45)+cloud(130,120,1.1,.4),{noMoon:true,noSun:true,noClouds:true})+moon(1140,300);
+  s+=shadow(BX,524,48,0)+place(BX,520,bunny({}),{s:.78});
+  s+=shadow(DX,524,56,0)+place(DX,520,duck({wing:-30}),{s:.82,flip:true});
+  s+=shadow(LX0+20,524,70,0)+place(LX0+20,520,lamb({}),{s:1.05,flip:true});
+  s+=shadow(MX,524,54,0)+place(MX,520,mary({}),{s:1,flip:true});
+  s+=nightTint(.2);
+  [[470,300,0],[740,330,1]].forEach(([x,y,k])=>{s+=place(x,y,firefly({glow:1,flap:.5}),{s:.6});});
+  s+=label('Mary Had a',640,105,92,'#FF5D8F',-3,'#fff')+label('Little Lamb',640,200,100,'#3FA9F5',-1,'#fff');
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
