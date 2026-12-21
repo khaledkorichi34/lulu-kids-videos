@@ -3797,5 +3797,27 @@
     "published": "2026-12-19",
     "long": true,
     "duration": 152
+  },
+  {
+    "number": 190,
+    "slug": "zero-means-none",
+    "format": "learning",
+    "ages": "3-6",
+    "title": "The Number Zero with Lulu | Counting for Kids",
+    "topic": "The number zero, zero means none: three birds (blue, red, teal) fly away one by one (3, 2, 1, 0), two strawberries on a plate, Lulu and Bunny eat one each (2, 1, 0), three soap bubbles pop while Pip the kitten hops (3, 2, 1, 0), which bowl has zero apples? (3 apples vs an empty bowl); numbers 0 to 5 in a row, 'Zero means none!'",
+    "cast": [
+      "duck",
+      "bird",
+      "bunny",
+      "kitten",
+      "strawberry",
+      "plate",
+      "soapBubble",
+      "bowl",
+      "apple"
+    ],
+    "videoId": "tE_Wu2G8JFs",
+    "tiktokPostId": 478062543,
+    "published": "2026-12-21"
   }
 ]

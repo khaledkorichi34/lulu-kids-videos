@@ -1,0 +1,131 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 190 - Zero with Lulu (the number zero: zero means none).
+   1 three birds fly away one by one (3, 2, 1, 0), 2 two strawberries on a plate, Lulu and Bunny eat
+   one each (2, 1, 0), 3 three soap bubbles pop while Pip the kitten hops (3, 2, 1, 0),
+   4 which bowl has zero apples?, 5 numbers 0 to 5 in a row, "Zero means none!".
+   A big number on the right always shows how many are left. No sun, flowers or clouds. */
+const SC=[0,5,14,22.5,31,39.5,48];
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F';
+const COL=['#FF5D8F','#FF9F1C','#19B8A6','#7B5CFF','#3FA9F5','#E63946'];
+const O={noSun:true,noFlowers:true,noClouds:true};
+
+function badge(x,y,k,col,lt,t0,t1){
+  const u=prog(lt,t0,t0+.3);if(u<=0)return '';
+  const v=t1==null?0:prog(lt,t1,t1+.25);if(v>=1)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)*(1-v)})"><circle r="27" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="36" fill="${NAVY}">${k+1}</text></g>`;
+}
+// big "how many left" number: counts down at the times in `drops`
+function bigNum(x,y,start,lt,t0,drops,col,word){
+  if(lt<t0)return '';
+  let n=start,tc=t0;drops.forEach(d=>{if(lt>=d){n--;tc=d;}});
+  const c=n===0?PINK:col;
+  let s=`<circle cx="${x}" cy="${y-62}" r="112" fill="#fff" opacity=".85"/>`;
+  s+=pop(String(n),x,y,180,c,lt,tc);
+  const w=n===0?'zero':n===1?word[1]:word[0];
+  s+=pop(w,x,y+92,Math.min(52,560/w.length),n===0?PINK:NAVY,lt,tc+.1);
+  return s;
+}
+function lulu(x,lt,t,times,s=.8,flip=false){
+  const j=jumps(lt,times,.55,24);
+  return shadow(x,522,50*s/.8,-j.y)+place(x,520+j.y,duck({eye:blink(t,0),wing:12+12*Math.sin(lt*7)}),{s,sx:j.sx,sy:j.sy,flip});
+}
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='';
+  if(i===0){
+    const j=jumps(lt,[1.7,2.7],.6,30);
+    chars=shadow(640,522,66,-j.y)+place(640,520+j.y,duck({wing:20+20*Math.sin(lt*9),eye:blink(t,0)}),{s:1.1,sx:j.sx,sy:j.sy});
+    const g=back(prog(lt,1.1,1.5));
+    if(g>0){props+=shadow(260,522,90)+plate(260,520,1.1*g,'#7FC8F8');props+=shadow(1020,522,90)+bowlBack(1020,520,1*g,'#19B8A6')+bowlFront(1020,520,1*g,'#19B8A6');}
+    pops=pop('Zero',640,140,110,PINK,lt,.3,-3)+pop('with '+LULU,640,245,90,NAVY,lt,.7,2);
+  }else if(i===1){
+    const BX=[380,540,700], BC=[['#2979E8','#1B5FC4','#CFE6FF'],['#E63946','#B5222D','#FFD3D8'],['#19B8A6','#0F8C7E','#C8F3EC']];
+    const FLY=[2.6,3.8,5.0];
+    for(let k=0;k<3;k++){
+      const ta=.3+k*.3, u=prog(lt,ta,ta+.35);if(u<=0)continue;
+      const f=prog(lt,FLY[k],FLY[k]+1.3);if(f>=1)continue;
+      const fy=-620*f*f-40*f, fx=140*f;
+      const hop=f>0?0:-Math.abs(Math.sin((lt+k)*3))*6;
+      if(f<.3)props+=shadow(BX[k],522,40*(1-f*3));
+      chars+=place(BX[k]+fx,520+fy+hop,bird({col:BC[k][0],dark:BC[k][1],belly:BC[k][2],eye:blink(t,k*.7),wing:f>0?-40+40*Math.sin(lt*28):0}),{s:.75*back(u)});
+      pops+=badge(BX[k],325,k,COL[k+1],lt,ta,FLY[k]);
+    }
+    chars+=lulu(150,lt,t,[6.3]);
+    pops+=bigNum(1050,330,3,lt,1.2,FLY.map(x=>x+.6),COL[4],['birds','bird']);
+    cap=lt<2.4?caption('Three little birds',lt,.4):lt<6.2?caption('Fly away, birds!',lt,2.4):caption('Zero birds!',lt,6.2);
+  }else if(i===2){
+    const PX=500, g=back(prog(lt,.2,.6));
+    props+=shadow(PX,522,110*Math.min(1,g))+plate(PX,520,1.15*g,'#7FC8F8');
+    const SX=[465,535], GO=[2.4,3.9], MOUTH=[[262,440],[780,470]];
+    for(let k=0;k<2;k++){
+      const ta=.5+k*.35, u=prog(lt,ta,ta+.35);if(u<=0)continue;
+      const m=prog(lt,GO[k],GO[k]+.8), sh=prog(lt,GO[k]+.8,GO[k]+1.2);if(sh>=1)continue;
+      const e=eio(m), x=lerp(SX[k],MOUTH[k][0],e), y=lerp(499,MOUTH[k][1]+35,e)-Math.sin(m*Math.PI)*120;
+      chars+=`<g transform="translate(${x},${y}) scale(${back(u)*(1-sh)})">${strawberry(0,0,.42)}</g>`;
+      pops+=badge(SX[k],395,k,COL[0],lt,ta,GO[k]);
+    }
+    chars=lulu(200,lt,t,[GO[0]+1.0,5.7])+place(780,520,bunny({eye:blink(t,.5),ear:Math.sin(lt*3)*.5}),{s:.8})+chars;
+    pops+=pop('Yum!',300,300,60,COL[1],lt,GO[0]+.9,-6)+pop('Yum!',790,290,60,COL[1],lt,GO[1]+.9,6);
+    pops+=bigNum(1100,330,2,lt,1.2,GO.map(x=>x+1.0),COL[0],['strawberries','strawberry']);
+    cap=lt<2.4?caption('Two strawberries',lt,.4):lt<5.6?caption('Yum, yum!',lt,2.4):caption('Zero strawberries!',lt,5.6);
+  }else if(i===3){
+    const BX=[380,560,740], POP=[2.6,3.6,4.6];
+    for(let k=0;k<3;k++){
+      const ta=.3+k*.3, u=prog(lt,ta,ta+.4);if(u<=0)continue;
+      const y=300+10*Math.sin(t*1.8+k*2);
+      if(lt<POP[k])props+=soapBubble(BX[k],y,62*back(u),1,t+k);
+      else props+=bubblePop(BX[k],y,62,prog(lt,POP[k],POP[k]+.6));
+      pops+=badge(BX[k],185,k,COL[4],lt,ta,POP[k]);
+    }
+    const j=jumps(lt,POP.map(p=>p-.3),.5,28);
+    chars=shadow(170,522,46,-j.y)+place(170,520+j.y,kitten({eye:blink(t,.3),tail:Math.sin(lt*3)}),{s:.8,sx:j.sx,sy:j.sy});
+    pops+=bigNum(1060,330,3,lt,1.2,POP,COL[3],['bubbles','bubble']);
+    cap=lt<2.4?caption('Three bubbles',lt,.4):lt<5.6?caption('Pop, pop, pop!',lt,2.4):caption('Zero bubbles!',lt,5.6);
+  }else if(i===4){
+    const L=330, R=950, g=back(prog(lt,.2,.6)), A=4.0;
+    props+=shadow(L,522,100)+shadow(R,522,100);
+    if(lt>A){for(let k=0;k<6;k++){const a=k*Math.PI/3+lt*.8;props+=sparkle(R+150*Math.cos(a),420+75*Math.sin(a),.9,clamp((lt-A)*3));}}
+    props+=bowlBack(L,520,1.1*g,'#FF9F1C');
+    const AX=[L-50,L+50,L];
+    for(let k=0;k<3;k++){
+      const ta=.6+k*.3, u=prog(lt,ta,ta+.4);if(u<=0)continue;
+      const y=lerp(150,k===2?405:425,eout(u));
+      props+=apple(AX[k],y,.45);
+    }
+    props+=bowlFront(L,520,1.1*g,'#FF9F1C')+bowlBack(R,520,1.1*g,'#19B8A6')+bowlFront(R,520,1.1*g,'#19B8A6');
+    chars=lulu(640,lt,t,[A,A+1]);
+    pops+=pop('3',L,240,130,COL[1],lt,A+.4)+pop('0',R,240,150,PINK,lt,A,-4);
+    cap=lt<A?caption('Which bowl has zero?',lt,.4):caption('This one! Zero apples.',lt,A);
+  }else{
+    const X=[150,346,542,738,934,1130];
+    for(let k=0;k<6;k++){
+      const ta=.3+k*.3, u=back(prog(lt,ta,ta+.4));if(u<=0)continue;
+      const y=215+6*Math.sin(t*2+k), r=k===0?78:62;
+      props+=`<g transform="translate(${X[k]},${y}) scale(${u})"><circle r="${r}" fill="#fff" stroke="${COL[k]}" stroke-width="7"/><text y="${k===0?32:26}" text-anchor="middle" font-size="${k===0?96:76}" fill="${k===0?PINK:NAVY}">${k}</text></g>`;
+    }
+    pops+=pop('none',150,345,50,PINK,lt,2.2);
+    chars=lulu(640,lt,t,[3,4,5],.95);
+    cap=caption('Zero means none!',lt,2.2);
+  }
+  svg.innerHTML=bg(t,0,'',O)+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',O);
+  s+=`<circle cx="330" cy="285" r="190" fill="#fff" opacity=".9"/>`;
+  s+=label('0',330,390,330,PINK,-4);
+  s+=shadow(1060,522,90)+place(1060,520,duck({wing:22}),{s:1.2});
+  s+=label('Zero',760,220,140,PINK,-3)+label('with '+LULU,760,350,100,NAVY,-2);
+  s+=shadow(760,522,100)+plate(760,520,1.1,'#7FC8F8');
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
