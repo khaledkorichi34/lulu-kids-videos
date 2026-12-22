@@ -1,0 +1,284 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 195 - Lulu and the Little Snowflake (long evening story, about 2.4 minutes, snowy garden).
+   Hook: a big sparkly snowflake drifts down onto Lulu's beak... and it is gone! "Where did the snowflake go?"
+   Only a tiny drop is left. Lulu wants to catch one for Bunny. Try 1: on her wing: gone. Try 2: on Bunny's nose:
+   it tickles, gone. Try 3: Squirrel's fluffy tail: gone. Bird lands on Snowman: look, the snowflakes stay on him!
+   Snowman is cold, so they stay. We are warm: warm makes snow melt, it turns into a drop of water.
+   Idea: something cold! Lulu's mitten hangs out on the fence in the cold: a snowflake lands on it and stays.
+   It has six points (count 1 to 6). For you, Bunny! More snowflakes land, every one is pretty.
+   Answer: the first one melted on Lulu's warm beak. Sunset, bye Squirrel and Bird, the snow falls softly,
+   Lulu and Bunny sleep under a blanket; the mitten and Snowman keep their snowflakes under the moon. */
+const SC=[];for(let k=0;k<=36;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', BROWN='#A65D2A', ICE='#4FA8E0';
+const GY=520, PY=585;
+const SX=1010;                       // the snowman (s = 1)
+const MX=220, MY=446, MS=.42;        // Lulu's mitten hanging from the fence rail (cuff up)
+const FLX=MX+4*MS, FLY=MY+108*MS;    // where a snowflake rests on the mitten
+const LX=560, BNX=760, SQX=360;      // Lulu, Bunny, Squirrel
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#7F93B0" opacity=".28"/>`;
+function rotP(px,py,cx,cy,deg){const a=deg*Math.PI/180,dx=px-cx,dy=py-cy;return [cx+dx*Math.cos(a)-dy*Math.sin(a),cy+dx*Math.sin(a)+dy*Math.cos(a)];}
+// a little drop of water, centre of its round part at (x,y), radius r
+function drop(x,y,r,op=1,face=false){
+  if(r<=0||op<=0)return '';
+  const d=`M0,${-1.9*r} C${.35*r},${-1.3*r} ${r},${-.6*r} ${r},0 A${r},${r} 0 0 1 ${-r},0 C${-r},${-.6*r} ${-.35*r},${-1.3*r} 0,${-1.9*r} Z`;
+  const f=face?`<circle cx="${-r*.32}" cy="${-r*.1}" r="${r*.1}" fill="#1d3a5c"/><circle cx="${r*.32}" cy="${-r*.1}" r="${r*.1}" fill="#1d3a5c"/><path d="M${-r*.25},${r*.25} Q0,${r*.45} ${r*.25},${r*.25}" stroke="#1d3a5c" stroke-width="${r*.07}" fill="none" stroke-linecap="round"/><circle cx="${-r*.55}" cy="${r*.15}" r="${r*.12}" fill="#FF9AA2" opacity=".8"/><circle cx="${r*.55}" cy="${r*.15}" r="${r*.12}" fill="#FF9AA2" opacity=".8"/>`:'';
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})" opacity="${op.toFixed(2)}"><path d="${d}" fill="#7CC8F5"/><ellipse cx="${-r*.38}" cy="${-r*.55}" rx="${r*.18}" ry="${r*.32}" fill="#fff" opacity=".75"/>${f}</g>`;
+}
+// a snowflake resting at (x,y) that melts: u = 0 snowflake .. 1 a little drop
+function melt(x,y,s,u,rot=0){
+  u=clamp(u);
+  return (u<1?snowflake(x,y,s*(1-.8*u),rot,1-u):'')+drop(x,y+4*s,5*s*clamp(u*1.4),clamp(u*2));
+}
+// a snowflake drifting down from (x0,y0) to (x1,y1) between a and b (returns '' before a, rests at the end)
+function fallTo(lt,a,b,x0,y0,x1,y1,s=1){
+  if(lt<a)return '';
+  const u=prog(lt,a,b), x=lerp(x0,x1,u)+28*Math.sin(u*Math.PI*3)*(1-u), y=lerp(y0,y1,eout(u));
+  return snowflake(x,y,s,lt*40*(1-u),1);
+}
+// Lulu in her pink woolly hat. o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep})+woollyHat(42,-138,.62,PINK),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// where Lulu's beak is (for x, facing right) and where the top of her wing is (for wing angle w)
+const beak=(x)=>[x+92,GY-100];
+const wingTop=(x,w)=>{const [px,py]=rotP(-10,-75,14,-66,w);return [x+px,GY+py];};
+// Bunny. o = {x, y, hops, h, d, eye, ear, s, sy}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return (o.noShade?'':shade(o.x,48*s/.9*(1-clamp(-j.y/260)*.5),y+2))+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+// Squirrel (faces right, flip = faces left). o = {x, y, hops, h, d, flip, tail, s, asleep}
+function squ(lt,t,o){
+  const s=o.s||.55, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||22);
+  return (o.noShade?'':shade(o.x,40,y+2))+place(o.x,y+j.y,squirrel({eye:o.eye!=null?o.eye:blink(t,.9),tail:o.tail!=null?o.tail:Math.sin(t*2.4),step:o.step||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+const tailTop=(x)=>[x-50*.55,GY-192*.55];
+// Bird (faces right, flip = faces left). o = {x, y, s, fly, hops, h, flip, noShade}
+function brd(lt,t,o){
+  const s=o.s||.45, y=o.y||GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||16);
+  const wing=o.fly?-30+34*Math.sin(lt*22):0;
+  const sh=(o.noShade||y<GY-4)?'':shade(o.x,36,y+2);
+  return sh+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.4),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+function snowfall(t,o=1,count=18){
+  if(o<=0)return '';
+  let s='';for(let k=0;k<count;k++){const x0=(k*97+30)%1280, sp=26+(k%5)*6, y=((t*sp+k*61)%640)-30, x=x0+18*Math.sin(t*.9+k);
+    s+=snowflake(x,y,.45+(k%3)*.16,t*20+k*30,o*.85);}
+  return s;
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y,r=40,sc=1){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=(r+60*eout(u))*sc; s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,(1-.5*u)*sc,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+// soft warm glow behind a friend
+const glow=(x,y,r,o)=>o>0?`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.95}" fill="#FFB347" opacity="${(.28*o).toFixed(2)}"/><ellipse cx="${x}" cy="${y}" rx="${r*.7}" ry="${r*.66}" fill="#FFD27A" opacity="${(.3*o).toFixed(2)}"/>`:'';
+
+/* ---------- the garden ---------- */
+// the snowman with little snowflakes resting on him (tw = 0..1 they twinkle)
+const SMF=[[-12,-252],[16,-250],[-36,-178],[38,-176],[-88,-178],[88,-178],[-50,-104],[52,-102]];
+function snowmanSpot(t,o={}){
+  let s=place(SX,GY,snowman({eye:o.asleep?1:blink(t,1.9),arm:o.arm||0,asleep:o.asleep}),{});
+  const pts=CUR>=17?SMF.concat([[66,-174]]):SMF;
+  pts.forEach(([x,y],k)=>{s+=snowflake(SX+x,GY+y,.55,k*17,1);if(o.tw)s+=twinkle(SX+x+12,GY+y-10,.6,o.tw*(.5+.5*Math.sin(t*5+k*1.7)),'#fff');});
+  return s;
+}
+// mitten hanging from the top rail with a peg. n = number of snowflakes resting on it
+const MF=[[FLX,FLY,1.05,0],[FLX-12,FLY+20,.5,20],[FLX+14,FLY-20,.5,40]];
+function mittenOnFence(lt,o={}){
+  let s=place(MX,MY,mitten(0,0,MS,PINK),{sy:-1})+`<rect x="${MX-7}" y="${MY-16}" width="14" height="24" rx="4" fill="#E8B04A"/><rect x="${MX-2}" y="${MY-14}" width="4" height="20" rx="2" fill="#B9822B"/>`;
+  const n=o.n||0;
+  for(let k=0;k<n;k++){const [x,y,sc,r]=MF[k];s+=snowflake(x,y,sc,r,1);}
+  return s;
+}
+const fenceSnow=()=>`<rect x="-20" y="433" width="440" height="9" rx="4.5" fill="#fff"/><rect x="-20" y="465" width="440" height="7" rx="3.5" fill="#fff"/>`;
+function garden(lt,t,o={}){
+  return winterTree(110,GY,.8,1)+fence(-20,420,505,120)+fenceSnow()+mittenOnFence(lt,o)+snowmanSpot(t,o);
+}
+
+/* ---------- scenes ---------- */
+// each scene returns {w (world), n (night), z/cx/cy (camera), pops, cap, moon, fall (snowfall), top}
+let CUR=0;
+const S=[];
+const [BKX,BKY]=beak(LX);
+// 0: hook: a big snowflake drifts down onto Lulu's beak... and melts away
+S.push((lt,t)=>{const f=lt<1.3?fallTo(lt,0,1.3,BKX+60,120,BKX,BKY-14,1.4):melt(BKX,BKY-14,1.4,prog(lt,1.4,2.2));
+  return {z:1.3,cx:620,cy:380,w:garden(lt,t)+lulu(lt,t,{x:LX,eye:lt>1.3?1.2:undefined,wing:lt>1.6?30:undefined}),top:f+burst(lt,1.3,BKX,BKY-14,20,.6),
+  pops:pop('Gone!',330,165,110,ICE,lt,2.1,-4),cap:caption('Where did the snowflake go?',lt,1.4)};});
+// 1: title
+S.push((lt,t)=>({w:garden(lt,t)+lulu(lt,t,{x:LX,eye:1.1,wing:30,hops:[1.6],h:12})+drop(BKX,BKY-10,7,1-prog(lt,3,3.6)),
+  pops:pop(LULU+' and the',640,92,74,PINK,lt,.2,-2)+pop('Little Snowflake',640,180,92,ICE,lt,.6,-2),cap:caption('It was so pretty!',lt,1.2)}));
+// 2: close-up: only a tiny drop on her beak
+S.push((lt,t)=>({z:2.6,cx:BKX-20,cy:BKY-10,w:garden(lt,t)+lulu(lt,t,{x:LX,eye:lt>1?1.15:1})+drop(BKX,BKY-10+prog(lt,1.6,2.4)*14,7,1-prog(lt,2.2,2.5)),
+  pops:pop('Drip!',300,165,104,ICE,lt,1.5,-3),cap:caption('Only a tiny drop!',lt,.4),fall:.2}));
+// 3: Lulu looks up at the falling snow
+S.push((lt,t)=>({z:1.2,cx:560,cy:330,w:garden(lt,t)+lulu(lt,t,{x:LX,hops:[.5,2.4],h:14,wing:lt>.5?-5:undefined}),
+  pops:pop('Snow!',330,165,104,ICE,lt,.4,-3),cap:caption('I will catch one for Bunny!',lt,1),fall:.8}));
+// 4: Bunny hops in
+S.push((lt,t)=>{const x=lerp(1380,BNX,eout(prog(lt,0,1.6)));
+  return {w:garden(lt,t)+bun(lt,t,{x,hops:every(0,1.6,.4),h:22,d:.4})+lulu(lt,t,{x:LX,wave:lt>1.5&&lt<3.2}),
+  pops:pop('Hop, hop!',330,165,100,PINK,lt,.3,-3),cap:caption('Hello, Bunny!',lt,1.6)};});
+// 5: try 1: a snowflake lands on Lulu's wing
+const W1=0;
+S.push((lt,t)=>{const w=lerp(-25,W1,eout(prog(lt,.2,.7))), [wx,wy]=wingTop(LX,W1);
+  return {w:garden(lt,t)+bun(lt,t,{x:BNX})+lulu(lt,t,{x:LX,wing:w,eye:lt>1.8?1.15:undefined}),top:fallTo(lt,.4,1.9,wx+80,60,wx,wy-8,1.5)+burst(lt,1.9,wx,wy-8,16,.6),
+  pops:pop('Got it!',330,165,104,TEAL,lt,2,-3),cap:caption('Look! One on my wing!',lt,.4)};});
+// 6: close-up: it goes away
+S.push((lt,t)=>{const [wx,wy]=wingTop(LX,W1);
+  return {z:2.5,cx:wx+30,cy:wy-30,w:garden(lt,t)+lulu(lt,t,{x:LX,wing:W1,eye:lt>1.8?1.2:undefined})+melt(wx,wy-8,1.5,prog(lt,.5,1.8)),
+  pops:pop('Oh no!',330,165,104,PINK,lt,1.8,-3),cap:caption('Oh! It went away!',lt,1.6),fall:.2};});
+// 7: try 2: a snowflake lands on Bunny's nose
+const NBX=BNX, NBY=GY-104*.9-6;
+S.push((lt,t)=>({z:1.5,cx:700,cy:400,w:garden(lt,t)+lulu(lt,t,{x:LX})+bun(lt,t,{x:BNX,hops:[.3],h:14,eye:lt>1.9?.3:undefined,ear:lt>2?6*Math.sin(lt*10):0}),
+  top:fallTo(lt,.5,1.9,NBX+70,140,NBX,NBY,.8),pops:pop('Hee hee!',330,165,100,PINK,lt,2.1,-3),cap:caption('Let me try!',lt,.3)}));
+// 8: close-up: it tickles... and it is gone
+S.push((lt,t)=>({z:2.4,cx:NBX,cy:NBY+20,w:garden(lt,t)+bun(lt,t,{x:BNX,eye:lt<1.6?.3:1.15})+melt(NBX,NBY,.8,prog(lt,.4,1.6)),
+  pops:pop('Gone!',330,165,104,ICE,lt,1.7,-3),cap:caption('It tickles... and it is gone!',lt,.3),fall:.2}));
+// 9: where do they go?
+S.push((lt,t)=>({z:1.25,cx:640,cy:390,w:garden(lt,t)+lulu(lt,t,{x:LX,flip:Math.floor(lt/1.2)%2==1,hops:[1.2,2.4],h:8,d:.35})+bun(lt,t,{x:BNX,ear:8*Math.sin(lt*3)}),
+  pops:qmarks(lt,600,270),cap:caption('Where do they go?',lt,.4)}));
+// 10: Squirrel runs along the fence and hops down
+S.push((lt,t)=>{const u=prog(lt,0,1.6), v=prog(lt,1.7,2.3), x=v>0?lerp(300,SQX,v):lerp(-80,300,u), y=v>0?lerp(439,GY,v)-Math.sin(Math.PI*v)*60:439;
+  return {w:garden(lt,t)+squ(lt,t,{x,y,noShade:v<1,step:lt*14*(u<1?1:0)})+lulu(lt,t,{x:LX,flip:true,wave:lt>2.4&&lt<3.8})+bun(lt,t,{x:BNX}),
+  pops:pop('Hello, Squirrel!',640,165,92,BROWN,lt,2.3,-3),cap:caption('I can help!',lt,1)};});
+// 11: try 3: a snowflake lands on Squirrel's fluffy tail
+const [TTX,TTY]=tailTop(SQX);
+S.push((lt,t)=>({z:1.5,cx:500,cy:390,w:garden(lt,t)+squ(lt,t,{x:SQX,tail:lt<.6?Math.sin(t*2.4)*(1-lt/.6):0,hops:[.2],h:14})+lulu(lt,t,{x:LX,flip:true})+bun(lt,t,{x:BNX}),
+  top:fallTo(lt,.5,2,TTX+80,140,TTX,TTY,1),pops:pop('My tail!',940,165,100,BROWN,lt,2.1,3),cap:caption('On my fluffy tail!',lt,.4)}));
+// 12: close-up: gone too
+S.push((lt,t)=>({z:2.6,cx:TTX+20,cy:TTY+30,w:garden(lt,t)+squ(lt,t,{x:SQX,tail:0,eye:lt>1.7?1.2:undefined})+melt(TTX,TTY,1,prog(lt,.4,1.6)),
+  pops:pop('Oops!',300,165,104,PINK,lt,1.7,-3),cap:caption('Not on my tail!',lt,1.4),fall:.2}));
+// 13: let's not give up
+S.push((lt,t)=>({w:garden(lt,t)+squ(lt,t,{x:SQX,hops:[1,2.2]})+lulu(lt,t,{x:LX,hops:[.8,2],h:16})+bun(lt,t,{x:BNX,hops:[1.2,2.4],h:22}),
+  pops:pop('Try again!',640,165,100,TEAL,lt,1,-3),cap:caption("Let's not give up!",lt,.3)}));
+// 14: Bird flies in and lands on Snowman's head
+const BDY=GY-256;
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.8));
+  return {w:garden(lt,t)+squ(lt,t,{x:SQX})+lulu(lt,t,{x:LX,eye:lt>1.8&&lt<2.6?1.2:undefined})+bun(lt,t,{x:BNX})+brd(lt,t,{x:lerp(1380,SX+6,u),y:lerp(80,BDY,u)-Math.sin(Math.PI*u)*40,flip:true,fly:lt<1.8,hops:[2.6],noShade:true}),
+  pops:pop('Tweet!',330,165,104,BLUE,lt,1.8,-3),cap:caption('Hello, Bird!',lt,1.6)};});
+// 15: look at Snowman! his snowflakes twinkle
+S.push((lt,t)=>({z:1.4,cx:880,cy:380,w:garden(lt,t,{tw:prog(lt,.8,1.6)})+lulu(lt,t,{x:LX,hops:[1.6],h:10})+bun(lt,t,{x:BNX})+brd(lt,t,{x:SX+6,y:BDY,flip:true,hops:[.3],noShade:true}),
+  pops:pop('Look!',330,165,110,BLUE,lt,.4,-3),cap:caption('Look at Snowman!',lt,.8)}));
+// 16: close-up: a snowflake lands on his arm and stays
+S.push((lt,t)=>({z:2.3,cx:SX+40,cy:GY-200,w:garden(lt,t,{tw:1})+brd(lt,t,{x:SX+6,y:BDY,flip:true,noShade:true}),
+  top:fallTo(lt,.3,1.8,SX+150,150,SX+66,GY-174,.5)+burst(lt,1.8,SX+66,GY-174,12,.5),pops:pop('They stay!',330,165,100,TEAL,lt,2,-3),cap:caption('The snowflakes stay on him!',lt,.5)}));
+// 17: Bird: Snowman is cold
+S.push((lt,t)=>({z:1.9,cx:SX-40,cy:GY-230,w:garden(lt,t,{tw:.6})+brd(lt,t,{x:SX+6,y:BDY,flip:true,noShade:true,hops:[1.4],h:10}),
+  pops:pop('Brrr!',330,165,110,ICE,lt,1.5,-3),cap:caption('Snowman is cold, so they stay.',lt,.3)}));
+// 18: but we are warm (a warm glow round the friends)
+S.push((lt,t)=>{const g=prog(lt,.6,1.6);
+  return {z:1.3,cx:560,cy:390,w:garden(lt,t)+glow(SQX-6,GY-60,80,g)+glow(LX+10,GY-90,110,g)+glow(BNX,GY-100,100,g)+squ(lt,t,{x:SQX})+lulu(lt,t,{x:LX,hops:[1.8],h:10})+bun(lt,t,{x:BNX,hops:[2.1],h:14}),
+  top:hearts(lt,1.8,520,340),pops:pop('Warm!',330,165,110,ORANGE,lt,1.4,-3),cap:caption('But we are warm!',lt,.4)};});
+// a picture card for the little lesson
+const card=()=>`<rect x="350" y="236" width="580" height="290" rx="36" fill="#000" opacity=".08" transform="translate(6,8)"/><rect x="350" y="236" width="580" height="290" rx="36" fill="#fff" stroke="#BFE3F5" stroke-width="8"/>`;
+// 19: warm makes snow melt: a big snowflake melts into a drop
+S.push((lt,t)=>{const u=prog(lt,1.3,3.2);
+  return {w:garden(lt,t)+lulu(lt,t,{x:LX})+bun(lt,t,{x:BNX}),
+  top:card()+glow(640,380,130,.6*prog(lt,.4,1))+melt(640,390,3.6,u),pops:pop('Melt!',640,165,110,ORANGE,lt,1,-3),cap:caption('Warm makes snow melt.',lt,.4)};});
+// 20: it turns into a drop of water
+S.push((lt,t)=>{const a=prog(lt,.3,.8), b=prog(lt,.9,1.4);
+  const arrow=a>0?`<path d="M560,382 L700,382 M676,360 L704,382 L676,404" stroke="${ICE}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${a.toFixed(2)}"/>`:'';
+  return {w:garden(lt,t)+lulu(lt,t,{x:LX})+bun(lt,t,{x:BNX}),
+  top:card()+snowflake(470,380,2.4*Math.max(a,.01),0,a)+arrow+drop(800,404,34+2*Math.sin(lt*4),b,true),pops:pop('Drip!',640,165,110,ICE,lt,1.5,-3),cap:caption('It turns into a drop of water.',lt,.3)};});
+// 21: an idea!
+S.push((lt,t)=>({z:1.6,cx:LX,cy:400,w:garden(lt,t)+lulu(lt,t,{x:LX,hops:[.8],h:20,eye:lt>.8?1.15:undefined,wing:lt>.9?20:undefined})+bun(lt,t,{x:BNX}),
+  top:burst(lt,.9,LX+40,GY-300,30,.7),pops:pop('An idea!',330,165,104,GOLD,lt,1,-3,NAVY),cap:caption('We need something cold!',lt,1.6)}));
+// 22: Lulu turns: her mitten is out on the fence in the cold (camera pans to it)
+S.push((lt,t)=>({z:lerp(1.2,2.2,eio(prog(lt,.6,2.4))),cx:lerp(LX,MX+40,eio(prog(lt,.6,2.4))),cy:lerp(400,MY+30,eio(prog(lt,.6,2.4))),w:garden(lt,t)+lulu(lt,t,{x:LX,flip:lt>.4,hops:[.4],h:10})+bun(lt,t,{x:BNX}),
+  top:twinkle(MX+28,MY+24,.8,prog(lt,2.4,2.8)*(.6+.4*Math.sin(t*5)),'#fff'),pops:'',cap:caption('My mitten is out in the cold!',lt,.6)}));
+// 23: a snowflake lands on the cold mitten... and stays!
+S.push((lt,t)=>({z:2.2,cx:MX+40,cy:MY+30,w:garden(lt,t,{n:lt>1.9?1:0}),
+  top:fallTo(lt,.3,1.9,FLX+90,250,FLX,FLY,1.05)+burst(lt,1.9,FLX,FLY,14,.5),pops:pop('It stays!',940,165,104,TEAL,lt,2,3),cap:caption('It did not melt!',lt,2.1),fall:.25}));
+// 24: close-up: count its six points
+S.push((lt,t)=>{let nums='';for(let k=0;k<6;k++){const a=-Math.PI/2+k*Math.PI/3;nums+=pop(String(k+1),FLX+Math.cos(a)*32,FLY+Math.sin(a)*32+6,15,[BLUE,PINK,GREEN,ORANGE,PURPLE,TEAL][k],lt,.5+k*.45,0);}
+  return {z:4.2,cx:FLX,cy:FLY+6,w:garden(lt,t,{n:1}),top:nums,pops:'',cap:caption('Look! It has six points!',lt,.2),fall:0};});
+// 25: Lulu and Bunny come to the fence: this one is for you, Bunny!
+S.push((lt,t)=>{const u=prog(lt,0,1.4);
+  return {z:1.5,cx:430,cy:400,w:garden(lt,t,{n:1})+squ(lt,t,{x:lerp(SQX,660,u),flip:true,hops:lt<1.4?[0,.5,1]:[]})+bun(lt,t,{x:lerp(BNX,520,u),hops:lt<1.4?[0,.45,.9]:[],h:14})+lulu(lt,t,{x:lerp(LX,390,u),flip:true,hops:lt<1.4?[0,.5,1]:[],h:10,wave:lt>2&&lt<3.6}),
+  top:hearts(lt,2,400,250),pops:'',cap:caption('This one is for you, Bunny!',lt,1.2)};});
+// 26: Bunny: so pretty! thank you!
+S.push((lt,t)=>({z:2,cx:380,cy:420,w:garden(lt,t,{n:1})+bun(lt,t,{x:520,hops:[1.6],h:16,eye:lt<1.4?1.15:undefined}),
+  top:twinkle(FLX+16,FLY-18,.6,.6+.4*Math.sin(t*5),'#fff'),pops:pop('Wow!',940,165,110,PINK,lt,.4,3),cap:caption('So pretty! Thank you!',lt,1)}));
+// 27: more snowflakes land on the mitten
+S.push((lt,t)=>({z:1.4,cx:440,cy:400,w:garden(lt,t,{n:1+(lt>1.6?1:0)+(lt>2.4?1:0)})+squ(lt,t,{x:660,flip:true,hops:[2.6]})+bun(lt,t,{x:520,hops:[2.4],h:14})+lulu(lt,t,{x:390,flip:true,hops:[2.2],h:10}),
+  top:fallTo(lt,.2,1.6,MF[1][0]+70,200,MF[1][0],MF[1][1],.5)+fallTo(lt,.8,2.4,MF[2][0]-70,180,MF[2][0],MF[2][1],.5)+burst(lt,2.4,FLX,FLY,24,.6),
+  pops:pop('Sparkle!',940,165,100,PURPLE,lt,2.4,3),cap:caption('Every snowflake is so pretty.',lt,.3),fall:.5}));
+// 28: and the first snowflake? (Lulu remembers: on her warm beak)
+const [B2X,B2Y]=[390-92,GY-100];
+S.push((lt,t)=>({z:2.2,cx:B2X+20,cy:B2Y-30,w:garden(lt,t,{n:3})+lulu(lt,t,{x:390,flip:true,eye:lt>1.9?1.15:undefined}),
+  top:(lt<1.8?fallTo(lt,.2,1.8,B2X-60,250,B2X,B2Y-14,1):melt(B2X,B2Y-14,1,prog(lt,1.9,2.9))),pops:'',cap:caption('And the first snowflake?',lt,.3),fall:.2}));
+// 29: the answer
+S.push((lt,t)=>({z:1.4,cx:470,cy:400,w:garden(lt,t,{n:3})+squ(lt,t,{x:660,flip:true})+bun(lt,t,{x:520,hops:[1.8],h:16})+lulu(lt,t,{x:390,flip:true,hops:[.6],h:14})+drop(B2X,B2Y-10,6,1-prog(lt,1.4,1.8)),
+  top:burst(lt,1,390,GY-230,30,.7),pops:pop('Now we know!',880,165,92,GREEN,lt,.6,3),cap:caption('It melted on my warm beak!',lt,.3)}));
+// 30: sunset: bye Squirrel and Bird
+S.push((lt,t)=>{const u=prog(lt,1,3.8), v=prog(lt,1,3.6);
+  return {n:lerp(.3,.5,prog(lt,0,4)),w:garden(lt,t,{n:3})+squ(lt,t,{x:lerp(660,-120,u),flip:true,hops:lt>1?every(1,4,.4):[],h:16,d:.38})+bun(lt,t,{x:520})+lulu(lt,t,{x:390,flip:true,wave:lt>.5&&lt<3.4})
+    +brd(lt,t,{x:lerp(SX+6,1400,v),y:lerp(BDY,90,eout(v)),fly:lt>1,noShade:true}),
+  pops:'',cap:caption('Bye-bye, Squirrel and Bird!',lt,.3)};});
+// 31: the snow falls softly
+S.push((lt,t)=>({n:lerp(.55,.7,prog(lt,0,4)),moon:true,w:garden(lt,t,{n:3})+bun(lt,t,{x:BNX-40,hops:[.3],h:12})+lulu(lt,t,{x:LX,hops:[.6],h:10}),fall:.7,
+  pops:'',cap:caption('The snow falls softly.',lt,.4)}));
+// 32: yawn, time for bed
+S.push((lt,t)=>{const y=Math.sin(Math.PI*prog(lt,.6,2.4));
+  return {n:lerp(.72,.8,prog(lt,0,4)),moon:true,z:1.25,cx:640,cy:400,w:garden(lt,t,{n:3})+bun(lt,t,{x:BNX-40,eye:1-.7*y})+lulu(lt,t,{x:LX,eye:1-.75*y,wing:-25+40*y}),
+  pops:pop('Yawn!',330,165,104,GOLD,lt,.8,-3,NAVY),cap:caption('Time for bed.',lt,.3),fall:.5};});
+function bed(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return garden(lt,t,{n:3,asleep})+bun(lt,t,{x:BNX-40,eye:asleep?.12:.6,sy:asleep?br(1):1})+lulu(lt,t,{x:LX,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})
+    +cosyBlanket(640,GY+20,330,52,u,'#B9A7FF','#FFFFFF');
+}
+// 33: snug under the blanket
+S.push((lt,t)=>({n:lerp(.85,.92,prog(lt,0,4)),moon:true,w:bed(lt,t,lt>3.2,eio(prog(lt,.4,2.2))),pops:'',cap:caption('Snug and warm.',lt,.3),fall:.35}));
+// 34: asleep
+S.push((lt,t)=>({n:.95,moon:true,z:1.4,cx:640,cy:420,w:bed(lt,t,true),pops:zzz(lt,700,270,.6),cap:caption('Good night, friends.',lt,.3),fall:.3}));
+// 35: the end: the mitten keeps its snowflakes under the moon
+S.push((lt,t)=>({n:1,moon:true,w:bed(lt,t,true),top:twinkle(FLX+16,FLY-18,.7,.5+.4*Math.sin(t*3),'#fff'),
+  pops:pop('The End',640,160,112,GOLD,lt,.6,-3,NAVY),cap:caption('Good night, little snowflakes.',lt,.3),fall:.3}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  CUR=i;
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  const o={noFlowers:true,noSun:true,noClouds:true,noMoon:!r.moon};
+  const fall=r.fall!=null?r.fall:.35;
+  const world=bg(t,n,'',o)+snowHills(1,n)+r.w+nightTint(n)+snowfall(t,fall)+(r.top||'');
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  CUR=0;
+  let s=bg(0,.05,'',{noFlowers:true,noSun:true,noClouds:true})+snowHills(1,.05)+garden(0,0,{n:1})+bun(0,0,{x:BNX,eye:1.1})+lulu(0,0,{x:LX,eye:1.2,wing:-5})+nightTint(.05)+snowfall(3,.6,14);
+  s+=snowflake(BKX+6,BKY-60,2.2,10,1)+burst(.5,0,BKX+6,BKY-60,30,.8);
+  s+=label(LULU+' and the',640,92,78,PINK,-2);
+  s+=label('Little Snowflake',640,182,96,ICE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
