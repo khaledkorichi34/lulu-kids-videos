@@ -3155,3 +3155,35 @@ function bunnyTrail(x0,x1,y,u=1,gap=120,s=1){
   for(let k=0;k<=n;k++){const q=clamp(u*(n+1)-k);if(q<=0)break;out+=bunnyPrint(x0+k*gap,y+(k%2?6:-6)*s,s,q);}
   return out;
 }
+
+/* ---------- pine cone, pine tree and a soft treeline (episode 193) ---------- */
+// pineCone(x,y,s,rot): a brown pine cone standing on the ground, origin at its bottom centre
+// (about 56 wide and 86 tall at s=1; rounded base, narrower top, rows of scales).
+function pineCone(x,y,s=1,rot=0){
+  let sc='';
+  const rows=[[-12,24,3],[-30,22,3],[-48,18,2],[-64,13,2]];
+  rows.forEach(([yy,w,n],r)=>{
+    for(let k=0;k<n;k++){const xx=n===1?0:-w+k*(2*w/(n-1));
+      sc+=`<path d="M${(xx-11).toFixed(1)},${yy} Q${xx.toFixed(1)},${yy+12} ${(xx+11).toFixed(1)},${yy}" stroke="#7A4A26" stroke-width="4" fill="none" stroke-linecap="round"/>`;}
+  });
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">
+  <path d="M0,0 C-34,0 -30,-40 -22,-58 C-14,-78 -6,-86 0,-86 C6,-86 14,-78 22,-58 C30,-40 34,0 0,0Z" fill="#B07A45"/>
+  <path d="M-8,-80 C-14,-60 -18,-30 -14,-8" stroke="#C9935C" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+  ${sc}</g>`;
+}
+// pineTree(x,y,s): a tall green pine tree (three rounded tiers), origin at the foot of its trunk
+// (about 190 wide and 330 tall at s=1; the tiers cover about x-95..x+95, y-330..y-40).
+function pineTree(x,y,s=1){
+  const tier=(w,yb,h,c)=>`<path d="M${-w},${yb} Q0,${yb+14} ${w},${yb} L10,${yb-h} Q0,${yb-h-10} -10,${yb-h}Z" fill="${c}" stroke="${c}" stroke-width="10" stroke-linejoin="round"/>`;
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <rect x="-13" y="-50" width="26" height="52" rx="6" fill="#8A5A30"/>
+  ${tier(90,-44,120,'#2E8B57')}${tier(72,-130,110,'#35A063')}${tier(52,-210,115,'#3FB570')}</g>`;
+}
+// treeline(n): a soft dark-green band of woods along the far hill (one continuous shape, nothing to count).
+// Pass it as bg()'s third argument so it sits behind the hills. n = night 0..1.
+function treeline(n=0){
+  let d='M0,430';
+  for(let x=0;x<=1280;x+=64)d+=` Q${x+32},${372+((x/64)%3)*10} ${x+64},${420+((x/64)%2)*8}`;
+  d+=' L1280,520 L0,520Z';
+  return `<path d="${d}" fill="${mix('#4E9A5B','#2A4A40',n)}"/>`;
+}
