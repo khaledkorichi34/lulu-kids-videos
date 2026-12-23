@@ -1,0 +1,277 @@
+{
+  "number": 198,
+  "slug": "lulu-and-the-big-snowball",
+  "format": "story",
+  "ages": "3-6",
+  "long": true,
+  "title": "Lulu and the Big Snowball | Bedtime Story for Kids",
+  "description": "A big snowball rolls down the hill and stops right on Bunny's door! Where did it come from?\nLulu and her friends try to move it, and then they all push together.\nThey follow the track up the hill and learn how a tiny snowball grows big.\nA calm bedtime story for children aged 3 to 6.",
+  "duration": 148,
+  "seed": 198,
+  "lullaby_from": 132.0,
+  "sfx": [
+    {
+      "t": 2.2,
+      "type": "boing_low"
+    },
+    {
+      "t": 2.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 4.8,
+      "type": "sparkle"
+    },
+    {
+      "t": 8.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 9.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 12.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 12.8,
+      "type": "boing_high"
+    },
+    {
+      "t": 13.2,
+      "type": "boing_high"
+    },
+    {
+      "t": 17.2,
+      "type": "pop"
+    },
+    {
+      "t": 25.2,
+      "type": "buzz"
+    },
+    {
+      "t": 29.5,
+      "type": "boing_low"
+    },
+    {
+      "t": 32.6,
+      "type": "pop"
+    },
+    {
+      "t": 33.4,
+      "type": "pop"
+    },
+    {
+      "t": 34.2,
+      "type": "pop"
+    },
+    {
+      "t": 37.4,
+      "type": "boing_low"
+    },
+    {
+      "t": 41.4,
+      "type": "pop"
+    },
+    {
+      "t": 46.6,
+      "type": "buzz"
+    },
+    {
+      "t": 48.4,
+      "type": "boing_low"
+    },
+    {
+      "t": 49.2,
+      "type": "boing_low"
+    },
+    {
+      "t": 57.8,
+      "type": "ding"
+    },
+    {
+      "t": 58.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 60.6,
+      "type": "ding"
+    },
+    {
+      "t": 65.6,
+      "type": "pop"
+    },
+    {
+      "t": 69.4,
+      "type": "pop"
+    },
+    {
+      "t": 73.6,
+      "type": "ding"
+    },
+    {
+      "t": 76.6,
+      "type": "pop"
+    },
+    {
+      "t": 77.3,
+      "type": "pop"
+    },
+    {
+      "t": 78.0,
+      "type": "pop"
+    },
+    {
+      "t": 78.4,
+      "type": "buzz"
+    },
+    {
+      "t": 80.2,
+      "type": "boing_low"
+    },
+    {
+      "t": 82.9,
+      "type": "sparkle"
+    },
+    {
+      "t": 84.8,
+      "type": "pop"
+    },
+    {
+      "t": 86.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 86.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 92.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 100.4,
+      "type": "ding"
+    },
+    {
+      "t": 101.4,
+      "type": "pop"
+    },
+    {
+      "t": 104.9,
+      "type": "boing_low"
+    },
+    {
+      "t": 108.3,
+      "type": "pop"
+    },
+    {
+      "t": 109.0,
+      "type": "pop"
+    },
+    {
+      "t": 109.7,
+      "type": "pop"
+    },
+    {
+      "t": 113.6,
+      "type": "ding"
+    },
+    {
+      "t": 118.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 120.9,
+      "type": "sparkle"
+    },
+    {
+      "t": 122.6,
+      "type": "ding"
+    },
+    {
+      "t": 126.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 127.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 128.3,
+      "type": "pop"
+    },
+    {
+      "t": 129.0,
+      "type": "pop"
+    },
+    {
+      "t": 130.0,
+      "type": "boing_high"
+    },
+    {
+      "t": 130.5,
+      "type": "sparkle"
+    },
+    {
+      "t": 133.0,
+      "type": "pop"
+    },
+    {
+      "t": 137.0,
+      "type": "boing_low"
+    }
+  ],
+  "check_times": [
+    0.8,
+    2.3,
+    2.6,
+    6.6,
+    9.1,
+    9.6,
+    10.6,
+    14.6,
+    18.6,
+    22.6,
+    26.6,
+    30.6,
+    34.6,
+    38.6,
+    42.6,
+    46.6,
+    50.6,
+    54.6,
+    58.6,
+    62.6,
+    63.0,
+    66.6,
+    70.6,
+    74.6,
+    77.4,
+    78.6,
+    82.5,
+    82.6,
+    85.0,
+    86.6,
+    90.6,
+    94.6,
+    98.0,
+    98.6,
+    102.6,
+    105.5,
+    106.6,
+    110.6,
+    114.6,
+    118.6,
+    122.6,
+    126.6,
+    126.9,
+    130.4,
+    130.6,
+    134.6,
+    138.6,
+    142.6,
+    146.6
+  ]
+}
