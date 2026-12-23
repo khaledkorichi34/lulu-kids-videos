@@ -1,0 +1,112 @@
+{
+  "number": 196,
+  "slug": "which-has-fewer",
+  "format": "learning",
+  "ages": "3-7",
+  "title": "Which Has Fewer? Counting with Lulu | Learn Numbers for Kids",
+  "description": "Lulu counts two groups and finds which one has fewer: pears, cupcakes, cookies and pine cones.\n\nCount along out loud, and find the time when both groups are the same.\n\nA short, gentle numbers video for children aged 3 to 7.",
+  "duration": 55,
+  "seed": 196,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 0.7,
+      "type": "sparkle"
+    },
+    {
+      "t": 7.6,
+      "type": "pop"
+    },
+    {
+      "t": 11.7,
+      "type": "pop"
+    },
+    {
+      "t": 12.1,
+      "type": "sparkle"
+    },
+    {
+      "t": 20.25,
+      "type": "pop"
+    },
+    {
+      "t": 21.6,
+      "type": "pop"
+    },
+    {
+      "t": 23.1,
+      "type": "sparkle"
+    },
+    {
+      "t": 29.05,
+      "type": "pop"
+    },
+    {
+      "t": 33.15,
+      "type": "pop"
+    },
+    {
+      "t": 34.1,
+      "type": "sparkle"
+    },
+    {
+      "t": 41.15,
+      "type": "pop"
+    },
+    {
+      "t": 44.15,
+      "type": "pop"
+    },
+    {
+      "t": 45.1,
+      "type": "sparkle"
+    },
+    {
+      "t": 51.0,
+      "type": "sparkle"
+    },
+    {
+      "t": 51.1,
+      "type": "boing_high"
+    }
+  ],
+  "check_times": [
+    1.5,
+    3.5,
+    6.0,
+    7.9,
+    8.0,
+    11.0,
+    12.0,
+    12.5,
+    12.85,
+    15.0,
+    17.0,
+    19.0,
+    20.55,
+    21.9,
+    22.0,
+    23.5,
+    23.85,
+    26.0,
+    28.0,
+    29.35,
+    30.0,
+    33.0,
+    33.45,
+    34.5,
+    34.85,
+    37.0,
+    39.0,
+    41.0,
+    41.45,
+    44.0,
+    44.45,
+    45.5,
+    45.85,
+    48.0,
+    50.0,
+    51.8,
+    53.5
+  ]
+}
