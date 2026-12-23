@@ -3187,3 +3187,42 @@ function treeline(n=0){
   d+=' L1280,520 L0,520Z';
   return `<path d="${d}" fill="${mix('#4E9A5B','#2A4A40',n)}"/>`;
 }
+
+/* ---------- episode 197: a cosy kitchen (chef hat, oven, mouse hole) ---------- */
+// chefHat(x,y,s): puffy white chef's hat, origin at the middle of the bottom of its band
+// (about 130 wide and 112 tall at s=1). On Lulu (inside her place()): chefHat(42,-140,.62).
+function chefHat(x,y,s=1){
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <circle cx="-38" cy="-62" r="32" fill="#F4F4F8"/><circle cx="38" cy="-62" r="32" fill="#F4F4F8"/>
+  <circle cx="0" cy="-78" r="36" fill="#fff"/>
+  <rect x="-48" y="-62" width="96" height="40" fill="#fff"/>
+  <rect x="-50" y="-28" width="100" height="28" rx="8" fill="#EDEDF3"/>
+  <ellipse cx="-14" cy="-92" rx="12" ry="7" fill="#fff" opacity=".9" transform="rotate(-25 -14 -92)"/></g>`;
+}
+// oven(x,y,glow,open): friendly teal kitchen oven standing on the floor, origin at the middle of its bottom
+// (about 220 wide and 250 tall). glow 0..1 lights the oven window orange, open 0..1 folds the door down
+// (hinge at y-20). The middle of the oven inside, where things come out, is at (x, y-100).
+function oven(x,y,glow=0,open=0){
+  const sy=lerp(1,-.2,eio(clamp(open)));
+  const door=`<g transform="translate(0,-20) scale(1,${sy.toFixed(3)}) translate(0,20)">
+    <rect x="-90" y="-182" width="180" height="162" rx="14" fill="#A8DED8"/>
+    <rect x="-62" y="-150" width="124" height="80" rx="12" fill="#4A3328"/>
+    <rect x="-62" y="-150" width="124" height="80" rx="12" fill="#FFB347" opacity="${(glow*.85).toFixed(2)}"/>
+    <rect x="-52" y="-174" width="104" height="10" rx="5" fill="#fff"/></g>`;
+  return `<g transform="translate(${x},${y})">
+  <rect x="-100" y="-8" width="24" height="10" rx="4" fill="#4E8F88"/><rect x="76" y="-8" width="24" height="10" rx="4" fill="#4E8F88"/>
+  <rect x="-110" y="-250" width="220" height="244" rx="18" fill="#7EC8C0"/>
+  <rect x="-110" y="-250" width="220" height="50" rx="18" fill="#5DB3AA"/>
+  <circle cx="-60" cy="-225" r="11" fill="#fff"/><circle cx="-24" cy="-225" r="11" fill="#fff"/>
+  <circle cx="60" cy="-225" r="8" fill="${glow>.05?'#FF9F1C':'#E6F4F2'}"/>
+  <rect x="-90" y="-182" width="180" height="162" rx="14" fill="#3B2A22"/>
+  <rect x="-90" y="-182" width="180" height="162" rx="14" fill="#FF9F1C" opacity="${(glow*.35).toFixed(2)}"/>
+  <rect x="-80" y="-96" width="160" height="6" rx="3" fill="#8A7A70"/>
+  ${door}</g>`;
+}
+// mouseHole(x,y,s): little arched mouse door at the bottom of a wall, origin at the middle of its bottom
+// (about 80 wide and 70 tall at s=1).
+function mouseHole(x,y,s=1){
+  return `<g transform="translate(${x},${y}) scale(${s})"><path d="M-44,0 L-44,-34 Q-44,-74 0,-74 Q44,-74 44,-34 L44,0 Z" fill="#C98E5A"/>
+  <path d="M-36,0 L-36,-32 Q-36,-64 0,-64 Q36,-64 36,-32 L36,0 Z" fill="#4A3328"/></g>`;
+}
