@@ -3257,3 +3257,20 @@ function sheep(o={}){
   <path d="M82,-78 Q88,-73 94,-79" stroke="#9a6a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
   <circle cx="64" cy="-98" r="7" fill="#FF9AA2" opacity=".75"/></g>`;
 }
+
+/* ---------- little wooden sled (episode 201) ---------- */
+// sled(x,y,s,o): a small red sled on two curled wooden runners, origin at the middle of the runners' bottom,
+// front (the curl) pointing right (o.flip: pointing left). About 250 wide and 60 tall at s=1.
+// Riders sit on the deck: their feet at local y = -52. o = {col, rot (degrees, e.g. the slope), flip, noRope}.
+// The rope is tied at the front, local point SLED_FRONT (x mirrored when flipped); without noRope it hangs loose.
+const SLED_FRONT=[100,-46];
+function sled(x,y,s=1,o={}){
+  const col=o.col||'#E63946', dk=mix(col,'#1d2433',.25);
+  const rope=o.noRope?'':`<path d="M100,-46 Q150,-36 148,-6" stroke="#F2C14E" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  return `<g transform="translate(${x},${y}) rotate(${o.rot||0}) scale(${o.flip?-s:s},${s})">
+  <path d="M-110,-6 L92,-6 Q130,-6 130,-34 Q130,-56 110,-56" stroke="#6B4A2B" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <rect x="-82" y="-40" width="12" height="36" rx="5" fill="#6B4A2B"/><rect x="44" y="-40" width="12" height="36" rx="5" fill="#6B4A2B"/>
+  <rect x="-118" y="-60" width="220" height="24" rx="12" fill="${col}"/>
+  <rect x="-118" y="-46" width="220" height="10" rx="5" fill="${dk}" opacity=".5"/>
+  <path d="M-102,-53 L86,-53" stroke="#fff" stroke-width="5" opacity=".4" stroke-linecap="round"/>${rope}</g>`;
+}

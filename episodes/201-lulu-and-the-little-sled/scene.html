@@ -1,0 +1,325 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 201 - Lulu and the Little Sled (long evening story, about 2.5 minutes, snowy meadow below a hill and the hilltop).
+   Hook: whoosh! a little red sled slides down the hill all by itself and stops by Lulu. "Whose sled is this?"
+   Is it Bunny's? No. Squirrel's? No, too big for me. Fox's? No, sorry. Bird: look, a track in the snow! It goes up the hill.
+   They take it back up: try 1 Lulu pulls (it slides back), try 2 Bunny pushes too (it slides back again, boing!),
+   try 3 everyone pulls together: up it goes! On the hilltop: little Hedgehog by his snowman: "My sled!"
+   He got off to make a snowman and the sled slid away. Thank you! Let's take turns: gentle rides down the hill
+   (Hedgehog and Lulu, Bunny and Squirrel, Fox and Bird). Sunset, bye-bye; Hedgehog pulls his sled home; Lulu sleeps. */
+const SC=[];for(let k=0;k<=37;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', BROWN='#A65D2A', RED='#E63946', FOXC='#E8651A', HEDGE='#9C6A42';
+const GY=520;
+const SX=760;   // where the sled stops on the meadow
+const LX=960;   // Lulu's usual spot (faces left)
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const ss=u=>{u=clamp(u);return u*u*(3-2*u);};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#7F93B0" opacity=".28"/>`;
+// the meadow: a hill on the left (flat top y 300 for x<=240, slope down to the meadow at x 640)
+const hy=x=>x<=240?300:x>=640?GY:300+(GY-300)*ss((x-240)/400);
+// the hilltop place: flat ground at GY, the hill drops away on the right (x > 1040)
+const ty=x=>x<=1040?GY:GY+190*ss((x-1040)/240);
+const slopeA=(f,x)=>Math.atan2(f(x+2)-f(x-2),4)*57.3;
+function hill(n){
+  let d='M-60,720 L-60,300';for(let x=-60;x<=1320;x+=20)d+=` L${x},${hy(x).toFixed(1)}`;d+=' L1320,720 Z';
+  let e='M-60,300';for(let x=-60;x<=660;x+=20)e+=` L${x},${hy(x).toFixed(1)}`;
+  return `<path d="${d}" fill="${mix('#F7FAFD','#A3AFD8',n)}"/><path d="${e}" stroke="${mix('#DCE8F3','#8E9AC6',n)}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+}
+// the sled's track down the hill: two thin lines from the top to x1
+function track(x1,n){
+  if(x1<=200)return '';
+  let a='',b='';for(let x=200;x<=x1;x+=10){a+=(x===200?'M':'L')+x+','+(hy(x)+2).toFixed(1)+' ';b+=(x===200?'M':'L')+x+','+(hy(x)+9).toFixed(1)+' ';}
+  const c=mix('#B9CFE4','#8290BE',n);
+  return `<path d="${a}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${b}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+}
+// a sled at x on the ground f (hy or ty), tilted with the slope. o = {flip, ropeTo:[x,y], riders (local, feet at y -52), dx, s}
+function sledOn(f,x,o={}){
+  const a=slopeA(f,x), y=f(x), s=o.s||1, X=x+(o.dx||0);
+  let r='';
+  if(o.ropeTo){const fx0=(o.flip?-SLED_FRONT[0]:SLED_FRONT[0])*s, fy0=SLED_FRONT[1]*s, c=Math.cos(a/57.3), sn=Math.sin(a/57.3);
+    const px=X+fx0*c-fy0*sn, py=y+fx0*sn+fy0*c, [qx,qy]=o.ropeTo;
+    r=`<path d="M${px.toFixed(1)},${py.toFixed(1)} Q${((px+qx)/2).toFixed(1)},${(Math.max(py,qy)+14).toFixed(1)} ${qx.toFixed(1)},${qy.toFixed(1)}" stroke="#F2C14E" stroke-width="6" fill="none" stroke-linecap="round"/>`;}
+  return `<ellipse cx="${X}" cy="${y+2}" rx="${120*s}" ry="${12*s}" fill="#7F93B0" opacity=".22"/>`+
+    sled(X,y,s,{rot:a,flip:o.flip,noRope:!!o.ropeTo})+(o.riders?`<g transform="translate(${X},${y}) rotate(${a.toFixed(2)})">${o.riders}</g>`:'')+r;
+}
+// Lulu in her pink woolly hat. o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave, rot, noShade}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return (o.noShade?'':shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2))+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep})+woollyHat(42,-138,.62,PINK),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.rot||0});
+}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return (o.noShade?'':shade(o.x,48*s/.9*(1-clamp(-j.y/260)*.5),y+2))+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.rot||0});
+}
+function squ(lt,t,o){
+  const s=o.s||.55, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||22);
+  return (o.noShade?'':shade(o.x,40,y+2))+place(o.x,y+j.y,squirrel({eye:o.eye!=null?o.eye:blink(t,.9),tail:o.tail!=null?o.tail:Math.sin(t*2.4),step:o.step||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy,rot:o.rot||0});
+}
+function brd(lt,t,o){
+  const s=o.s||.45, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||16);
+  const wing=o.fly?-30+34*Math.sin(lt*22):0;
+  const sh=(o.noShade||y<GY-4)?'':shade(o.x,36,y+2);
+  return sh+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.4),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+function fx(lt,t,o){
+  const s=o.s||.72, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||18);
+  return (o.noShade?'':shade(o.x,52,y+2))+place(o.x,y+j.y,fox({eye:o.eye!=null?o.eye:blink(t,.6),tail:.5*Math.sin(t*2.2),tilt:o.tilt||0,asleep:o.asleep}),{s,sx:j.sx,sy:j.sy,rot:o.rot||0});
+}
+// little Hedgehog (faces right, flip = faces left). o = {x, y, hops, h, d, flip, s, eye, yawn, rot}
+function hh(lt,t,o){
+  const s=o.s||.8, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||14);
+  return (o.noShade?'':shade(o.x,50,y+2))+place(o.x,y+j.y,hedgehog({eye:o.eye!=null?o.eye:blink(t,1.1),yawn:o.yawn}),{s,flip:o.flip,sx:j.sx,sy:j.sy,rot:o.rot||0});
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y,r=40,sc=1){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=(r+60*eout(u))*sc; s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,(1-.5*u)*sc,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+// a soft puff of snow at (x,y)
+function puff(lt,t0,x,y){const q=lt-t0;if(q<0||q>1.2)return '';const u=q/1.2;let s='';
+  for(let k=0;k<6;k++){const a=Math.PI*(1+k/5), d=20+60*eout(u);s+=`<circle cx="${(x+Math.cos(a)*d).toFixed(1)}" cy="${(y+Math.sin(a)*d*.5).toFixed(1)}" r="${(12-6*u).toFixed(1)}" fill="#fff" opacity="${(1-u).toFixed(2)}"/>`;}return s;}
+
+/* ---------- the two places ---------- */
+// meadow below the hill. o = {n, trackTo, behind}
+function meadow(lt,t,o={}){
+  const n=o.n||0;
+  return hill(n)+winterTree(1238,GY,.72,1)+track(o.trackTo!=null?o.trackTo:SX,n)+(o.behind||'');
+}
+// the hilltop: a pine tree, Hedgehog's little snowman, the drop on the right. o = {n, nose}
+function hilltop(lt,t,o={}){
+  const n=o.n||0;
+  let d='M-20,720 L-20,'+GY;for(let x=-20;x<=1300;x+=20)d+=` L${x},${ty(x).toFixed(1)}`;d+=' L1300,720 Z';
+  let e='M1000,'+GY;for(let x=1000;x<=1300;x+=20)e+=` L${x},${ty(x).toFixed(1)}`;
+  return `<path d="${d}" fill="${mix('#F7FAFD','#A3AFD8',n)}"/><path d="${e}" stroke="${mix('#DCE8F3','#8E9AC6',n)}" stroke-width="6" fill="none" stroke-linecap="round"/>`+
+    pineTree(70,GY,.9)+`<path d="M-15,${GY-80} Q70,${GY-104} 155,${GY-80}" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round" opacity=".9"/>`+
+    place(190,GY,snowman({noNose:o.noNose,eye:blink(t,2.5)}),{s:.62});
+}
+
+/* ---------- scenes ---------- */
+// each scene returns {w (world, inside the camera), n (night), z/cx/cy (camera), place ('top' = hilltop), pops, cap, moon, sun}
+const S=[];
+// 0: hook: whoosh! a little sled slides down the hill all by itself and stops by Lulu
+S.push((lt,t)=>{const u=eout(prog(lt,0,2.4)), x=lerp(150,SX,u), wig=lt>2.4&&lt<2.8?5*Math.sin((lt-2.4)*40)*(2.8-lt)/.4:0;
+  return {w:meadow(lt,t,{trackTo:x})+sledOn(hy,x,{dx:wig})+lulu(lt,t,{x:LX+60,flip:true,hops:[2.4],h:24,eye:lt>2.2?1.2:undefined,wing:lt>2.4?30:undefined}),
+  pops:pop('Whoosh!',300,165,104,RED,lt,.3,-3)+pop('Whoa!',1010,165,104,PURPLE,lt,2.5,3),cap:caption('Whose sled is this?',lt,1.1)};});
+// 1: title: Lulu walks up to the sled
+S.push((lt,t)=>({w:meadow(lt,t)+sledOn(hy,SX)+lulu(lt,t,{x:lerp(LX+60,LX,eio(prog(lt,.4,1.6))),flip:true,hops:lt<1.6?every(.4,1.6,.4):[],h:10,d:.38}),
+  pops:pop(LULU+' and the',640,92,74,PINK,lt,.2,-2)+pop('Little Sled',640,180,96,RED,lt,.6,-2),cap:caption('A little red sled!',lt,1.4)}));
+// 2: close-up: nobody is on it
+S.push((lt,t)=>({z:1.6,cx:820,cy:420,w:meadow(lt,t)+sledOn(hy,SX)+lulu(lt,t,{x:LX-20,flip:true,rot:lt>.6&&lt<3?-10:0,eye:lt>1.2?1.15:undefined}),
+  pops:pop('Hmm...',300,165,104,PURPLE,lt,1.6,-3),cap:caption('Nobody is on it.',lt,.4)}));
+// 3: Bunny hops in
+const BX=1100;
+S.push((lt,t)=>{const x=lerp(1380,BX,eout(prog(lt,0,1.6)));
+  return {w:meadow(lt,t)+sledOn(hy,SX)+lulu(lt,t,{x:LX,flip:true,wave:lt>1.6&&lt<3.2})+bun(lt,t,{x,hops:every(0,1.6,.4),h:22,d:.4}),
+  pops:pop('Hop, hop!',330,165,100,PINK,lt,.3,-3),cap:caption('Hello, Bunny!',lt,1.6)};});
+// 4: is it your sled, Bunny?
+S.push((lt,t)=>({z:1.3,cx:900,cy:420,w:meadow(lt,t)+sledOn(hy,SX)+lulu(lt,t,{x:LX,flip:true,wing:lt>.4&&lt<2.4?35:undefined})+bun(lt,t,{x:BX,eye:lt>1.6?1.1:undefined}),
+  top:qmarks(lt,560,300),pops:'',cap:caption('Is it your sled, Bunny?',lt,.3)}));
+// 5: no, not mine (Bunny shakes her ears)
+S.push((lt,t)=>({z:1.5,cx:980,cy:410,w:meadow(lt,t)+sledOn(hy,SX)+lulu(lt,t,{x:LX,flip:true})+bun(lt,t,{x:BX,turn:lt>.4&&lt<2.6?18*Math.sin((lt-.4)*7):0}),
+  pops:pop('No!',300,165,110,PINK,lt,.5,-3),cap:caption('No, it is not mine.',lt,.3)}));
+// 6: Squirrel scampers in
+const QX=1205;
+S.push((lt,t)=>{const x=lerp(1400,QX,eout(prog(lt,0,1.4)));
+  return {w:meadow(lt,t)+sledOn(hy,SX)+lulu(lt,t,{x:LX,flip:true})+bun(lt,t,{x:BX})+squ(lt,t,{x,flip:true,hops:lt<1.4?every(0,1.4,.35):[],h:20,step:lt<1.4?lt*14:0}),
+  pops:pop('Hello, Squirrel!',560,165,88,BROWN,lt,1.2,-3),cap:caption('Is it yours, Squirrel?',lt,1.6)};});
+// 7: Squirrel hops on the sled: it is too big for him; he hops back
+function arc(lt,a,b,x0,y0,x1,y1,h){const u=prog(lt,a,b);return [lerp(x0,x1,u),lerp(y0,y1,u)-Math.sin(Math.PI*u)*h];}
+S.push((lt,t)=>{let q;
+  if(lt<.4)q=[QX,GY];else if(lt<1.1)q=arc(lt,.4,1.1,QX,GY,SX,GY-52,110);else if(lt<2.9)q=[SX,GY-52];else q=arc(lt,2.9,3.6,SX,GY-52,QX,GY,110);
+  return {z:1.3,cx:900,cy:420,w:meadow(lt,t)+sledOn(hy,SX)+lulu(lt,t,{x:LX,flip:true})+bun(lt,t,{x:BX})+squ(lt,t,{x:q[0],y:q[1],flip:lt<2.9?true:true,noShade:q[1]<GY-2}),
+  pops:pop('Hop!',300,165,104,BROWN,lt,.6,-3),cap:caption('It is too big for me!',lt,1.2)};});
+// 8: Fox comes over the hill and trots down
+const FX=560;
+S.push((lt,t)=>{const x=lerp(-120,FX,eout(prog(lt,0,2)));
+  return {w:meadow(lt,t)+fx(lt,t,{x,y:hy(x),hops:lt<2?every(0,2,.4):[],h:14})+sledOn(hy,SX)+lulu(lt,t,{x:LX,flip:true,wave:lt>2&&lt<3.4})+bun(lt,t,{x:BX})+squ(lt,t,{x:QX,flip:true}),
+  pops:pop('Hello, Fox!',880,165,96,FOXC,lt,1.8,3),cap:caption('Is it yours, Fox?',lt,2)};});
+// 9: Fox: not mine, sorry!
+S.push((lt,t)=>({z:1.4,cx:640,cy:420,w:meadow(lt,t)+fx(lt,t,{x:FX,tilt:lt>.4?8*Math.sin((lt-.4)*5):0})+sledOn(hy,SX)+lulu(lt,t,{x:LX,flip:true}),
+  pops:pop('Hmm...',300,165,100,FOXC,lt,.4,-3),cap:caption('Not mine, sorry!',lt,.6)}));
+// 10: everyone thinks: whose sled can it be?
+S.push((lt,t)=>({z:1.15,cx:800,cy:400,w:meadow(lt,t)+fx(lt,t,{x:FX,tilt:6})+sledOn(hy,SX)+lulu(lt,t,{x:LX,flip:true,eye:.9})+bun(lt,t,{x:BX,ear:-8})+squ(lt,t,{x:QX,flip:true,tail:.2}),
+  top:qmarks(lt,700,260),pops:'',cap:caption('Whose sled can it be?',lt,.3)}));
+// 11: surprise: Bird flies in, lands on the sled: look, a track in the snow!
+S.push((lt,t)=>{const u=eio(prog(lt,.1,1.6));
+  return {w:meadow(lt,t)+fx(lt,t,{x:FX})+sledOn(hy,SX)+lulu(lt,t,{x:LX,flip:true,eye:lt>1.6&&lt<2.6?1.2:undefined})+bun(lt,t,{x:BX})+squ(lt,t,{x:QX,flip:true})+
+    brd(lt,t,{x:lerp(1400,SX-40,u),y:lerp(90,GY-60,u)-Math.sin(Math.PI*u)*40,fly:lt<1.6,flip:true,hops:[2.2,2.7],noShade:true}),
+  top:twinkle(470,hy(470)-14,1,prog(lt,2,2.4)*(.6+.4*Math.sin(t*6)),PURPLE),
+  pops:pop('Tweet!',300,165,104,BLUE,lt,1.7,-3),cap:caption('Look! A track in the snow!',lt,1.8)};});
+// 12: the camera follows the track up the hill
+S.push((lt,t)=>{const u=eio(prog(lt,.4,3.4)), x=lerp(640,250,u);
+  return {z:1.35,cx:lerp(760,474,u),cy:lerp(400,350,u),w:meadow(lt,t)+fx(lt,t,{x:FX})+sledOn(hy,SX)+lulu(lt,t,{x:LX,flip:true})+brd(lt,t,{x:SX-40,y:GY-60,flip:true,noShade:true}),
+  top:twinkle(x,hy(x)-14,1,prog(lt,.2,.5)*(.6+.4*Math.sin(t*6)),PURPLE),pops:'',cap:caption('It goes up the hill!',lt,.3)};});
+// the pulling line: Lulu holds the rope, the sled (flipped, front to the left) is 180 behind her
+const ropeHand=(x,f)=>[x+8,f(x)-70];
+// 13: let's take it back up! Lulu takes the rope (Fox steps aside, Bird flies to the tree)
+S.push((lt,t)=>{const lx=lerp(LX,580,eio(prog(lt,.3,2))), fxx=lerp(FX,980,eio(prog(lt,.3,2))), flip=lt>2.2;
+  const rope=lt>2.4?{ropeTo:ropeHand(580,hy)}:{};
+  return {w:meadow(lt,t)+bun(lt,t,{x:BX})+squ(lt,t,{x:QX,flip:true})+sledOn(hy,flip?760:SX,Object.assign({flip},rope))+
+    fx(lt,t,{x:fxx,hops:lt>.3&&lt<2?every(.3,2,.45):[],h:10})+lulu(lt,t,{x:lx,y:hy(lx),flip:true,hops:lt<2?every(.3,2,.45):[],h:10,d:.4})+
+    brd(lt,t,{x:lerp(SX-40,1150,eio(prog(lt,.2,1.8))),y:lerp(GY-60,296,eio(prog(lt,.2,1.8)))-Math.sin(Math.PI*prog(lt,.2,1.8))*60,fly:lt<1.8,noShade:true}),
+  pops:pop('Up the hill!',300,165,96,PURPLE,lt,2.4,-3),cap:caption("Let's take it back up!",lt,.4)};});
+// watchers on the meadow while Lulu tries (Fox, Bunny, Squirrel, Bird in the tree)
+const watch=(lt,t,o={})=>(o.noFox?'':fx(lt,t,{x:980,hops:o.hops}))+(o.noBun?'':bun(lt,t,{x:BX+20,hops:o.hops}))+squ(lt,t,{x:QX,flip:true,hops:o.hops})+brd(lt,t,{x:1150,y:296,noShade:true,flip:true});
+// 14: try 1: Lulu pulls... slower and slower
+S.push((lt,t)=>{const lx=lerp(580,380,eout(prog(lt,.3,2.8))), sx=lx+180;
+  return {w:meadow(lt,t)+watch(lt,t)+sledOn(hy,sx,{flip:true,ropeTo:ropeHand(lx,hy)})+lulu(lt,t,{x:lx,y:hy(lx),flip:true,rot:-14,wing:40,hops:lt<2.8?every(.3,2.8,.55):[],h:6,d:.5,sy:lt>2.8?1-.03*Math.sin(lt*14):1}),
+  pops:pop('Pull!',1000,165,110,ORANGE,lt,.6,3),cap:caption('Pull, pull...',lt,.3)};});
+// 15: whoops! the rope slips and the sled slides back down; Lulu sits down in the snow
+S.push((lt,t)=>{const u=eio(prog(lt,.3,1.6)), sx=lerp(560,800,u);
+  return {w:meadow(lt,t)+watch(lt,t,{hops:lt>1.8&&lt<2.4?[1.9]:[]})+sledOn(hy,sx,{flip:true})+lulu(lt,t,{x:380,y:hy(380),flip:true,sy:lt>.4?.88:1,eye:lt>.4?1.2:undefined,wing:lt>.4?30:undefined}),
+  top:puff(lt,.4,380,hy(380)),pops:pop('Whoops!',1000,165,104,ORANGE,lt,.5,3),cap:caption('Whoops! It slides back down.',lt,.5)};});
+// 16: try 2: Lulu pulls and Bunny pushes
+S.push((lt,t)=>{const d=260*eout(prog(lt,.3,3)), lx=600-d, sx=780-d, bx=930-d;
+  return {w:meadow(lt,t)+watch(lt,t,{noBun:true})+sledOn(hy,sx,{flip:true,ropeTo:ropeHand(lx,hy)})+bun(lt,t,{x:bx,y:hy(bx),rot:-12,hops:lt<3?every(.3,3,.5):[],h:6,d:.45})+
+    lulu(lt,t,{x:lx,y:hy(lx),flip:true,rot:-14,wing:40,hops:lt<3?every(.3,3,.5):[],h:6,d:.45}),
+  pops:pop('Push!',1000,165,110,PINK,lt,.6,3),cap:caption('Bunny pushes too!',lt,.3)};});
+// 17: it slides back again: boing! Bunny hops over it; Lulu sits in the snow
+S.push((lt,t)=>{const u=eio(prog(lt,.3,1.4)), sx=lerp(520,800,u);
+  return {z:1.2,cx:560,cy:380,w:meadow(lt,t)+watch(lt,t,{noBun:true})+sledOn(hy,sx,{flip:true})+lulu(lt,t,{x:340,y:hy(340),flip:true,sy:lt>.3?.88:1,eye:lt>.3?1.2:undefined})+
+    bun(lt,t,{x:lerp(670,700,prog(lt,.3,1.2)),y:lerp(hy(670),hy(700),prog(lt,.3,1.2)),hops:[.3],h:130,d:.9,eye:lt>.3&&lt<2?1.2:undefined}),
+  top:puff(lt,.4,340,hy(340)),pops:pop('Boing!',1010,165,104,PINK,lt,.5,3),cap:caption('The hill is so steep!',lt,1.4)};});
+// the big pull: Fox, Squirrel and Lulu on the rope, the sled, Bunny pushing. L = Lulu's x
+const LINE=L=>({f:L-280,q:L-150,l:L,s:L+180,b:L+330});
+function pullLine(lt,t,f,L,o={}){
+  const p=LINE(L), lean=o.pull?-12:0, hp=o.hops||[];
+  const hand=(x,dy)=>[x+8,f(x)-dy];
+  const pts=[hand(p.l,70),hand(p.q,40),hand(p.f,60)];
+  let rope='';if(o.pull){let d=`M${pts[0][0]},${pts[0][1]}`;for(let k=1;k<3;k++)d+=` Q${((pts[k-1][0]+pts[k][0])/2).toFixed(1)},${(Math.max(pts[k-1][1],pts[k][1])+12).toFixed(1)} ${pts[k][0].toFixed(1)},${pts[k][1].toFixed(1)}`;
+    rope=`<path d="${d}" stroke="#F2C14E" stroke-width="6" fill="none" stroke-linecap="round"/>`;}
+  return sledOn(f,p.s,{flip:true,ropeTo:hand(p.l,70)})+bun(lt,t,{x:p.b,y:f(p.b),rot:lean,hops:hp,h:6,d:.45})+
+    fx(lt,t,{x:p.f,y:f(p.f),rot:lean,hops:hp,h:6,d:.45})+squ(lt,t,{x:p.q,y:f(p.q),flip:true,rot:lean,hops:hp,h:6,d:.45})+
+    lulu(lt,t,{x:p.l,y:f(p.l),flip:true,rot:o.pull?-14:0,wing:o.pull?40:undefined,hops:hp,h:6,d:.45})+rope;
+}
+// 18: Fox: let's all pull together! (everyone lines up)
+S.push((lt,t)=>{const u=eout(prog(lt,.2,1.6)), L=lerp(800,640,u);
+  return {w:meadow(lt,t)+pullLine(lt,t,hy,L,{pull:lt>1.6})+brd(lt,t,{x:1150,y:296,noShade:true,flip:true,hops:[2.2]}),
+  pops:pop('Together!',1000,165,100,TEAL,lt,1.8,3),cap:caption("Let's all pull together!",lt,.3)};});
+// 19: one, two, three... pull! up they go
+S.push((lt,t)=>{const L=640-420*eio(prog(lt,2.1,3.95));
+  return {w:meadow(lt,t)+pullLine(lt,t,hy,L,{pull:true,hops:lt>2.1?every(2.1,3.9,.45):[]})+brd(lt,t,{x:1150,y:296,noShade:true,flip:true,hops:[.6,1.3,2]}),
+  pops:pop('1',820,165,110,PINK,lt,.4,3)+pop('2',940,165,110,ORANGE,lt,1.1,3)+pop('3',1060,165,110,TEAL,lt,1.8,3),cap:caption('One, two, three... pull!',lt,.2)};});
+// 20: on the hilltop: they come up over the edge: we did it! (little Hedgehog is busy by his snowman)
+const TL=720;   // Lulu's x on the hilltop
+S.push((lt,t)=>{const L=lerp(TL+520,TL,eout(prog(lt,0,2.2)));
+  return {place:'top',w:hilltop(lt,t)+hh(lt,t,{x:310,flip:true,rot:lt>.5?4*Math.sin(lt*6):0})+pullLine(lt,t,ty,L,{pull:lt<2.2,hops:lt>2.4?[2.5]:(lt<2.2?every(0,2.2,.45):[])})+
+    brd(lt,t,{x:lerp(1400,LINE(TL).s+40,eout(prog(lt,.3,2.2))),y:lerp(120,GY-62,eout(prog(lt,.3,2.2))),fly:lt<2.2,flip:true,noShade:true}),
+  pops:pop('Hooray!',360,165,100,GREEN,lt,2.4,-3),cap:caption('We did it!',lt,2.4)};});
+const TOPPOS=LINE(TL), HX=TOPPOS.s-20;
+// everyone standing on the hilltop (after the pull), sled at TOPPOS.s
+const crowd=(lt,t,o={})=>sledOn(ty,TOPPOS.s,{flip:true})+bun(lt,t,{x:TOPPOS.b,hops:o.hops,eye:o.eye})+fx(lt,t,{x:TOPPOS.f,hops:o.hops,eye:o.eye})+squ(lt,t,{x:TOPPOS.q,flip:true,hops:o.hops,eye:o.eye})+
+  lulu(lt,t,{x:TOPPOS.l,flip:true,hops:o.hops,h:16,eye:o.eye})+brd(lt,t,{x:TOPPOS.s+75,y:GY-62,noShade:true,flip:true,hops:o.hops});
+// 21: who is that? Hedgehog turns round
+S.push((lt,t)=>({place:'top',z:1.3,cx:500,cy:400,w:hilltop(lt,t)+hh(lt,t,{x:310,flip:lt<1.4,eye:lt>1.6?1.2:undefined,hops:[1.4]})+crowd(lt,t,{eye:lt>.4?1.1:undefined}),
+  top:qmarks(lt,520,280),pops:pop('Oh!',1100,165,110,PURPLE,lt,.4,3),cap:caption('Who is that?',lt,.3)}));
+// 22: My sled! Hedgehog runs to his sled
+S.push((lt,t)=>{const u=eio(prog(lt,.4,1.6)), x=lerp(310,HX,u), y=lerp(GY,GY-52,u)-Math.sin(Math.PI*u)*150;
+  return {place:'top',w:hilltop(lt,t)+hearts(lt,1.8,HX-60,GY-170)+crowd(lt,t,{hops:lt>2.2?[2.3]:[]})+hh(lt,t,{x,y,flip:lt>1.6,s:lerp(.8,.66,u),noShade:lt>.4,hops:lt>1.6?[2]:[],h:16,d:.3}),
+  pops:pop('My sled!',360,165,104,HEDGE,lt,.4,-3),cap:caption('It is my sled!',lt,.4)};});
+// 23: a soft picture: Hedgehog got off to make a snowman, and the sled slid away down the hill
+const DREAM=`<rect width="1280" height="720" fill="none" stroke="#FFF8E7" stroke-width="70" opacity=".8"/><rect x="35" y="35" width="1210" height="650" rx="40" fill="none" stroke="#E5D9FF" stroke-width="10"/>`;
+S.push((lt,t)=>{const hx=lerp(820,330,eio(prog(lt,.2,1.6))), u=prog(lt,1.6,3.6), sx=lerp(880,1500,u*u);
+  return {place:'top',w:hilltop(lt,t)+sledOn(ty,sx)+hh(lt,t,{x:lt<.2?820:hx,flip:lt>.2&&lt<2.2,hops:lt<1.6?every(.2,1.6,.3):[],h:10,d:.3,eye:lt>2.4?1.2:undefined}),
+  top:DREAM,pops:pop('Oh no!',1000,165,104,HEDGE,lt,2.6,3),cap:caption('I got off... and it slid away!',lt,.4)};});
+// 24: thank you, friends!
+S.push((lt,t)=>({place:'top',z:1.25,cx:620,cy:400,w:hilltop(lt,t)+hearts(lt,.6,HX-50,GY-150)+crowd(lt,t,{hops:lt>1.8?[1.9]:[]})+hh(lt,t,{x:HX,y:GY-52,s:.66,flip:true,noShade:true,hops:[.4,1],h:16,d:.35}),
+  pops:'',cap:caption('Thank you, friends!',lt,.3)}));
+// 25: an idea: let's take turns!
+S.push((lt,t)=>({place:'top',w:hilltop(lt,t)+crowd(lt,t,{hops:lt>1.8?[2,2.6]:[]})+hh(lt,t,{x:HX,y:GY-52,s:.66,flip:true,noShade:true,hops:[.6],h:20}),
+  top:burst(lt,.5,HX,GY-160,24,.7),pops:pop('Yay!',300,165,110,GOLD,lt,1.9,-3,NAVY),cap:caption("Let's take turns!",lt,.4)}));
+// riders on the sled (local coords: feet at -52, sled faces right)
+const rideLH=(lt,t)=>lulu(lt,t,{x:-62,y:-50,s:.72,noShade:true,wing:-10})+hh(lt,t,{x:52,y:-50,s:.66,noShade:true});
+const rideBQ=(lt,t)=>bun(lt,t,{x:-45,y:-50,s:.7,noShade:true,ear:-10})+squ(lt,t,{x:40,y:-50,s:.48,noShade:true,tail:.3});
+const rideFB=(lt,t)=>fx(lt,t,{x:-10,y:-50,s:.62,noShade:true})+brd(lt,t,{x:-10,y:-200,s:.34,noShade:true});
+// a gentle ride from the hilltop down to x1
+const rideX=(lt,x1)=>lerp(300,x1,ss(prog(lt,.4,3.7)));
+// 26: ride 1: Hedgehog and Lulu
+S.push((lt,t)=>{const x=rideX(lt,820);
+  return {w:meadow(lt,t)+fx(lt,t,{x:55,y:300})+squ(lt,t,{x:140,y:300,hops:[1.3]})+bun(lt,t,{x:215,y:300,hops:[1,1.6]})+sledOn(hy,x,{riders:rideLH(lt,t)}),
+  pops:pop('Whee!',1000,165,110,PINK,lt,1.2,3),cap:caption('Hold on tight!',lt,.3)};});
+// 27: close-up at the bottom: what fun!
+S.push((lt,t)=>({z:1.5,cx:840,cy:420,w:meadow(lt,t)+sledOn(hy,820,{riders:rideLH(lt,t)}),top:puff(lt,.1,940,GY),
+  pops:pop('Hee hee!',300,165,100,PURPLE,lt,.6,-3),cap:caption('What fun!',lt,.3)}));
+// 28: ride 2: Bunny and Squirrel (Lulu and Hedgehog cheer at the bottom)
+S.push((lt,t)=>{const x=rideX(lt,700);
+  return {w:meadow(lt,t)+fx(lt,t,{x:50,y:300,hops:[2]})+sledOn(hy,x,{riders:rideBQ(lt,t)})+lulu(lt,t,{x:960,flip:true,hops:[2.6,3.2],h:16})+hh(lt,t,{x:1100,flip:true,hops:[2.8,3.3]}),
+  pops:pop('Whee!',300,165,110,TEAL,lt,2.2,-3),cap:caption('Now Bunny and Squirrel!',lt,.3)};});
+// 29: ride 3: Fox, with Bird on his head
+S.push((lt,t)=>{const x=rideX(lt,640);
+  return {w:meadow(lt,t)+sledOn(hy,x,{riders:rideFB(lt,t)})+bun(lt,t,{x:820,hops:[2.6]})+squ(lt,t,{x:925,flip:true,hops:[2.9]})+lulu(lt,t,{x:1055,flip:true,hops:[2.7],h:16})+hh(lt,t,{x:1180,flip:true}),
+  pops:pop('Tweet!',300,165,104,BLUE,lt,1.4,-3),cap:caption('Now Fox! And Bird too!',lt,.3)};});
+// 30: sunset: everyone sits together by the sled
+const SITX=720;
+const together=(lt,t,o={})=>sledOn(hy,SITX,{riders:hh(lt,t,{x:20,y:-50,s:.66,noShade:true,yawn:o.yawn}),flip:false})+
+  (o.noFriends?'':fx(lt,t,{x:470})+squ(lt,t,{x:570})+brd(lt,t,{x:SITX-60,y:GY-62,noShade:true}))+bun(lt,t,{x:1040,eye:o.eye})+lulu(lt,t,{x:920,flip:true,wave:o.wave,eye:o.eye});
+S.push((lt,t)=>({n:lerp(.25,.42,prog(lt,0,4)),sun:true,w:meadow(lt,t,{n:.25})+together(lt,t),pops:'',cap:caption('The sun goes down.',lt,.3)}));
+// 31: bye-bye Fox, Squirrel and Bird
+S.push((lt,t)=>{const u=prog(lt,.8,3.8);
+  return {n:lerp(.45,.55,prog(lt,0,4)),w:meadow(lt,t,{n:.45})+together(lt,t,{noFriends:true,wave:lt>.5&&lt<3.2})+
+    fx(lt,t,{x:lerp(470,-160,u),y:hy(lerp(470,-160,u)),hops:lt>.8?every(.8,3.8,.45):[],h:12})+squ(lt,t,{x:lerp(570,-120,u),y:hy(lerp(570,-120,u)),flip:true,hops:lt>.8?every(.8,3.8,.38):[],h:14})+
+    brd(lt,t,{x:lerp(SITX-60,-120,u),y:lerp(GY-62,100,eout(u)),fly:lt>.8,flip:true,noShade:true}),
+  pops:'',cap:caption('Bye-bye, friends!',lt,.3)};});
+// 32: Hedgehog pulls his sled home up the hill (night begins)
+S.push((lt,t)=>{const hx=lerp(SITX-170,-260,prog(lt,.6,3.9)), sxx=hx+170;
+  const hop=(x,f)=>[x+30,f(x)-30];
+  return {n:lerp(.58,.66,prog(lt,0,4)),moon:true,w:meadow(lt,t,{n:.58})+sledOn(hy,sxx,{flip:true,ropeTo:hop(hx,hy)})+hh(lt,t,{x:hx,y:hy(hx),flip:true,hops:lt>.6?every(.6,3.9,.35):[],h:6,d:.3})+
+    bun(lt,t,{x:1040})+lulu(lt,t,{x:920,flip:true,wave:lt>.3&&lt<3}),
+  pops:'',cap:caption('Good night, Hedgehog!',lt,.3)};});
+// 33: Bunny hops home
+S.push((lt,t)=>{const x=lerp(1040,1420,prog(lt,.8,3.4));
+  return {n:lerp(.68,.76,prog(lt,0,4)),moon:true,w:meadow(lt,t,{n:.68})+bun(lt,t,{x,hops:lt>.8?every(.8,3.4,.42):[],h:16,d:.4})+lulu(lt,t,{x:920,flip:true,wave:lt>.4&&lt<3.2}),
+  pops:'',cap:caption('Good night, Bunny!',lt,.3)};});
+// 34-36: Lulu snug under her blanket
+const SLX=960;
+function bed(lt,t,asleep,u=1,n=.8){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return meadow(lt,t,{n})+lulu(lt,t,{x:SLX,flip:true,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+cosyBlanket(SLX,GY+20,200,52,u,'#B9A7FF','#FFFFFF');
+}
+S.push((lt,t)=>({n:lerp(.78,.84,prog(lt,0,4)),moon:true,w:bed(lt,t,false,eio(prog(lt,.4,2.2))),pops:'',cap:caption("It was Hedgehog's sled!",lt,.3)}));
+S.push((lt,t)=>({n:lerp(.85,.9,prog(lt,0,4)),moon:true,z:1.15,cx:900,cy:400,w:bed(lt,t,lt>2.2),top:lt>2.4?zzz(lt,SLX+10,GY-262,2.6):'',pops:'',cap:caption('What a happy day.',lt,.3)}));
+S.push((lt,t)=>({n:.95,moon:true,z:1.25,cx:860,cy:400,w:bed(lt,t,true),top:zzz(lt,SLX+10,GY-262,.4),pops:pop('The End',480,160,112,GOLD,lt,1,-3,NAVY),cap:caption('Good night, friends.',lt,.3)}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  const o={noFlowers:true,noSun:!r.sun,noClouds:true,noMoon:!r.moon};
+  const world0=bg(t,n,r.place==='top'?treeline(n):'',o)+snowHills(1,n)+r.w+nightTint(n)+(r.top||'');
+  svg.innerHTML=cam(world0,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  const t=0;
+  let s=bg(0,0,'',{noFlowers:true,noSun:true})+snowHills(1,0)+meadow(1,0,{trackTo:430});
+  s+=sledOn(hy,430,{riders:rideLH(1,0)});
+  s+=bun(0,0,{x:930,eye:1.15,hops:[]})+lulu(0,0,{x:1070,flip:true,eye:1.2,wing:30});
+  s+=label(LULU+' and the',640,92,78,PINK,-2);
+  s+=label('Little Sled',640,186,100,RED,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
