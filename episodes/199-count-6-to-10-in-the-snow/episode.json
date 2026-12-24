@@ -1,0 +1,136 @@
+{
+  "number": 199,
+  "slug": "count-6-to-10-in-the-snow",
+  "format": "learning",
+  "ages": "3-6",
+  "title": "Count with Lulu in the Snow: 6 to 10 | Counting for Kids",
+  "description": "Count from 6 to 10 with Lulu the little duck in the snow!\n6 mittens, 7 pine cones, 8 snowballs, 9 birds and 10 snowflakes. Count out loud together as each one appears.\nA short, gentle counting video for children aged 3 to 6.",
+  "duration": 55.5,
+  "seed": 199,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 0.3,
+      "type": "sparkle"
+    },
+    {
+      "t": 5.5,
+      "type": "pop"
+    },
+    {
+      "t": 7.9,
+      "type": "pop"
+    },
+    {
+      "t": 8.5,
+      "type": "pop"
+    },
+    {
+      "t": 9.2,
+      "type": "ding"
+    },
+    {
+      "t": 13.0,
+      "type": "pop"
+    },
+    {
+      "t": 15.4,
+      "type": "pop"
+    },
+    {
+      "t": 16.6,
+      "type": "pop"
+    },
+    {
+      "t": 17.3,
+      "type": "ding"
+    },
+    {
+      "t": 21.1,
+      "type": "pop"
+    },
+    {
+      "t": 23.5,
+      "type": "pop"
+    },
+    {
+      "t": 25.3,
+      "type": "pop"
+    },
+    {
+      "t": 26.0,
+      "type": "ding"
+    },
+    {
+      "t": 29.8,
+      "type": "pop"
+    },
+    {
+      "t": 32.2,
+      "type": "pop"
+    },
+    {
+      "t": 34.6,
+      "type": "pop"
+    },
+    {
+      "t": 35.3,
+      "type": "ding"
+    },
+    {
+      "t": 39.1,
+      "type": "pop"
+    },
+    {
+      "t": 41.5,
+      "type": "pop"
+    },
+    {
+      "t": 44.5,
+      "type": "pop"
+    },
+    {
+      "t": 45.2,
+      "type": "ding"
+    },
+    {
+      "t": 51.4,
+      "type": "sparkle"
+    },
+    {
+      "t": 51.8,
+      "type": "boing_high"
+    },
+    {
+      "t": 52.9,
+      "type": "boing_high"
+    },
+    {
+      "t": 54.0,
+      "type": "boing_high"
+    }
+  ],
+  "check_times": [
+    2.5,
+    6.5,
+    9.85,
+    11.6,
+    14.0,
+    17.95,
+    19.7,
+    22.1,
+    26.65,
+    28.4,
+    30.8,
+    35.95,
+    37.7,
+    40.1,
+    45.85,
+    47.6,
+    49.5,
+    51.0,
+    52.1,
+    54.2,
+    55.0
+  ]
+}

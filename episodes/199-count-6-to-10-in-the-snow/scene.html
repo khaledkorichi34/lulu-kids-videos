@@ -1,0 +1,122 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 199 - Count 6 to 10 in the Snow with Lulu.  Title, one scene per number, finale.
+   6 mittens, 7 pine cones, 8 snowballs, 9 birds, 10 snowflakes.
+   The things stand in two rows, five in the back row and the rest in the front row (like a ten frame),
+   with a number badge over each. Counting scenes: no sun, clouds, flowers, trees or falling snow. */
+const T0=.9, STEP=.6;
+const tcOf=N=>T0+(N-1)*STEP+1.0;
+const SC=[0,4.5];
+for(let N=6;N<=10;N++)SC.push(+(SC[SC.length-1]+tcOf(N)+2.6).toFixed(2));
+SC.push(+(SC[SC.length-1]+7.5).toFixed(2));
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const COL=['#FF5D8F','#FF9F1C','#19B8A6','#7B5CFF','#3FA9F5'];
+const NAMES=['6 mittens','7 pine cones','8 snowballs','9 birds','10 snowflakes'];
+const XS=[440,620,800,980,1160], R1=395, R2=575;
+const MIT=['#FF5D8F','#FF9F1C','#19B8A6','#7B5CFF','#3FA9F5','#E63946'];
+const BIRD_COL=[['#2979E8','#1B5FC4','#CFE6FF'],['#E63946','#B82835','#FFD6D9'],['#19B8A6','#12897B','#CFF5EF']];
+
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0+.1,t0+.4);if(u<=0)return '';
+  const n=String(k+1);
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="27" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="${n.length>1?30:36}" fill="${NAVY}">${n}</text></g>`;
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<9;k++){const q=lt-(t0+k*.4);if(q>0){const y=610-q*120,x=110+k*132+25*Math.sin(q*2+k),o=clamp((y-50)/140)*clamp(q*3)*.9;
+    if(y>40)s+=heart(x,y,1+(k%3)*.25,['#FF5D8F','#FF9F1C','#FFFFFF'][k%3],o);}}
+  return s;
+}
+function snowfall(t,o=1){
+  let s='';
+  for(let k=0;k<18;k++){const sp=28+(k%4)*7, y=((k*83+t*sp)%560)-30, x=(k*151+40)%1280+18*Math.sin(t*.8+k);
+    const near=y>40&&y<290?.15:1;
+    s+=snowflake(x,y,.5+(k%3)*.18,t*20+k*30,o*.9*near);}
+  return s;
+}
+// flat snowy ground: a far snow bank (back row stands on it) and the near snow (front row)
+const ground=()=>`<path d="M0,345 Q320,300 640,328 T1280,318 L1280,720 L0,720Z" fill="#D5E6F5"/><path d="M0,470 Q400,440 760,462 T1280,452 L1280,720 L0,720Z" fill="#E6F0FA"/>`;
+// a big, clear snowflake (same as episode 181)
+function bigFlake(x,y,s,rot,op=1){
+  let d='';for(let k=0;k<6;k++){const a=k*Math.PI/3,c=Math.cos(a),sn=Math.sin(a);
+    const P=(r,q)=>`${(c*r-sn*q).toFixed(1)},${(sn*r+c*q).toFixed(1)}`;
+    d+=`M0,0 L${P(48,0)} M${P(20,-11)} L${P(30,0)} L${P(20,11)} M${P(32,-9)} L${P(41,0)} L${P(32,9)} `;}
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})" opacity="${op}"><path d="${d}" stroke="#7FC1EE" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle r="9" fill="#fff" stroke="#7FC1EE" stroke-width="3"/></g>`;
+}
+const snowShadow=(x,y,w,lift=0)=>`<ellipse cx="${x}" cy="${y}" rx="${w*Math.max(.3,1-lift/300)}" ry="${w*.18}" fill="#9FB4C8" opacity="${.35*Math.max(.3,1-lift/300)}"/>`;
+function lulu(x,y,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return snowShadow(x,y+2,56*s/.95,-j.y)+place(x,y+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0}),{s,sx:j.sx,sy:j.sy});
+}
+// one counting thing number k (0-based) of kind N, standing with its feet at (x,y), grown g, jump j
+function thing(N,k,x,y,t,lt,g,j){
+  if(N===6)return snowShadow(x,y+2,52*g)+place(x,y+j.y,mitten(0,0,1,MIT[k],k%2===1),{s:.62*g,sx:j.sx,sy:j.sy,rot:(k%2?4:-4)*Math.sin(t*1.5+k)});
+  if(N===7)return snowShadow(x,y+2,40*g)+place(x,y+j.y,pineCone(0,0,1),{s:1.2*g,sx:j.sx,sy:j.sy});
+  if(N===8)return snowShadow(x,y+2,44*g)+`<g transform="translate(${x},${y+j.y}) scale(${g*j.sx},${g*j.sy})"><circle cx="5" cy="-44" r="50" fill="#A9C3DC"/>${snowball(0,0,48,(k%2?1:-1)*Math.sin(lt*2+k)*10)}</g>`;
+  if(N===9){const c=BIRD_COL[k%3];
+    return snowShadow(x,y+2,44*g,-j.y)+place(x,y+j.y,bird({eye:blink(t,k*.6),wing:-14*Math.abs(Math.sin(t*3+k)),col:c[0],dark:c[1],belly:c[2]}),{s:.56*g,sx:j.sx,sy:j.sy});}
+  return bigFlake(x,y-55+6*Math.sin(t*2+k)+j.y*.5,1.0*g,lt*15+k*20,1);
+}
+const thingTop={6:112,7:106,8:100,9:106,10:112};
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',sky='';
+  const o={noSun:true,noFlowers:true,noClouds:true};
+  if(i===0){
+    sky=snowfall(t);
+    props=pineTree(110,470,.75)+pineTree(1180,465,.8);
+    chars=lulu(640,520,lt,t,[1.6,2.6],30,1.1,true);
+    chars+=place(430,520,mitten(0,0,1,'#FF5D8F'),{s:.55})+place(850,520,pineCone(0,0,1),{s:1.1})+`<g transform="translate(980,520)"><circle cx="5" cy="-40" r="46" fill="#A9C3DC"/>${snowball(0,0,44)}</g>`;
+    pops=pop('Count 6 to 10',640,128,90,NAVY,lt,.3)+pop('in the Snow',640,250,104,'#3FA9F5',lt,.7,-3);
+    for(let k=0;k<5;k++)pops+=pop(String(k+6),380+k*130,676,92,COL[k],lt,1.5+k*.3,(k%2?4:-4));
+  }else if(i<=5){
+    const N=i+5, col=COL[i-1], tc=tcOf(N);
+    const grow=k=>lt>T0+k*STEP?back(prog(lt,T0+k*STEP,T0+k*STEP+.35)):0;
+    chars=lulu(190,R2,lt,t,[tc+.2],12,.85,lt>tc);
+    pops=pop(String(N),195,300,N>9?240:290,col,lt,.3,-4);
+    for(let k=0;k<N;k++){
+      const tk=T0+k*STEP, g=grow(k);
+      if(g<=0)continue;
+      const j=jumps(lt,[tc+.2+k*.06],.55,N===10?10:16);
+      const x=XS[k%5], y=k<5?R1:R2;
+      const s=thing(N,k,x,y,t,lt,g,j);
+      if(N===10)props+=s; else chars+=s;
+      pops+=badge(x,y-thingTop[N]-34,k,col,lt,tk);
+    }
+    cap=caption(NAMES[i-1],lt,tc-.2);
+  }else{
+    sky=snowfall(t,.8);
+    props=hearts(lt,3.4)+pineTree(110,470,.75)+pineTree(1180,465,.8);
+    chars=place(1000,525,snowman({eye:blink(t,.4),arm:.5+.5*Math.sin(lt*4)}),{s:.75});
+    chars+=snowShadow(820,527,56)+place(820,525,penguin({eye:blink(t,.8),flap:Math.sin(lt*6)}),{s:.8});
+    chars+=lulu(380,525,lt,t,[3.8,4.9,6.0],30,1.0,true);
+    const X=[180,400,620,840,1080];
+    for(let k=0;k<5;k++)pops+=pop(String(k+6),X[k],205,150,COL[k],lt,.4+k*.5,(k%2?5:-5));
+    cap=lt>=3.4?caption('Great counting!',lt,3.4):caption('6, 7, 8, 9, 10!',lt,.6);
+  }
+  svg.innerHTML=bg(t,0,'',o)+ground()+sky+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=`<defs>${skyGrad('g','#4DB9FF','#DDF5FF')}${CLIP}</defs><rect width="1280" height="720" fill="url(#g)"/>`;
+  [[60,60],[180,170],[90,300],[1100,190],[1210,90],[1180,330],[260,40],[1020,40]].forEach(([x,y],k)=>{s+=snowflake(x,y,.6+(k%3)*.2,k*25,.95);});
+  s+=`<path d="M0,500 Q300,430 640,480 T1280,470 L1280,720 L0,720Z" fill="#EAF3FA"/>`;
+  s+=`<path d="M0,580 Q380,530 760,565 T1280,550 L1280,720 L0,720Z" fill="#FFFFFF"/>`;
+  s+=place(140,640,mitten(0,0,1,'#FF5D8F'),{s:.7,rot:-6})+place(250,650,mitten(0,0,1,'#3FA9F5',true),{s:.7,rot:6});
+  s+=`<g transform="translate(1150,660)"><circle cx="6" cy="-55" r="63" fill="#A9C3DC"/>${snowball(0,0,60)}</g>`+place(1040,655,pineCone(0,0,1),{s:1.3});
+  s+=snowShadow(640,664,100)+place(640,660,duck({wing:22}),{s:1.5});
+  s+=label('6',430,300,190,COL[0],-6)+label('to',640,270,80,NAVY)+label('10',850,300,190,COL[4],4);
+  s+=label('Count with '+LULU,640,110,76,NAVY);
+  s+=label('In the Snow',1040,470,60,'#fff',0,'#3FA9F5',.14);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
