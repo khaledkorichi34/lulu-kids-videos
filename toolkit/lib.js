@@ -3226,3 +3226,34 @@ function mouseHole(x,y,s=1){
   return `<g transform="translate(${x},${y}) scale(${s})"><path d="M-44,0 L-44,-34 Q-44,-74 0,-74 Q44,-74 44,-34 L44,0 Z" fill="#C98E5A"/>
   <path d="M-36,0 L-36,-32 Q-36,-64 0,-64 Q36,-64 36,-32 L36,0 Z" fill="#4A3328"/></g>`;
 }
+
+/* ---------- sheep (episode 200) ---------- */
+// sheep({eye, asleep, wool, ear}): grown-up woolly sheep facing right, origin at its feet (about 215 tall and
+// 250 wide; drawn like lamb() but bigger, with a longer face and darker legs). wool = 0..1 how thick the fleece
+// is (1 full and fluffy, 0 just cut short: a slim cream body shows). ear = ear flick in degrees.
+// The eye is at about (+100,-165) and the top of the head at about (+100,-210).
+function sheep(o={}){
+  const e=o.eye==null?1:o.eye, w=clamp(o.wool==null?1:o.wool), er=o.ear||0;
+  const W='#FFFFFF', S='#EFE9E1', SH='#F1E4CF', FC='#EBCFB6', LG='#5E4C55';
+  const puff=[[-50,-70,24],[-26,-92,26],[4,-98,26],[32,-88,24],[48,-64,22],[30,-40,24],[0,-36,26],[-30,-40,24],[-56,-48,20],[-4,-66,34]];
+  const k=.3+.7*w;
+  let fl=`<ellipse cx="-4" cy="-66" rx="${lerp(56,40,1-w).toFixed(1)}" ry="${lerp(34,28,1-w).toFixed(1)}" fill="${SH}"/>`;
+  const pw=mix(SH,W,clamp(w*1.6)), ps=mix(SH,S,clamp(w*1.6));
+  puff.forEach(([x,y,r])=>{fl+=`<circle cx="${x}" cy="${y}" r="${((r+3)*k).toFixed(1)}" fill="${ps}"/>`;});
+  puff.forEach(([x,y,r])=>{fl+=`<circle cx="${x}" cy="${y-2}" r="${(r*k).toFixed(1)}" fill="${pw}"/>`;});
+  const eye=o.asleep
+    ?`<path d="M64,-118 Q71,-112 78,-118" stroke="#3a2a1a" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    :`<g transform="translate(71,-119) scale(1,${e})"><circle r="6" fill="#2b1d12"/><circle cx="2.2" cy="-2.3" r="2.2" fill="#fff"/></g>`;
+  return `<g transform="scale(1.4)">
+  <rect x="-40" y="-44" width="11" height="44" rx="5.5" fill="${LG}"/><rect x="-18" y="-44" width="11" height="44" rx="5.5" fill="${LG}"/>
+  <rect x="14" y="-44" width="11" height="44" rx="5.5" fill="${LG}"/><rect x="34" y="-44" width="11" height="44" rx="5.5" fill="${LG}"/>
+  <circle cx="${(-62-10*w).toFixed(1)}" cy="-74" r="${(8+4*w).toFixed(1)}" fill="${w>.5?W:SH}"/>
+  ${fl}
+  <g transform="rotate(${-er} 44 -114)"><ellipse cx="32" cy="-112" rx="22" ry="9" fill="${FC}" transform="rotate(30 32 -112)"/><ellipse cx="32" cy="-112" rx="13" ry="4.5" fill="#FFB3C7" transform="rotate(30 32 -112)"/></g>
+  <ellipse cx="72" cy="-106" rx="28" ry="36" fill="${FC}" transform="rotate(-18 72 -106)"/>
+  <circle cx="58" cy="-138" r="12" fill="${W}"/><circle cx="72" cy="-143" r="12" fill="${W}"/><circle cx="85" cy="-136" r="10" fill="${W}"/>
+  ${eye}
+  <ellipse cx="94" cy="-88" rx="5" ry="3.5" fill="#B87A7A"/>
+  <path d="M82,-78 Q88,-73 94,-79" stroke="#9a6a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="64" cy="-98" r="7" fill="#FF9AA2" opacity=".75"/></g>`;
+}

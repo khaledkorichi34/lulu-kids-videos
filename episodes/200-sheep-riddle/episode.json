@@ -1,0 +1,137 @@
+{
+  "number": 200,
+  "slug": "sheep-riddle",
+  "format": "curious",
+  "ages": "6-10",
+  "title": "Who Am I? A Woolly Farm Riddle with Lulu | Riddle for Kids",
+  "description": "Lulu the little duck has a new riddle for you!\nRead three clues and guess who hides behind the bush.\nThen meet a little lamb, see a whole flock and find out what wool is for.\nA gentle riddle video for children aged 6 to 10.",
+  "duration": 66,
+  "seed": 200,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 0.3,
+      "type": "sparkle"
+    },
+    {
+      "t": 2.3,
+      "type": "boing_high"
+    },
+    {
+      "t": 5.8,
+      "type": "ding"
+    },
+    {
+      "t": 7.9,
+      "type": "pop"
+    },
+    {
+      "t": 12.3,
+      "type": "ding"
+    },
+    {
+      "t": 14.4,
+      "type": "pop"
+    },
+    {
+      "t": 18.8,
+      "type": "ding"
+    },
+    {
+      "t": 21.0,
+      "type": "boing_low"
+    },
+    {
+      "t": 21.8,
+      "type": "pop"
+    },
+    {
+      "t": 25.3,
+      "type": "pop"
+    },
+    {
+      "t": 25.9,
+      "type": "pop"
+    },
+    {
+      "t": 26.5,
+      "type": "pop"
+    },
+    {
+      "t": 30.8,
+      "type": "boing_low"
+    },
+    {
+      "t": 33.1,
+      "type": "sparkle"
+    },
+    {
+      "t": 37.8,
+      "type": "ding"
+    },
+    {
+      "t": 39.0,
+      "type": "pop"
+    },
+    {
+      "t": 43.1,
+      "type": "pop"
+    },
+    {
+      "t": 45.3,
+      "type": "ding"
+    },
+    {
+      "t": 51.4,
+      "type": "pop"
+    },
+    {
+      "t": 52.8,
+      "type": "ding"
+    },
+    {
+      "t": 57.1,
+      "type": "sparkle"
+    },
+    {
+      "t": 57.9,
+      "type": "pop"
+    },
+    {
+      "t": 60.4,
+      "type": "pop"
+    },
+    {
+      "t": 61.0,
+      "type": "boing_high"
+    },
+    {
+      "t": 61.8,
+      "type": "boing_high"
+    }
+  ],
+  "check_times": [
+    2.6,
+    3.5,
+    8.5,
+    15.0,
+    21.5,
+    22.5,
+    27.0,
+    31.4,
+    32.0,
+    33.5,
+    36.0,
+    39.0,
+    42.0,
+    43.5,
+    46.5,
+    48.0,
+    50.5,
+    52.0,
+    55.0,
+    58.5,
+    61.2,
+    63.0
+  ]
+}
