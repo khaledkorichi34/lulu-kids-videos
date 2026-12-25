@@ -1,0 +1,295 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 204 - Lulu and the Little Bell (long evening story, about 2.5 minutes, a snowy farm and the snowy woods).
+   Hook: jingle! a little gold bell hops out of the snow and rolls to Lulu's feet. "Whose little bell is this?"
+   Is it Bunny's? No, I have no bell. Cow's? Her bell is big: clang! (big bells ring low, small bells ring high).
+   Hen's? No bells for hens! Surprise: Bird heard a little meow. They follow the meow and little paw prints into the woods:
+   Pip the kitten pops out of a snow drift: "I lost my bell!" It fell off her collar when she jumped in the snow.
+   Click! Back on the collar. Jingle! Hide-and-seek by the barn: the jingle tells where Pip is. Found you!
+   Jingle and clang. Whose bell was it? Pip's! Sunset, bye-bye; Lulu and Pip sleep under a blanket, one soft jingle. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', BROWN='#A65D2A', RED='#E63946', BELL='#FFC928', HENC='#B5651D';
+const GY=520;
+const LX=900;   // Lulu's usual spot (faces left)
+const BX=1070;  // Bunny
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#7F93B0" opacity=".28"/>`;
+// a bell lying / standing on the ground at x (s = size)
+const groundBell=(x,s=.5,rot=0)=>bell(x,GY-106*s,s,rot);
+// Lulu in her pink woolly hat. o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave, rot, noShade, hold (bell swing)}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.hold!=null?18:(o.wing!=null?o.wing:-25+6*Math.sin(lt*3)));
+  const fl=o.flip?-1:1;
+  const held=o.hold!=null?bell(o.x+fl*84*s,y+j.y-94*s,.42*s,o.hold):'';
+  return (o.noShade?'':shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2))+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep})+woollyHat(42,-138,.62,PINK),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.rot||0})+held;
+}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return (o.noShade?'':shade(o.x,48*s/.9*(1-clamp(-j.y/260)*.5),y+2))+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.rot||0});
+}
+function brd(lt,t,o){
+  const s=o.s||.45, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||16);
+  const wing=o.fly?-30+34*Math.sin(lt*22):0;
+  const sh=(o.noShade||y<GY-4)?'':shade(o.x,36,y+2);
+  return sh+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.4),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+// Pip the kitten with her red collar (bell = true: the little bell hangs on it; swing = bell swing in degrees)
+function pip(lt,t,o){
+  const s=o.s||.7, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.45,o.h||20);
+  const tilt=o.tilt||0;
+  const collar=`<path d="M-34,-80 Q0,-64 34,-80" stroke="${RED}" stroke-width="9" fill="none" stroke-linecap="round"/>`+
+    (o.bell?bell(0,-74,.3,o.swing||0):'');
+  return (o.noShade?'':shade(o.x,44*s/.7*(1-clamp(-j.y/260)*.5),y+2))+
+    place(o.x,y+j.y,kitten({eye:o.eye!=null?o.eye:blink(t,1.1),tail:o.tail!=null?o.tail:Math.sin(t*2.6),asleep:o.asleep,tilt})+collar,{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.rot||0});
+}
+// Cow with her big bell on a strap (faces right). o = {x, nod, swing, step, s}
+function cw(lt,t,o){
+  const s=o.s||.9, y=o.y!=null?o.y:GY;
+  const bl=`<path d="M46,-146 Q62,-112 84,-124" stroke="#8B5A2B" stroke-width="9" fill="none" stroke-linecap="round"/>`+bell(66,-122,.5,o.swing||0,'#E9B23A');
+  return shade(o.x,110*s,y+2)+place(o.x,y,cow({eye:o.eye!=null?o.eye:blink(t,2),step:o.step||0,tail:Math.sin(t*1.8),nod:o.nod||0,v:1,asleep:o.asleep})+bl,{s,flip:o.flip});
+}
+function hn(lt,t,o){
+  const s=o.s||.7, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||14);
+  return shade(o.x,60*s/.7,y+2)+place(o.x,y+j.y,hen({eye:o.eye!=null?o.eye:blink(t,.3),wing:o.wing||0,peck:o.peck||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+function ck(lt,t,o){
+  const s=o.s||.6, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.35,o.h||14);
+  return place(o.x,y+j.y,chick({eye:blink(t,.8),peep:o.peep||0,flap:o.flap||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function burst(lt,t0,x,y,r=40,sc=1){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=(r+60*eout(u))*sc; s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,(1-.5*u)*sc,1-u);}
+  return s;
+}
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+// music notes rising from (x,y) starting at t0, for dur seconds
+function notes(lt,t0,x,y,col=GOLD,dur=3){let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.45;if(q>0&&q<1.8&&lt-t0<dur+1.8){const u=q/1.8;
+  s+=musicNote(x+k*26-30+14*Math.sin(q*5+k),y-80*u,.7,[col,PINK,TEAL,PURPLE][k],Math.sin(Math.PI*u));}}return s;}
+function puff(lt,t0,x,y){const q=lt-t0;if(q<0||q>1.2)return '';const u=q/1.2;let s='';
+  for(let k=0;k<6;k++){const a=Math.PI*(1+k/5), d=20+60*eout(u);s+=`<circle cx="${(x+Math.cos(a)*d).toFixed(1)}" cy="${(y+Math.sin(a)*d*.5).toFixed(1)}" r="${(12-6*u).toFixed(1)}" fill="#fff" opacity="${(1-u).toFixed(2)}"/>`;}return s;}
+// a little cat paw print pressed in the snow (centred at x,y)
+function paw(x,y,s=1,o=1,n=0){const c=mix('#9DB6D2','#8290BE',n);
+  return `<g transform="translate(${x},${y}) scale(${s})" fill="${c}" opacity="${o.toFixed(2)}"><ellipse cx="0" cy="3" rx="11" ry="6"/><ellipse cx="-12" cy="-6" rx="4.5" ry="3"/><ellipse cx="-4" cy="-9" rx="4.5" ry="3"/><ellipse cx="4" cy="-9" rx="4.5" ry="3"/><ellipse cx="12" cy="-6" rx="4.5" ry="3"/></g>`;}
+// a trail of paw prints from x0 to x1 (prints appear up to xVis)
+function pawTrail(x0,x1,n=0,xVis=null){let s='';const st=x1>x0?54:-54;let k=0;
+  for(let x=x0;st>0?x<=x1:x>=x1;x+=st,k++){if(xVis!=null&&(st>0?x>xVis:x<xVis))break;s+=paw(x,GY+18+(k%2?12:0),1.25,1,n);}return s;}
+
+/* ---------- the two places ---------- */
+// the snowy farm: red barn on the left, a little fence, the big winter tree on the right
+const BARN=180;
+function farm(lt,t,o={}){
+  const n=o.n||0;
+  return barn(BARN,GY,.82,o.glow||0)+winterTree(1210,GY,.7,1);
+}
+// the snowy woods: pine trees, a big snow drift
+const DRIFT=720;
+function woods(lt,t,o={}){
+  return pineTree(110,GY,1)+pineTree(300,GY+10,.78)+pineTree(1180,GY,.95)+(o.behind||'')+snowDrift(DRIFT,GY+6,.78)+(o.front||'');
+}
+
+/* ---------- scenes ---------- */
+const S=[];
+// 0: hook: jingle! a little gold bell hops out of the snow and rolls to Lulu's feet
+S.push((lt,t)=>{
+  let bx=640, by=GY, rot=0;
+  if(lt<1.2){const u=prog(lt,.3,1.2); by=GY-Math.sin(Math.PI*u)*150; bx=lerp(520,600,u); rot=u*360;}
+  else {const u=eout(prog(lt,1.2,2.4)); bx=lerp(600,LX-120,u); rot=Math.sin(lt*14)*20*(1-u);}
+  return {w:farm(lt,t)+puff(lt,.3,520,GY)+bell(bx,by-53,.5,rot)+lulu(lt,t,{x:LX,flip:true,hops:[1.4],h:26,eye:lt>1.2?1.2:undefined,wing:lt>1.4?30:undefined}),
+  top:notes(lt,.4,bx,by-80,GOLD,1.6),pops:pop('Jingle!',330,165,104,ORANGE,lt,.4,-3),cap:caption('Whose little bell is this?',lt,1.3)};});
+// 1: title: Lulu picks the bell up
+S.push((lt,t)=>({w:farm(lt,t)+(lt<1.4?groundBell(LX-120):'')+lulu(lt,t,{x:LX,flip:true,hold:lt>=1.4?6*Math.sin(lt*5):undefined,hops:[1.4],h:10}),
+  pops:pop(LULU+' and the',640,92,74,PINK,lt,.2,-2)+pop('Little Bell',640,180,96,'#E9A100',lt,.6,-2),cap:caption('A little gold bell!',lt,1.4)}));
+// 2: close-up: Lulu shakes it: jingle, jingle!
+S.push((lt,t)=>({z:1.7,cx:820,cy:380,w:farm(lt,t)+lulu(lt,t,{x:LX,flip:true,hold:24*Math.sin(lt*12)*clamp(lt-.3),eye:lt>1.6?.15:undefined}),
+  top:notes(lt,.4,LX-80,GY-230,GOLD,3),pops:pop('Jingle, jingle!',400,150,92,ORANGE,lt,.5,-3),cap:caption('It goes jingle, jingle!',lt,.6)}));
+// 3: Bunny hops in
+S.push((lt,t)=>{const x=lerp(1380,BX,eout(prog(lt,0,1.6)));
+  return {w:farm(lt,t)+lulu(lt,t,{x:LX,flip:true,hold:4*Math.sin(lt*4)})+bun(lt,t,{x,hops:every(0,1.6,.4),h:22,d:.4}),
+  pops:pop('Hop, hop!',380,165,100,PINK,lt,.3,-3),cap:caption('Hello, Bunny!',lt,1.6)};});
+// 4: is it your bell, Bunny?
+S.push((lt,t)=>({z:1.3,cx:920,cy:420,w:farm(lt,t)+lulu(lt,t,{x:LX,flip:true,hold:10*Math.sin(lt*6)})+bun(lt,t,{x:BX,eye:lt>1.6?1.1:undefined}),
+  top:qmarks(lt,700,250),pops:'',cap:caption('Is it your bell, Bunny?',lt,.3)}));
+// 5: no, I have no bell (Bunny shakes her head)
+S.push((lt,t)=>({z:1.5,cx:980,cy:410,w:farm(lt,t)+lulu(lt,t,{x:LX,flip:true,hold:0})+bun(lt,t,{x:BX,turn:lt>.4&&lt<2.6?18*Math.sin((lt-.4)*7):0}),
+  pops:pop('No!',800,165,110,PINK,lt,.5,-3),cap:caption('No, I have no bell.',lt,.3)}));
+// 6: Cow walks out of the barn: let's ask Cow!
+const CX=470;
+S.push((lt,t)=>{const u=eout(prog(lt,.2,2.6)), x=lerp(BARN,CX,u);
+  return {w:farm(lt,t,{})+cw(lt,t,{x,step:lt<2.6?lt*7:0,swing:lt<2.6?12*Math.sin(lt*7):0})+lulu(lt,t,{x:LX,flip:true,hold:4*Math.sin(lt*4),hops:[2.8],h:14})+bun(lt,t,{x:BX,hops:[3]}),
+  pops:pop('Moo!',300,150,100,BROWN,lt,1,-3),cap:caption("Let's ask Cow!",lt,.3)};});
+// 7: close-up of Cow: her bell is big: clang!
+S.push((lt,t)=>({z:1.7,cx:480,cy:390,w:farm(lt,t)+cw(lt,t,{x:CX,nod:lt>.6?8*Math.sin((lt-.6)*6):0,swing:lt>.6?20*Math.sin((lt-.6)*6):0})+lulu(lt,t,{x:LX,flip:true}),
+  top:notes(lt,.8,CX+150,GY-100,'#E9B23A',2.4),pops:pop('Clang!',980,165,110,BROWN,lt,.7,3),cap:caption('My bell is big. Clang!',lt,.4)}));
+// 8: picture card: big bells ring low
+const CARD=`<rect x="140" y="60" width="1000" height="470" rx="40" fill="#FFF8E7"/><rect x="140" y="60" width="1000" height="470" rx="40" fill="none" stroke="#E5D9FF" stroke-width="10"/>`;
+S.push((lt,t)=>{const sw=lt>.6?18*Math.sin((lt-.6)*3.2):0;
+  return {w:farm(lt,t)+cw(lt,t,{x:CX})+lulu(lt,t,{x:LX,flip:true,hold:0}),
+  top:CARD+bell(420,110,1.9,sw,'#E9B23A')+bell(860,250,.7,0)+
+    (lt>.6?`<text x="420" y="${(470+4*Math.sin(lt*3)).toFixed(1)}" text-anchor="middle" font-size="58" fill="${BROWN}">Clang...</text>`:''),
+  pops:'',cap:caption('Big bells ring low.',lt,.3)};});
+// 9: picture card: small bells ring high
+S.push((lt,t)=>{const sw=lt>.4?22*Math.sin((lt-.4)*12):0;
+  return {w:farm(lt,t)+cw(lt,t,{x:CX})+lulu(lt,t,{x:LX,flip:true,hold:0}),
+  top:CARD+bell(420,110,1.9,0,'#E9B23A')+bell(860,250,.7,sw)+notes(lt,.5,860,300,ORANGE,3)+
+    (lt>.5?`<text x="860" y="${(470+4*Math.sin(lt*9)).toFixed(1)}" text-anchor="middle" font-size="58" fill="${ORANGE}">Jingle!</text>`:''),
+  pops:'',cap:caption('Small bells ring high.',lt,.3)};});
+// 10: Cow: it is not mine
+S.push((lt,t)=>({z:1.3,cx:640,cy:420,w:farm(lt,t)+cw(lt,t,{x:CX,nod:lt>.4&&lt<2.8?6*Math.sin((lt-.4)*8):0})+lulu(lt,t,{x:LX,flip:true,hold:0})+bun(lt,t,{x:BX}),
+  pops:pop('Hmm...',330,165,100,BROWN,lt,1.6,-3),cap:caption('This little bell is not mine.',lt,.3)}));
+// 11: Hen and Chick come along the fence
+const HX=700, KX=600;
+S.push((lt,t)=>{const u=eout(prog(lt,0,2));
+  return {w:farm(lt,t)+cw(lt,t,{x:CX-90})+hn(lt,t,{x:lerp(-120,HX,u)+(lt<2?0:0),hops:lt<2?every(0,2,.4):[],h:8,flip:false})+ck(lt,t,{x:lerp(-220,KX,u),hops:lt<2?every(.1,2,.3):[],h:10})+
+    lulu(lt,t,{x:LX,flip:true,hold:6*Math.sin(lt*5)})+bun(lt,t,{x:BX}),
+  pops:pop('Cluck!',330,150,100,HENC,lt,1.8,-3),cap:caption('Is it yours, Hen?',lt,2)};});
+// 12: Hen: no bells for hens! Chick peeps
+S.push((lt,t)=>({z:1.5,cx:680,cy:410,w:farm(lt,t)+cw(lt,t,{x:CX-90})+hn(lt,t,{x:HX,wing:lt>.4&&lt<2.4?30*Math.abs(Math.sin(lt*6)):0})+ck(lt,t,{x:KX,hops:[1.8,2.4],peep:lt>1.8&&lt<2.8?1:0})+lulu(lt,t,{x:LX,flip:true,hold:0}),
+  pops:pop('Peep!',420,165,100,ORANGE,lt,1.9,-3),cap:caption('Not mine! No bells for hens!',lt,.3)}));
+// 13: everyone thinks: whose bell can it be?
+S.push((lt,t)=>({w:farm(lt,t)+cw(lt,t,{x:CX-90,nod:5})+hn(lt,t,{x:HX})+ck(lt,t,{x:KX})+lulu(lt,t,{x:LX,flip:true,hold:3*Math.sin(lt*3),eye:.9})+bun(lt,t,{x:BX,ear:-8}),
+  top:qmarks(lt,760,240),pops:'',cap:caption('Whose bell can it be?',lt,.3)}));
+// 14: surprise: Bird flies in and lands on the fence post: I heard a little meow!
+S.push((lt,t)=>{const u=eio(prog(lt,.1,1.6));
+  return {w:farm(lt,t)+cw(lt,t,{x:CX-90})+hn(lt,t,{x:HX})+ck(lt,t,{x:KX})+lulu(lt,t,{x:LX,flip:true,hold:0,eye:lt>1.6&&lt<2.6?1.2:undefined})+bun(lt,t,{x:BX})+
+    brd(lt,t,{x:lerp(1400,1150,u),y:lerp(80,GY-190,u)-Math.sin(Math.PI*u)*40,fly:lt<1.6,flip:true,hops:[2.2,2.7],noShade:true}),
+  top:lt>1.6&&lt<1.9?'':'',pops:pop('Tweet!',330,150,100,BLUE,lt,1.7,-3),cap:caption('I heard a little meow!',lt,1.8)};});
+// world for the Bird perch: a soft snowy cloud-free spot above Bunny: Bird stays in the air
+// 15: everyone listens: meow... meow... (from the right, the woods)
+S.push((lt,t)=>{let m='';for(let k=0;k<2;k++){const q=lt-.6-k*1.5;if(q>0&&q<2){const u=q/2;
+    m+=`<text x="${(1200-160*u).toFixed(1)}" y="${(225-20*k).toFixed(1)}" text-anchor="middle" font-size="${46+10*k}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">meow...</text>`;}}
+  return {z:1.25,cx:880,cy:400,w:farm(lt,t)+cw(lt,t,{x:CX-90})+hn(lt,t,{x:HX})+ck(lt,t,{x:KX})+lulu(lt,t,{x:LX,flip:false,hold:0,eye:.95})+bun(lt,t,{x:BX,ear:10})+brd(lt,t,{x:1150,y:GY-190,flip:true,noShade:true}),
+  top:m,pops:pop('Shh!',360,165,100,TEAL,lt,.2,-3),cap:caption('Listen! Meow... meow...',lt,.4)};});
+// 16: let's follow the meow! Lulu, Bunny and Bird go right
+S.push((lt,t)=>{const u=prog(lt,.5,3.8), lx=lerp(LX,1500,u), bx=lerp(BX,1660,u);
+  return {w:farm(lt,t)+cw(lt,t,{x:CX-90})+hn(lt,t,{x:HX})+ck(lt,t,{x:KX})+lulu(lt,t,{x:lx,hold:6*Math.sin(lt*8),hops:lt>.5?every(.5,3.8,.42):[],h:12,d:.4})+bun(lt,t,{x:bx,hops:lt>.5?every(.6,3.8,.4):[],h:18,d:.4})+
+    brd(lt,t,{x:lerp(1150,1500,u),y:lerp(GY-190,200,u),fly:lt>.5,noShade:true}),
+  pops:'',cap:caption("Let's follow the meow!",lt,.3)};});
+// 17: the woods: little paw prints in the snow
+S.push((lt,t)=>{const u=prog(lt,0,3), lx=lerp(-120,420,eout(u));
+  return {w:woods(lt,t,{front:pawTrail(470,DRIFT-150,0)})+lulu(lt,t,{x:lx,hold:4*Math.sin(lt*6),hops:lt<3?every(0,3,.42):[],h:12,d:.4})+bun(lt,t,{x:lx-170,hops:lt<3?every(.1,3,.4):[],h:18,d:.4})+
+    brd(lt,t,{x:lerp(-80,300,eout(u)),y:lerp(160,GY-340,eout(u)),fly:lt<3,noShade:true}),
+  top:twinkle(DRIFT-150,GY+10,1.2,prog(lt,1.2,1.6)*(.6+.4*Math.sin(t*6)),PURPLE),pops:pop('Look!',1000,165,104,PURPLE,lt,1.4,3),cap:caption('Little paw prints!',lt,1.4)};});
+// 18: close-up: the prints go to the snow drift... it wiggles!
+S.push((lt,t)=>{const wig=lt>1?3*Math.sin(lt*30)*clamp((lt-1)*2)*clamp((3.4-lt)*2):0;
+  return {z:1.5,cx:680,cy:400,w:pineTree(110,GY,1)+pineTree(300,GY+10,.78)+pineTree(1180,GY,.95)+`<g transform="translate(${wig.toFixed(1)},0)">${snowDrift(DRIFT,GY+6,.78)}</g>`+pawTrail(470,DRIFT-150,0)+
+    lulu(lt,t,{x:420,hold:0,eye:lt>1.2?1.2:undefined})+bun(lt,t,{x:250}),
+  top:puff(lt,1.4,DRIFT,GY-150),pops:pop('Wiggle!',1000,165,100,TEAL,lt,1.2,3),cap:caption('The snow drift wiggles!',lt,1.2)};});
+// 19: Pip pops out of the snow drift: meow!
+const PX=DRIFT-20;
+S.push((lt,t)=>{const u=back(prog(lt,.3,1.1)), py=lerp(GY+120,GY-150,clamp(u,0,1.2));
+  const pipG=lt>.3?pip(lt,t,{x:PX,y:py,noShade:true,eye:lt>1.2?1.15:undefined}):'';
+  return {w:pineTree(110,GY,1)+pineTree(300,GY+10,.78)+pineTree(1180,GY,.95)+pipG+snowDrift(DRIFT,GY+6,.78)+pawTrail(470,DRIFT-150,0)+
+    lulu(lt,t,{x:420,hold:0,hops:[1],h:24,eye:lt>.6?1.2:undefined})+bun(lt,t,{x:250,hops:[1.1]})+brd(lt,t,{x:300,y:GY-340,noShade:true}),
+  top:puff(lt,.3,PX,GY-160),pops:pop('Meow!',1000,165,110,ORANGE,lt,.6,3),cap:caption('It is Pip!',lt,1.3)};});
+// 20: Pip hops down: I lost my bell! (no bell on her collar, a little sad)
+const PG=600;
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.2)), x=lerp(PX,PG,u), y=lerp(GY-150,GY,u)-Math.sin(Math.PI*u)*60;
+  return {z:1.4,cx:520,cy:400,w:woods(lt,t,{front:pawTrail(470,DRIFT-150,0)})+lulu(lt,t,{x:420,hold:0})+bun(lt,t,{x:250})+pip(lt,t,{x,y,noShade:lt<1.2,tilt:lt>1.4?-10:0,eye:lt>1.4?.8:undefined,tail:lt>1.4?-.3:undefined}),
+  pops:'',cap:caption('I lost my bell!',lt,1.2)};});
+// 21: Lulu holds out the bell: is this your bell? (it sparkles)
+S.push((lt,t)=>({z:1.5,cx:520,cy:400,w:woods(lt,t)+bun(lt,t,{x:250})+lulu(lt,t,{x:420,hold:10*Math.sin(lt*5),wing:30})+pip(lt,t,{x:PG,tilt:lt>1.6?10:-10,eye:lt>1.6?1.15:.8}),
+  top:twinkle(500,GY-190,1.2,(.6+.4*Math.sin(t*6))*prog(lt,.4,.8))+twinkle(530,GY-120,.8,(.6+.4*Math.sin(t*6+2))*prog(lt,.6,1)),pops:'',cap:caption('Is this your bell, Pip?',lt,.3)}));
+// 22: My bell! Pip hops with joy
+S.push((lt,t)=>({w:woods(lt,t)+hearts(lt,.6,PG-60,GY-200)+bun(lt,t,{x:250,hops:[1.6]})+lulu(lt,t,{x:420,hold:6*Math.sin(lt*6)})+pip(lt,t,{x:PG,hops:[.4,1.1,1.8],h:40,d:.5})+brd(lt,t,{x:300,y:GY-340,noShade:true,hops:[1.2]}),
+  pops:pop('My bell!',1000,165,104,ORANGE,lt,.4,3),cap:caption('Yes! It is my bell!',lt,.4)}));
+// 23: a soft picture: Pip jumped in the snow and the bell fell off
+const DREAM=`<rect width="1280" height="720" fill="none" stroke="#FFF8E7" stroke-width="70" opacity=".8"/><rect x="35" y="35" width="1210" height="650" rx="40" fill="none" stroke="#E5D9FF" stroke-width="10"/>`;
+S.push((lt,t)=>{const j=prog(lt,.4,1.4), px=lerp(760,560,j), py=GY-Math.sin(Math.PI*j)*170;
+  // the bell flies off at the top of the jump (lt 0.9) and lands in the snow at x 420
+  let bl='';if(lt<.9)bl='';else{const v=prog(lt,.9,1.8);bl=bell(lerp(660,420,v),lerp(GY-260,GY-53,v)-Math.sin(Math.PI*v)*80,.5,v*400);}
+  if(lt>1.8)bl=lt<2.3?bell(420,GY-53+20*prog(lt,1.8,2.3),.5,0):'';
+  return {w:farm(lt,t)+pip(lt,t,{x:px,y:py,bell:lt<.9,swing:20*Math.sin(lt*10),noShade:py<GY-2})+shade(px,40)+bl+snowDrift(420,GY+40,.4),
+  top:DREAM+puff(lt,2,420,GY-20)+puff(lt,1.45,560,GY),pops:pop('Plop!',1000,165,104,PURPLE,lt,2,3),cap:caption('I jumped... and it fell off!',lt,.3)};});
+// 24: click! Lulu puts the bell back on Pip's collar
+S.push((lt,t)=>({z:1.7,cx:520,cy:400,w:woods(lt,t)+lulu(lt,t,{x:lerp(420,470,eio(prog(lt,.2,1))),hold:lt<1.4?0:undefined,wing:lt>=1.4?-10:undefined})+pip(lt,t,{x:PG,bell:lt>=1.4,swing:lt>1.4?14*Math.sin((lt-1.4)*10)*Math.exp(-(lt-1.4)):0,eye:lt>1.6?1.1:undefined}),
+  top:burst(lt,1.4,PG,GY-80,20,.6),pops:pop('Click!',1000,165,110,TEAL,lt,1.4,3),cap:caption('Back on your collar!',lt,1.5)}));
+// 25: Pip hops: jingle, jingle! thank you!
+S.push((lt,t)=>({w:woods(lt,t)+hearts(lt,.8,PG-60,GY-210)+bun(lt,t,{x:250,hops:[1.4,2]})+lulu(lt,t,{x:440,hops:[2.6],h:16})+pip(lt,t,{x:PG,bell:true,swing:28*Math.sin(lt*12),hops:every(.3,3.4,.6),h:34,d:.5})+brd(lt,t,{x:300,y:GY-340,noShade:true,hops:[1.6]}),
+  top:notes(lt,.4,PG,GY-170,ORANGE,3),pops:pop('Jingle!',1000,165,110,ORANGE,lt,.4,3),cap:caption('Thank you, Lulu!',lt,1)}));
+// 26: back at the farm: let's play hide-and-seek!
+S.push((lt,t)=>{const u=eout(prog(lt,0,2));
+  return {w:farm(lt,t)+lulu(lt,t,{x:lerp(1420,LX,u),flip:true,hops:lt<2?every(0,2,.42):[],h:12})+bun(lt,t,{x:lerp(1600,BX,u),hops:lt<2?every(0,2,.4):[],h:18})+
+    pip(lt,t,{x:lerp(1300,800,u),bell:true,swing:lt<2?20*Math.sin(lt*12):0,hops:lt<2?every(0,2,.4):[2.6],h:20}),
+  pops:pop('Yay!',330,150,104,GOLD,lt,2.4,-3,NAVY),cap:caption("Let's play hide-and-seek!",lt,.5)};});
+// 27: Lulu covers her eyes and counts; Pip tiptoes behind the barn
+S.push((lt,t)=>{const u=eio(prog(lt,.3,3)), x=lerp(800,250,u);
+  return {w:(lt>2.6?pip(lt,t,{x,bell:true,swing:0}):'')+farm(lt,t)+(lt<=2.6?pip(lt,t,{x,bell:true,swing:10*Math.sin(lt*10),hops:every(.3,2.6,.35),h:6,d:.3}):'')+
+    lulu(lt,t,{x:LX,flip:false,eye:.1,wing:40})+bun(lt,t,{x:BX}),
+  pops:pop('1',780,165,110,PINK,lt,.4,3)+pop('2',900,165,110,ORANGE,lt,1.3,3)+pop('3',1020,165,110,TEAL,lt,2.2,3),cap:caption('One, two, three...',lt,.3)};});
+// 28: where is Pip? jingle! from behind the barn (her tail peeks out)
+S.push((lt,t)=>({w:pip(lt,t,{x:250,bell:true,tail:.6+.4*Math.sin(t*4)})+farm(lt,t)+lulu(lt,t,{x:LX,flip:true,eye:lt>1.4?1.2:undefined})+bun(lt,t,{x:BX,ear:lt>1.4?10:0}),
+  top:notes(lt,1.2,300,GY-110,ORANGE,1.6)+qmarks(lt,700,250),pops:pop('Jingle!',330,165,104,ORANGE,lt,1.2,-3),cap:caption('Where is Pip?',lt,.3)}));
+// 29: found you, Pip! (Pip pops out from behind the barn)
+S.push((lt,t)=>{const u=back(prog(lt,.3,1)), x=lerp(250,360,clamp(u,0,1.1));
+  return {z:1.3,cx:460,cy:400,w:farm(lt,t)+pip(lt,t,{x,bell:true,swing:20*Math.sin(lt*10),hops:[1.2],h:30})+lulu(lt,t,{x:LX-200,flip:true,hops:[.8],h:16}),
+  top:hearts(lt,1.4,x-60,GY-200),pops:pop('Hee hee!',1000,165,100,PURPLE,lt,1,3),cap:caption('Found you, Pip!',lt,.4)};});
+// 30: jingle and clang: everyone dances (sunset begins)
+S.push((lt,t)=>({n:lerp(.18,.3,prog(lt,0,4)),sun:true,w:farm(lt,t)+cw(lt,t,{x:CX-90,nod:6*Math.sin(lt*5),swing:16*Math.sin(lt*5)})+hn(lt,t,{x:HX,hops:[.6,1.8,3]})+ck(lt,t,{x:KX,hops:[.4,1.2,2,2.8]})+
+    pip(lt,t,{x:820,bell:true,swing:24*Math.sin(lt*12),hops:every(.3,3.8,.6),h:26})+lulu(lt,t,{x:960,flip:true,hops:every(.6,3.8,.8),h:16})+bun(lt,t,{x:BX+20,hops:every(.5,3.8,.7),h:20}),
+  top:notes(lt,.3,820,GY-170,ORANGE,3.5),pops:pop('Jingle!',360,165,96,ORANGE,lt,.4,-3)+pop('Clang!',580,240,80,BROWN,lt,1.4,3),cap:caption('What fun!',lt,.3)}));
+// 31: the answer: whose bell was it? Pip's bell!
+S.push((lt,t)=>({n:lerp(.3,.4,prog(lt,0,4)),sun:true,z:1.4,cx:820,cy:410,w:farm(lt,t)+pip(lt,t,{x:820,bell:true,swing:8*Math.sin(lt*6)})+lulu(lt,t,{x:960,flip:true}),
+  top:twinkle(820,GY-74*.7-24,1,(.6+.4*Math.sin(t*6))*prog(lt,.8,1.2)),pops:'',cap:caption("Whose bell was it? Pip's bell!",lt,.3)}));
+// 32: bye-bye: Cow and Hen go into the barn, Bird flies home
+S.push((lt,t)=>{const u=prog(lt,.6,3.4);
+  return {n:lerp(.45,.58,prog(lt,0,4)),moon:true,w:farm(lt,t,{glow:prog(lt,2.4,3.6)})+cw(lt,t,{x:lerp(CX-90,BARN,u),flip:true,step:u>0&&u<1?lt*7:0})+hn(lt,t,{x:lerp(HX,BARN+40,u),flip:true,hops:u>0&&u<1?every(.6,3.4,.4):[],h:8})+ck(lt,t,{x:lerp(KX,BARN+20,u),flip:true,hops:u>0&&u<1?every(.6,3.4,.3):[],h:8})+
+    pip(lt,t,{x:820,bell:true})+lulu(lt,t,{x:960,flip:true,wave:lt>.4&&lt<3})+bun(lt,t,{x:BX+20})+
+    brd(lt,t,{x:lerp(1150,1420,u),y:lerp(GY-190,90,eout(u)),fly:true,noShade:true}),
+  pops:'',cap:caption('Bye-bye, friends!',lt,.3)};});
+// 33: Bunny hops home
+S.push((lt,t)=>{const x=lerp(BX+20,1420,prog(lt,.8,3.4));
+  return {n:lerp(.62,.7,prog(lt,0,4)),moon:true,w:farm(lt,t,{glow:1})+bun(lt,t,{x,hops:lt>.8?every(.8,3.4,.42):[],h:16,d:.4})+pip(lt,t,{x:820,bell:true})+lulu(lt,t,{x:960,flip:true,wave:lt>.4&&lt<3.2}),
+  pops:'',cap:caption('Good night, Bunny!',lt,.3)};});
+// 34: Pip yawns: she is sleepy
+S.push((lt,t)=>({n:lerp(.72,.78,prog(lt,0,4)),moon:true,z:1.3,cx:860,cy:410,w:farm(lt,t,{glow:1})+pip(lt,t,{x:820,bell:true,eye:lt>1&&lt<2.6?.15:undefined,tilt:lt>1&&lt<2.6?-8:0})+lulu(lt,t,{x:960,flip:true,eye:.8}),
+  pops:'',cap:caption('Pip is sleepy.',lt,.3)}));
+// 35-36: Lulu and Pip snug under a blanket by the barn
+function bed(lt,t,asleep,u=1,n=.8){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return farm(lt,t,{glow:1,n})+lulu(lt,t,{x:900,flip:true,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+pip(lt,t,{x:770,bell:true,asleep:true,sy:br(1),tail:.2,noShade:true})+cosyBlanket(840,GY+20,300,52,u,'#B9A7FF','#FFFFFF');
+}
+S.push((lt,t)=>({n:lerp(.8,.86,prog(lt,0,4)),moon:true,w:bed(lt,t,false,eio(prog(lt,.4,2.2))),pops:'',cap:caption('Pip snuggles in.',lt,.3)}));
+S.push((lt,t)=>({n:lerp(.87,.92,prog(lt,0,4)),moon:true,z:1.2,cx:840,cy:400,w:bed(lt,t,lt>1.6),top:notes(lt,1.8,770,GY-110,GOLD,.4)+(lt>2.4?zzz(lt,910,GY-262,2.6):''),pops:'',cap:caption('One soft jingle...',lt,.3)}));
+S.push((lt,t)=>({n:.95,moon:true,z:1.3,cx:820,cy:400,w:bed(lt,t,true),top:zzz(lt,910,GY-262,.4),pops:pop('The End',440,160,112,GOLD,lt,1,-3,NAVY),cap:caption('Good night, little bell.',lt,.3)}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  const o={noFlowers:true,noSun:!r.sun,noClouds:true,noMoon:!r.moon};
+  const world0=bg(t,n,'',o)+snowHills(1,n)+r.w+nightTint(n)+(r.top||'');
+  svg.innerHTML=cam(world0,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true,noSun:true,noClouds:true})+snowHills(1,0)+farm(1,0);
+  s+=pip(0,0,{x:700,bell:true,swing:12,tilt:-6})+lulu(0,0,{x:900,flip:true,hold:10,eye:1.15})+bun(0,0,{x:1070});
+  s+=notes(1.2,0,760,330,ORANGE,3);
+  s+=label(LULU+' and the',640,92,78,PINK,-2);
+  s+=label('Little Bell',640,186,100,'#E9A100',-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

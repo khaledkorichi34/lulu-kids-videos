@@ -4137,5 +4137,36 @@
   "tiktokPostId": 485512442,
   "published": "2026-12-25",
   "rhyme": "london"
+ },
+ {
+  "number": 204,
+  "slug": "lulu-and-the-little-bell",
+  "format": "story",
+  "ages": "3-6",
+  "title": "Lulu and the Little Bell | Bedtime Story for Kids",
+  "topic": "Long story (hook: jingle! a little gold bell hops out of the snow and rolls to Lulu's feet, whose little bell is this?): not Bunny's (I have no bell); Cow walks out of the barn, her bell is big: clang!; picture cards: big bells ring low, small bells ring high; not Cow's; Hen and Chick: no bells for hens!; surprise: Bird heard a little meow; they follow the meow to the snowy woods, little paw prints, the snow drift wiggles, Pip the kitten pops out: I lost my bell!; it fell off her collar when she jumped in the snow (picture); click, back on her collar, jingle, thank you; hide-and-seek by the barn, the jingle gives Pip away, found you!; jingle and clang dance at sunset; answer: Pip's bell; bye friends, Cow and Hen go into the barn, Bunny hops home; Lulu and Pip sleep under a blanket by the barn, one soft jingle",
+  "cast": [
+   "duck",
+   "woollyHat",
+   "bunny",
+   "cow",
+   "hen",
+   "chick",
+   "bird",
+   "kitten",
+   "bell",
+   "barn",
+   "winterTree",
+   "pineTree",
+   "snowDrift",
+   "paw prints (scene-local)",
+   "cosy blanket",
+   "moon"
+  ],
+  "videoId": "4LAudz3AcZI",
+  "tiktokPostId": 485832204,
+  "published": "2026-12-25",
+  "long": true,
+  "duration": 152
  }
 ]
