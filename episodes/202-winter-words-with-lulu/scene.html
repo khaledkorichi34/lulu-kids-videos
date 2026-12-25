@@ -1,0 +1,124 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 202 - Winter Words with Lulu (learning, first words).
+   A snowy day. Title (Lulu in her woolly hat), one scene per winter word (snowflake, snowman, snowball, sled, icicle):
+   the word pops in, the thing arrives (drifts down, pops up, rolls in, slides in, grows), a caption, it bounces,
+   Lulu hops and says a little word, then all five together. */
+const SC=[0,5,12,19,26,33,40,48], DUR=48;
+const NAVY='#2D2A6E';
+const NAME=['Snowflake','Snowman','Snowball','Sled','Icicle'];
+const COL=['#2F8FD8','#E63946','#7B5CFF','#F28C28','#19A3B8'];
+const CAP=['A snowflake falls softly.','A happy, round snowman!','A big snowball rolls by!','A sled slides on snow.','Icicles are made of ice.'];
+const SAY=['Pretty!','Hello!','Big!','Whee!','Cold!'];
+const TW=.4, TA=.6, TS=2.0, TC=2.2, TB=3.2, TY=4.4;   // word, arrive start/stop, caption, bounce, Lulu talks
+
+const sideClouds=t=>cloud(125+10*Math.sin(t*.3),96,.9,.95)+cloud(1160+12*Math.sin(t*.25+1),112,.9,.95);
+function snowfall(t){
+  let s='';
+  for(let k=0;k<14;k++){
+    const y=((t*38+k*61)%460)-20, x=(k*97+40)%1280+18*Math.sin(t*.8+k);
+    s+=snowflake(x,y,.45+(k%3)*.15,t*25+k*30,.85*clamp(1-(y-360)/80));
+  }
+  return s;
+}
+function lulu(x,lt,t,s,hopAt){
+  const j=jumps(lt,hopAt,.55,24), w=j.y<0?30*Math.abs(Math.sin(lt*10)):12+8*Math.sin(lt*3);
+  return shadow(x,522,52*s/.9,-j.y)+place(x,520+j.y,duck({eye:blink(t,0),wing:w})+woollyHat(42,-138,.62,'#FF5D8F'),{s,sx:j.sx,sy:j.sy});
+}
+function say(x,y,tx,ty,txt,lt,t0){
+  if(lt<t0)return '';
+  const g=back(prog(lt,t0,t0+.35));
+  return `<g transform="translate(${x},${y}) scale(${g}) translate(${-x},${-y})">${speech(x,y,130,62,tx,ty,txt,54,'#FF5D8F')}</g>`;
+}
+// the hero of each word scene, centred at x=800
+function hero(k,lt,t){
+  const X=800, j=jumps(lt,[TB],.55,18);
+  if(k===0){   // a big snowflake drifts down and twirls
+    const u=eout(prog(lt,TA,TS)), y=lerp(-120,360,u)+(u>=1?8*Math.sin((lt-TS)*2.2):0);
+    const x=X+40*Math.sin(Math.PI*u*1.5)*(1-u), pulse=1+.12*Math.sin(Math.PI*prog(lt,TB,TB+.5));
+    let sp='';
+    if(lt>TB)for(let m=0;m<4;m++){const a=m*Math.PI/2+.6, f=prog(lt,TB,TB+1.2);sp+=sparkle(x+Math.cos(a)*(115+40*f),y+Math.sin(a)*(115+40*f),1.3,1-f);}
+    return sp+snowflake(x,y,5*pulse,lt*28,1);
+  }
+  if(k===1){   // the snowman pops up out of the snow and waves
+    const g=back(prog(lt,TA,TA+.55)); if(g<=0)return '';
+    const arm=lt>TB?Math.max(0,Math.sin((lt-TB)*7))*clamp((TB+2.2-lt)/.4):0;
+    return shadow(X,532,120)+place(X,522,snowman({eye:blink(t,.7),arm}),{s:1.05*g,sy:1+.04*Math.sin(lt*3)});
+  }
+  if(k===2){   // the snowball rolls in from the right and bounces
+    const R=90, u=eout(prog(lt,TA,TS)), x=lerp(1500,X,u);
+    return shadow(x,532,110,-j.y*.6)+place(x,j.y,snowball(0,520,R,-(x-X)/R*57.3),{});
+  }
+  if(k===3){   // the sled slides in from the right (front first) and hops
+    const u=eout(prog(lt,TA,TS)), x=lerp(1560,X,u);
+    let tr='';
+    if(u>0)tr=`<path d="M${X+160},${528} L${Math.min(1300,x+170)},${528}" stroke="#DCE9F5" stroke-width="10" stroke-linecap="round"/>`;
+    return tr+shadow(x,532,150,-j.y*.6)+sled(x,522+j.y,1.25,{flip:true});
+  }
+  // k===4: a little snowy gate, its icicles grow and twinkle
+  const g=back(prog(lt,TA-.4,TA+.1)); if(g<=0)return '';
+  const grow=eio(prog(lt,TA+.2,TS+.4));
+  let sp='';
+  if(lt>TB)[[-80,-130],[0,-120],[80,-128]].forEach(([dx,dy],m)=>{const f=prog(lt,TB+m*.2,TB+m*.2+.9);if(f>0&&f<1)sp+=sparkle(X+dx,520+dy,1.4,Math.sin(Math.PI*f));});
+  return shadow(X,530,190)+place(X,522,icicleGate(0,0,1,grow),{s:g})+sp;
+}
+// a small copy of each thing for the "all together" scene, standing at (x,y)
+function small(k,x,y,lt){
+  if(k===0)return snowflake(x,y-80,1.9,lt*20,1);
+  if(k===1)return place(x,y,snowman({eye:1}),{s:.5});
+  if(k===2)return snowball(x,y,50,0);
+  if(k===3)return sled(x,y,.62,{flip:true,noRope:true});
+  return icicleGate(x,y,.42,1);
+}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let chars='',pops='',cap='',sky=sideClouds(t)+snowfall(t),talk='',back2='';
+  const o={noSun:true,noClouds:true,noFlowers:true};
+  if(i===0){
+    chars+=lulu(640,lt,t,1.15,[1.4,2.4,3.4]);
+    pops=pop('Winter Words',640,132,104,NAVY,lt,.3)+pop('with '+LULU,640,236,84,NAVY,lt,.7,-2);
+  }else if(i<=5){
+    const k=i-1;
+    back2=hero(k,lt,t);
+    chars+=lulu(230,lt,t,.9,[TB+.15,TY]);
+    talk=say(440,300,320,420,SAY[k],lt,TY);
+    pops=pop(NAME[k],640,165,124,COL[k],lt,TW);
+    cap=caption(CAP[k],lt,TC);
+  }else{
+    const X=[150,395,640,885,1130];
+    for(let k=0;k<5;k++){
+      const t0=.4+k*.5, g=lt>t0?back(prog(lt,t0,t0+.35)):0, j=jumps(lt,[3.4+k*.35],.5,16);
+      if(g<=0)continue;
+      chars+=(k?shadow(X[k],524,70):'')+`<g transform="translate(${X[k]},${518+j.y}) scale(${g*j.sx},${g*j.sy}) translate(${-X[k]},-518)">${small(k,X[k],518,lt)}</g>`;
+      pops+=pop(NAME[k],X[k],330,38,COL[k],lt,t0+.2);
+    }
+    pops+=pop('All together!',640,160,96,NAVY,lt,.2);
+    cap=caption('Winter words! Well done!',lt,4.6);
+  }
+  svg.innerHTML=bg(t,0,'',o)+snowHills(1)+sky+back2+chars+talk+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=`<defs>${skyGrad('g','#4DB9FF','#DDF5FF')}${CLIP}</defs><rect width="1280" height="720" fill="url(#g)"/>`;
+  s+=cloud(130,110,1.3,.95);
+  for(let k=0;k<8;k++)s+=snowflake(300+k*130,(k%2?30:58),.6,k*25,.95);
+  s+=snowflake(60,250,.7,10,.95)+snowflake(180,330,.6,40,.95)+snowflake(40,420,.6,70,.95);
+  s+=`<path d="M0,500 Q300,410 640,480 T1280,470 L1280,720 L0,720Z" fill="#EAF3FA"/>`;
+  s+=`<path d="M0,580 Q380,510 760,565 T1280,550 L1280,720 L0,720Z" fill="#FFFFFF"/>`;
+  s+=shadow(250,662,120)+place(250,658,duck({wing:22})+woollyHat(42,-138,.62,'#FF5D8F'),{s:1.8});
+  s+=shadow(1080,664,110)+place(1080,660,snowman({arm:1}),{s:1.0});
+  s+=sled(700,668,1.1,{flip:true});
+  s+=snowball(905,668,60,20);
+  s+=label('Winter Words',800,200,110,'#2F8FD8',-3);
+  s+=label('with '+LULU,800,320,84,NAVY,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

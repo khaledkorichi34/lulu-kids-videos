@@ -1,0 +1,105 @@
+{
+  "number": 202,
+  "slug": "winter-words-with-lulu",
+  "format": "learning",
+  "ages": "3-6",
+  "title": "Winter Words with Lulu | Learn First Words for Kids",
+  "description": "On a snowy day, Lulu the little duck learns five winter words: snowflake, snowman, snowball, sled and icicle.\n\nSay each word out loud as it appears.\n\nA short, gentle first-words video for children aged 3 to 6.",
+  "duration": 48,
+  "seed": 202,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 1.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 2.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 5.4,
+      "type": "pop"
+    },
+    {
+      "t": 8.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 9.4,
+      "type": "pop"
+    },
+    {
+      "t": 12.4,
+      "type": "pop"
+    },
+    {
+      "t": 15.2,
+      "type": "pop"
+    },
+    {
+      "t": 16.4,
+      "type": "pop"
+    },
+    {
+      "t": 19.4,
+      "type": "pop"
+    },
+    {
+      "t": 22.2,
+      "type": "boing_low"
+    },
+    {
+      "t": 23.4,
+      "type": "pop"
+    },
+    {
+      "t": 26.4,
+      "type": "pop"
+    },
+    {
+      "t": 29.2,
+      "type": "boing_high"
+    },
+    {
+      "t": 30.4,
+      "type": "pop"
+    },
+    {
+      "t": 33.4,
+      "type": "pop"
+    },
+    {
+      "t": 36.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 37.4,
+      "type": "pop"
+    },
+    {
+      "t": 44.6,
+      "type": "ding"
+    }
+  ],
+  "check_times": [
+    2.5,
+    6.4,
+    8.45,
+    9.8,
+    13.4,
+    15.45,
+    16.8,
+    20.4,
+    22.45,
+    23.8,
+    27.4,
+    29.45,
+    30.8,
+    34.4,
+    36.45,
+    37.8,
+    43.8,
+    46.5
+  ]
+}

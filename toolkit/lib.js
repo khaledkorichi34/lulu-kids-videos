@@ -3274,3 +3274,21 @@ function sled(x,y,s=1,o={}){
   <rect x="-118" y="-46" width="220" height="10" rx="5" fill="${dk}" opacity=".5"/>
   <path d="M-102,-53 L86,-53" stroke="#fff" stroke-width="5" opacity=".4" stroke-linecap="round"/>${rope}</g>`;
 }
+
+/* ---------- icicles on a little snowy gate (episode 202) ---------- */
+// icicleGate(x,y,s,grow): little wooden gate (two posts and a beam) with snow on top and seven icicles
+// hanging under the beam (up to 130 long), origin at the middle of its feet (about 372 wide and 270 tall at s=1).
+// grow = 0..1 how long the icicles are (0 = none yet).
+function icicleGate(x,y,s=1,grow=1){
+  const L=[70,112,84,130,92,118,76], g=clamp(grow);
+  let ic='';
+  L.forEach((l,k)=>{const cx=-120+k*40, h=l*g; if(h<1)return;
+    ic+=`<path d="M${cx-16},-212 L${cx+16},-212 L${cx+2},${(-208+h).toFixed(1)} Q${cx},${(-204+h).toFixed(1)} ${cx-2},${(-208+h).toFixed(1)}Z" fill="#7CC6EE"/>`+
+        `<path d="M${cx-8},-212 L${cx-3},-212 L${cx-2},${(-212+h*.75).toFixed(1)}Z" fill="#fff" opacity=".85"/>`;});
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <rect x="-160" y="-222" width="22" height="224" rx="8" fill="#8A5A30"/><rect x="138" y="-222" width="22" height="224" rx="8" fill="#8A5A30"/>
+  ${ic}
+  <rect x="-180" y="-232" width="360" height="26" rx="10" fill="#9C6B3F"/>
+  <path d="M-186,-228 Q-180,-262 -120,-256 Q-60,-272 0,-258 Q60,-274 120,-258 Q180,-266 186,-228 Z" fill="#fff"/>
+  <ellipse cx="-60" cy="-252" rx="40" ry="7" fill="#F4F9FF"/></g>`;
+}
