@@ -1,0 +1,206 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 206 - Did you know? Rain facts, with Lulu and Frog.
+   Title (a rain cloud drifts in, Lulu waves); fact 1: rain falls from the clouds (drip, drop!);
+   a close look: clouds are full of tiny drops, they join into big, heavy drops that fall as rain;
+   fact 2: rain soaks into the ground and plants drink it with their roots (cut-away of the soil,
+   blue drops travel to the roots and up the stem, the flower stands up); the flowers stand up tall,
+   Frog hops in (Frog loves the rain too); fact 3: the sun warms the puddle, the puddle gets smaller
+   and the water goes up into the air; up high it makes new clouds, then rain falls again;
+   recap (clouds, roots, sun); bye bye. */
+const SC=[0,5.5,12,18.5,25,31.5,38,44.5,51,57], DUR=57;
+const NAVY='#2D2A6E', PURPLE='#7B5CFF', ORANGE='#E76F2E', GOLD='#FFE58A', GREEN='#2E9E44', BLUE='#1B7FD6', PINK='#FF5D8F', TEAL='#19B8A6';
+const GREY=o=>`<rect width="1280" height="720" fill="#7F8EA8" opacity="${o.toFixed(2)}"/>`;
+const lulu=(x,lt,t,o={})=>{
+  const j=jumps(lt,o.hops||[],.6,o.h||22), w=o.wave?20+20*Math.sin(lt*9):(o.flapW?26+18*Math.sin(lt*11):(o.wing||0)), s=o.s||.95, gy=o.gy||520;
+  return shadow(x,gy+2,58*s,-j.y)+place(x,gy+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w}),{s,sx:j.sx,sy:j.sy,flip:o.flip});
+};
+const frogS=(x,lt,t,o={})=>{
+  const j=jumps(lt,o.hops||[],.55,o.h||50), s=o.s||1;
+  return shadow(x,522,60*s,-j.y)+place(x,520+j.y,frog({eye:blink(t,1.1)}),{s,sx:j.sx,sy:j.sy,flip:o.flip});
+};
+// falling rain between x0..x1, from y0 to y1; a = 0..1 strength (fades rain in and out)
+function rain(lt,x0,x1,y0,y1,n,a,speed=520){
+  if(a<=0)return '';let s='';
+  for(let k=0;k<n;k++){
+    const h1=Math.abs(Math.sin(k*12.9898)*43758.5453)%1, h2=Math.abs(Math.sin(k*78.233+1.7)*24634.6345)%1;
+    const x=x0+(k+.2+.6*h1)/n*(x1-x0), ph=h2, L=y1-y0;
+    const y=y0+((lt*speed/L+ph)%1)*L;
+    s+=raindrop(x,y,.9,a*clamp((y-y0)/25)*clamp((y1-y)/20));
+  }
+  return s;
+}
+let WIN=0;
+function closeWin(x,y,r,g,inner,bgc){
+  if(g<=0)return '';
+  const id='w'+(WIN++);
+  return `<g transform="translate(${x},${y}) scale(${g})"><defs><clipPath id="${id}"><circle r="${r}"/></clipPath></defs>
+  <g clip-path="url(#${id})"><circle r="${r}" fill="${bgc}"/>${inner}</g>
+  <circle r="${r}" fill="none" stroke="#fff" stroke-width="9"/></g>`;
+}
+const grow=(lt,t0)=>lt>t0?back(prog(lt,t0,t0+.4)):0;
+const sparkles=(x,y,lt,t0)=>{const u=prog(lt,t0,t0+1.2);if(u<=0||u>=1)return '';
+  let s='';for(let k=0;k<6;k++){const a=k*Math.PI/3+.4, d=40+u*110;s+=sparkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.7,1.2,1-u);}return s;};
+// soft rising water wisps (invisible water going up into the air), drawn as faint wavy lines
+function wisps(lt,t0,xs,y0,rise,op=.75){
+  let s='';xs.forEach((x0,k)=>{
+    const q=((lt-t0-k*.35)/2.2);if(q<=0)return;
+    const u=q%1, y=y0-u*rise, x=x0+14*Math.sin(u*6+k);
+    const o=op*Math.sin(Math.PI*u);
+    s+=`<path d="M${x},${y} q-12,-14 0,-28 q12,-14 0,-28" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity="${o.toFixed(2)}"/>`;
+  });return s;
+}
+// soil cut-away: grass edge at y=G, brown soil below, with pebbles
+const G=400;
+function soilCut(){
+  let s=`<rect x="0" y="${G}" width="1280" height="${720-G}" fill="#9A6A3C"/><rect x="0" y="${G}" width="1280" height="16" fill="#5DBB4A"/>`;
+  [[120,470,14],[260,560,10],[420,500,12],[980,470,13],[1120,545,11],[560,585,9],[1210,450,8]].forEach(([x,y,r])=>{s+=`<ellipse cx="${x}" cy="${y}" rx="${r*1.4}" ry="${r}" fill="#7C5230"/>`;});
+  return s;
+}
+const RX=780;
+function roots(x){
+  return `<g stroke="#E8D3A8" stroke-width="7" fill="none" stroke-linecap="round">
+  <path d="M${x},${G+4} Q${x+4},${G+60} ${x-6},${G+150}"/><path d="M${x},${G+30} Q${x-40},${G+60} ${x-80},${G+110}"/>
+  <path d="M${x+2},${G+40} Q${x+50},${G+70} ${x+90},${G+120}"/><path d="M${x-40},${G+64} Q${x-60},${G+90} ${x-56},${G+140}"/>
+  <path d="M${x+46},${G+68} Q${x+66},${G+100} ${x+60},${G+160}"/></g>`;
+}
+
+function render(t){
+  WIN=0;
+  const [i,lt]=sceneAt(t,SC);
+  let back_='',props='',chars='',pops='',cap='';
+  if(i===0){
+    back_=bg(t,0,GREY(.25),{noSun:true,noClouds:true});
+    const cx=lerp(1400,1070,eout(prog(lt,0,2.0)));
+    props=puddle(1070,524,140,0,(lt*.8)%1,prog(lt,1.6,4.5))+rain(lt,cx-110,cx+110,330,520,12,prog(lt,1.4,2.0))+rainCloud(cx,270,1.3,blink(t,.4));
+    chars=lulu(lerp(60,330,eio(prog(lt,0,2.2))),lt,t,{wave:lt>2.4,hops:[2.6]});
+    pops=pop('Did you know?',520,165,96,PURPLE,lt,.3,-3);
+    cap=caption('Fun rain facts with Lulu',lt,2.0);
+  }else if(i===1){
+    // fact 1: rain falls from the clouds
+    back_=bg(t,0,GREY(.3)+cloud(1150,110,.8,.8,'#E3E9F2'),{noSun:true,noFlowers:true,noClouds:true});
+    props=puddle(700,524,190,0,(lt*.9)%1,lerp(.4,1,prog(lt,1,6)))+rain(lt,540,900,385,520,16,prog(lt,.8,1.3))+rainCloud(720,310,1.6,blink(t,.4));
+    chars=lulu(250,lt,t,{s:1.05,flapW:lt>3.4,hops:[3.5,4.4]});
+    pops=lt<3.0?pop('Fact 1',640,160,100,ORANGE,lt,.3):pop('Drip, drop!',640,165,96,BLUE,lt,3.0,-3);
+    cap=lt<3.2?caption('Rain falls from the clouds.',lt,.5):caption('Drip, drop! Lulu loves rain.',lt,3.2);
+  }else if(i===2){
+    // close look inside a cloud: tiny drops join into a big drop that falls
+    back_=bg(t,0,GREY(.3)+cloud(1120,120,.9,.8,'#E3E9F2'),{noSun:true,noFlowers:true,noClouds:true});
+    let inner='';
+    const TD=[[-90,-60],[-30,-90],[40,-70],[100,-30],[-110,10],[-50,-20],[20,-10],[90,40],[-80,70],[-10,60],[60,100],[-40,120]];
+    const m=eio(prog(lt,2.6,3.8));
+    TD.forEach(([x,y],k)=>{
+      const wx=x+6*Math.sin(t*2+k), wy=y+6*Math.cos(t*1.7+k*1.3);
+      const join=k<6?m:0, tx=0, ty=-20;
+      const px=lerp(wx,tx,join), py=lerp(wy,ty,join);
+      if(join<.98)inner+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9" fill="#5BB8F5" opacity="${(1-join*.6).toFixed(2)}"/><circle cx="${(px-3).toFixed(1)}" cy="${(py-3).toFixed(1)}" r="3" fill="#fff" opacity=".8"/>`;
+    });
+    if(lt>3.0){
+      const gsz=lerp(.5,3.2,eout(prog(lt,3.0,3.9))), fall=eio(prog(lt,4.2,5.4))*260;
+      inner+=raindrop(0,-20+fall,gsz,1);
+    }
+    props=rainCloud(700,380,2.5,1)+closeWin(700,370,160,grow(lt,.3),inner,'#DDE6F2');
+    chars=lulu(240,lt,t,{s:.95,wing:lt>4.6?20:0,hops:[4.8]});
+    pops=lt<3.4?pop('Look closer!',640,160,90,TEAL,lt,.4,-3):pop('Plop!',300,230,90,BLUE,lt,4.6,-4);
+    cap=lt<3.4?caption('Clouds are full of tiny drops.',lt,.6):caption('Big, heavy drops fall as rain.',lt,3.4);
+  }else if(i===3){
+    // fact 2: rain soaks into the ground, roots drink it
+    back_=bg(t,0,GREY(lerp(.3,.05,prog(lt,3,5))),{noSun:true,noFlowers:true,noClouds:true})+soilCut();
+    props=roots(RX);
+    // drops falling onto the ground near the flower
+    props+=rain(lt,640,940,150,G+4,12,1-prog(lt,3.4,4.2),480)+rainCloud(RX+20,95,1.1,blink(t,.4));
+    // water soaking down to the roots, then up the stem
+    for(let k=0;k<9;k++){
+      const q=(lt-.8-k*.35)/1.6;if(q<=0||q>=1)continue;
+      const sx=RX-110+k*28, ex=RX+((k%3)-1)*30;
+      props+=`<circle cx="${lerp(sx,ex,q).toFixed(1)}" cy="${(G+20+q*90).toFixed(1)}" r="8" fill="#5BB8F5" opacity="${Math.sin(Math.PI*q).toFixed(2)}"/>`;
+    }
+    for(let k=0;k<4;k++){
+      const q=(lt-3.0-k*.4)/1.0;if(q<=0||q>=1)continue;
+      props+=`<circle cx="${RX+3}" cy="${(G+40-q*150).toFixed(1)}" r="7" fill="#5BB8F5" opacity="${Math.sin(Math.PI*q).toFixed(2)}"/>`;
+    }
+    const d=1-eio(prog(lt,3.2,5.0));
+    chars=thirstyFlower(RX,G+6,150,'#FF5D8F',d,t,0,{s:1.05,face:true});
+    chars+=lulu(300,lt,t,{s:.8,gy:G+8,wing:lt>5?18:0,hops:[5.2]});
+    pops=lt<3.0?pop('Fact 2',330,165,100,ORANGE,lt,.3):pop('Gulp, gulp!',330,165,90,GREEN,lt,3.2,-3);
+    cap=lt<3.2?caption('Rain soaks into the ground.',lt,.5):caption('Plants drink it with their roots.',lt,3.2);
+  }else if(i===4){
+    // flowers stand up, Frog loves the rain
+    back_=bg(t,0,cloud(170+lt*6,110,.9,.95),{noSun:true,noClouds:true});
+    const FX=[540,680,820], FC=['#FF5D8F','#FFB703','#7B5CFF'];
+    props=puddle(1020,524,150,0,-1,1);
+    FX.forEach((x,k)=>{props+=thirstyFlower(x,520,150,FC[k],1-eio(prog(lt,.5+k*.5,1.6+k*.5)),t,k,{face:true});});
+    const fx=lt<3?lerp(1400,1020,eout(prog(lt,2.2,3.0))):1020;
+    chars=frogS(fx,lt,t,{flip:true,hops:[2.3,3.9,4.7]});
+    chars+=lulu(240,lt,t,{wing:lt>1.8&&lt<3?18:0,hops:[2.0]});
+    pops=lt>3.2?sparkles(1020,420,lt,3.9):'';
+    pops+=lt<3.2?pop('Hooray!',640,165,100,PINK,lt,.6,-3):pop('Ribbit!',900,190,90,GREEN,lt,3.4,-4);
+    cap=lt<3.2?caption('The flowers stand up tall again.',lt,.6):caption('Frog loves the rain too!',lt,3.2);
+  }else if(i===5){
+    // fact 3: the sun warms the puddle, the water goes up into the air
+    back_=bg(t,0,cloud(170+lt*6,120,.9,.95),{noSun:true,noFlowers:true,noClouds:true});
+    const sy=lerp(330,130,eout(prog(lt,.3,2.2)));
+    props=sun(t,1110,sy);
+    const sz=lerp(1,.45,eio(prog(lt,2.4,6.3)));
+    props+=puddle(640,526,280,0,-1,sz);
+    props+=wisps(lt,2.6,[560,620,680,740,600,700],500,240);
+    chars=lulu(260,lt,t,{wing:lt>3.6?14:0});
+    pops=lt<3.2?pop('Fact 3',640,160,100,ORANGE,lt,.3):pop('Up, up, up!',640,165,96,TEAL,lt,3.4,-3);
+    cap=lt<3.4?caption('The sun warms the puddle.',lt,.5):caption('The water goes up into the air.',lt,3.4);
+  }else if(i===6){
+    // new clouds form, then rain again
+    back_=bg(t,0,GREY(.25*prog(lt,3.2,4.2))+cloud(1130,120,.8,.9),{noSun:true,noFlowers:true,noClouds:true});
+    props=puddle(400,526,120,0,-1,.5);
+    // wisps travelling up towards the cloud
+    for(let k=0;k<6;k++){
+      const q=((lt-k*.4)/2.2);if(q<=0||q>=1||lt>3.4)continue;
+      const x=lerp(400+((k%3)-1)*40,880,q), y=lerp(490,300,q);
+      props+=`<path d="M${x},${y} q-10,-12 0,-24 q10,-12 0,-24" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity="${(.8*Math.sin(Math.PI*q)).toFixed(2)}"/>`;
+    }
+    const g=eout(prog(lt,.8,3.0)), turn=prog(lt,3.2,3.9);
+    if(turn<1)props+=cloud(880,290,1.3*g,1-turn);
+    if(turn>0)props+=`<g opacity="${turn}">${rainCloud(880,290,1.4,blink(t,.4))}</g>`;
+    props+=rain(lt,770,990,370,520,12,prog(lt,4.0,4.4));
+    chars=lulu(200,lt,t,{wing:lt>4.4?18+10*Math.sin(lt*10):0,hops:[4.6]});
+    pops=lt<3.6?pop('New clouds!',600,165,96,BLUE,lt,1.4,-3):pop('Round and round!',560,165,90,PURPLE,lt,3.6,-3);
+    cap=lt<3.6?caption('Up high, it makes new clouds.',lt,.5):caption('Then rain falls again!',lt,3.6);
+  }else if(i===7){
+    // recap
+    back_=bg(t,0,'',{noFlowers:true,noSun:true});
+    const b=k=>1+.05*Math.sin(t*4+k*2), X=[300,640,980], Y=370, SKY='#BFE9FF';
+    props=closeWin(X[0],Y,118,grow(lt,.4)*b(0),rainCloud(0,-30,.8,blink(t,.4))+rain(lt,-50,50,15,120,5,1,260),SKY);
+    props+=closeWin(X[1],Y,118,grow(lt,1.4)*b(1),`<rect x="-130" y="10" width="260" height="130" fill="#9A6A3C"/><rect x="-130" y="10" width="260" height="10" fill="#5DBB4A"/>`+
+      `<g stroke="#E8D3A8" stroke-width="6" fill="none" stroke-linecap="round"><path d="M0,14 Q3,60 -4,110"/><path d="M0,34 Q-30,55 -55,90"/><path d="M0,40 Q34,60 58,95"/></g>`+
+      thirstyFlower(0,16,100,'#FF5D8F',0,t,1,{s:.9,face:true}),SKY);
+    props+=closeWin(X[2],Y,118,grow(lt,2.4)*b(2),sun(t,0,-25).replace('<g transform="translate(0,-25)">','<g transform="translate(0,-25) scale(.75)">')+puddle(0,80,70,0,-1,1),SKY);
+    pops=pop('clouds',X[0],215,50,GOLD,lt,.4,0,NAVY)+pop('roots',X[1],215,50,GOLD,lt,1.4,0,NAVY)+pop('sun',X[2],215,50,GOLD,lt,2.4,0,NAVY);
+    cap=caption('Rain is amazing!',lt,3.4);
+  }else{
+    // bye bye
+    back_=bg(t,0,cloud(260+lt*10,250,.9,1)+cloud(960,270,.8,1),{noClouds:true});
+    props=puddle(640,526,200,0,lt>2.8?prog(lt,2.8,4):-1,1);
+    chars=frogS(940,lt,t,{flip:true,hops:[1.4,3.6]});
+    chars+=lulu(lerp(380,640,eio(prog(lt,2.2,2.8))),lt,t,{wave:lt>3.4,hops:[2.2]});
+    chars+=splash(640,526,prog(lt,2.8,3.6),1,70);
+    pops=pop('Bye bye!',560,165,100,GOLD,lt,.4,-3,NAVY);
+    cap=caption('Bye bye from Lulu and Frog!',lt,1.0);
+  }
+  svg.innerHTML=back_+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,GREY(.25),{noSun:true,noClouds:true});
+  s+=puddle(960,690,200)+rain(.3,860,1100,520,690,10,1)+rainCloud(980,470,1.3);
+  s+=shadow(300,692,80)+place(300,690,duck({wing:28}),{s:1.25});
+  s+=label('Did you know?',560,200,110,PURPLE,-3);
+  s+=label('Fun rain facts',560,320,100,'#fff',-2,BLUE);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
