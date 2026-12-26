@@ -3292,3 +3292,15 @@ function icicleGate(x,y,s=1,grow=1){
   <path d="M-186,-228 Q-180,-262 -120,-256 Q-60,-272 0,-258 Q60,-274 120,-258 Q180,-266 186,-228 Z" fill="#fff"/>
   <ellipse cx="-60" cy="-252" rx="40" ry="7" fill="#F4F9FF"/></g>`;
 }
+
+/* ---------- episode 207: snowy pine tree with hanging pine cones ---------- */
+// snowyPine(x,y,s,cones,rot): pineTree() with soft snow on each tier, origin at the foot of its trunk
+// (about 190 wide and 330 tall at s=1). cones = list of [lx,ly] spots in the tree's own units where a
+// pine cone hangs under a tier (good spots: [-30,-206],[35,-206],[-60,-128],[55,-128],[-82,-48],[78,-50]).
+// rot = sway in degrees around the foot of the trunk (wind). World position of a cone: (x+lx*s, y+ly*s).
+function snowyPine(x,y,s=1,cones=[],rot=0){
+  let c='';cones.forEach(([lx,ly])=>{c+=pineCone(lx,ly,.42,180);});
+  const snow=(w,yb)=>`<path d="M${-w*.86},${yb-4} Q0,${yb+10} ${w*.86},${yb-4} Q${w*.5},${yb-16} 0,${yb-10} Q${-w*.5},${yb-16} ${-w*.86},${yb-4}Z" fill="#fff"/>`;
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">${pineTree(0,0,1)}
+  ${snow(90,-44)}${snow(72,-130)}${snow(52,-210)}<ellipse cx="0" cy="-322" rx="16" ry="9" fill="#fff"/>${c}</g>`;
+}

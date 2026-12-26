@@ -1,0 +1,285 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 207 - Lulu and the Little Pine Cone (long evening story, about 2.5 minutes, snowy woods).
+   Hook: plop! a pine cone drops into the snow by Lulu. "Who dropped this?"
+   Bunny? Not me, I have my carrot. Plop! Another one! Squirrel behind the stump? Not me, I have my acorn.
+   Bird? Not me, it is too heavy. Idea: hide and watch. Whump: only snow. Whoosh: the wind blows,
+   a cone wiggles on a branch and falls: the pine tree dropped them! Picture cards: pine cones grow on
+   pine trees, little seeds hide inside, a seed can grow into a tree. Squirrel likes the seeds.
+   Five cones in Lulu's basket, a gift for Squirrel. Answer, bye-bye, one soft plop, Lulu and Bunny sleep. */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', BROWN='#A65D2A', CONE='#8A5A30';
+const GY=520;
+const LX=700;   // Lulu (faces right, towards the tree)
+const BX=520;   // Bunny
+const SQX=280;  // the stump
+const TX=980, TS=1.45; // the big pine tree
+const SQY=GY-72*.9;
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#7F93B0" opacity=".28"/>`;
+const cone=(x,y,s=.5,rot=0)=>pineCone(x,y,s,rot);
+// Lulu in her pink woolly hat. o = {x, y, hops, h, d, flip, wing, eye, asleep, s, sy, wave, hold (cone tilt), noShade}
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.hold!=null?18:(o.wing!=null?o.wing:-25+6*Math.sin(lt*3)));
+  const fl=o.flip?-1:1;
+  const held=o.hold!=null?cone(o.x+fl*82*s,y+j.y-50*s,.5*s,o.hold):'';
+  return (o.noShade?'':shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2))+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep})+woollyHat(42,-138,.62,PINK),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)})+held;
+}
+function bun(lt,t,o){
+  const s=o.s||.9, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const c=o.carrot?carrot(o.x+44*s,y+j.y-30*s,.55*s):'';
+  return (o.noShade?'':shade(o.x,48*s/.9*(1-clamp(-j.y/260)*.5),y+2))+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0,turn:o.turn||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)})+c;
+}
+function brd(lt,t,o){
+  const s=o.s||.45, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||16);
+  const wing=o.fly?-30+34*Math.sin(lt*22):(o.flap?-20+24*Math.sin(lt*26):0);
+  const sh=(o.noShade||y<GY-4)?'':shade(o.x,36,y+2);
+  return sh+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.4),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+function squ(lt,t,o){
+  const s=o.s||.7, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||18);
+  const c=o.cone?cone(o.x+(o.flip?-1:1)*60*s,y+j.y-40*s,.42*s,o.chew?6*Math.sin(lt*14):0):'';
+  return (o.noShade?'':shade(o.x,40,y+2))+place(o.x,y+j.y,squirrel({eye:o.eye!=null?o.eye:blink(t,.9),tail:o.tail!=null?o.tail:Math.sin(t*2.4),acorn:!!o.acorn,chew:o.chew||0,teeth:o.teeth,step:o.step||0,asleep:o.asleep,dig:o.dig||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy})+c;
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+function puff(lt,t0,x,y,sc=1){const q=lt-t0;if(q<0||q>1.2)return '';const u=q/1.2;let s='';
+  for(let k=0;k<6;k++){const a=Math.PI*(1+k/5), d=(20+60*eout(u))*sc;s+=`<circle cx="${(x+Math.cos(a)*d).toFixed(1)}" cy="${(y+Math.sin(a)*d*.5).toFixed(1)}" r="${((12-6*u)*sc).toFixed(1)}" fill="#fff" opacity="${(1-u).toFixed(2)}"/>`;}return s;}
+function burst(lt,t0,x,y,r=40,sc=1){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=(r+60*eout(u))*sc; s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,(1-.5*u)*sc,1-u);}
+  return s;
+}
+// a cone falling from (x0,y0) to the ground at x1, between lt t0 and t0+dur, then one small bounce to x1+20
+function fallCone(lt,t0,x0,y0,x1,dur=.8,s=.5){
+  if(lt<t0)return '';
+  const u=prog(lt,t0,t0+dur);
+  if(u<1)return cone(lerp(x0,x1,u),lerp(y0,GY+4,u*u),s,u*300);
+  const v=prog(lt,t0+dur,t0+dur+.45);
+  return cone(lerp(x1,x1+20,v),GY+4-28*Math.sin(Math.PI*v),s,300+60*v);
+}
+function badge(n,x,y,lt,t0,col){
+  const u=prog(lt,t0,t0+.35);if(u<=0)return '';const s=back(u);
+  return `<g transform="translate(${x},${y}) scale(${s.toFixed(3)})"><circle r="30" fill="${col}" stroke="#fff" stroke-width="6"/><text y="15" text-anchor="middle" font-size="42" fill="#fff">${n}</text></g>`;
+}
+function wind(lt,t0,dur=2.6){let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.35;if(q>0&&q<1.6&&lt-t0<dur){const u=q/1.6;
+  const x=lerp(60,900,u), y=230+k*55;
+  s+=`<path d="M${x.toFixed(1)},${y} q60,-22 120,0 t120,0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity="${(Math.sin(Math.PI*u)*.85).toFixed(2)}"/>`;}}return s;}
+
+/* ---------- the place: snowy woods with one big pine tree ---------- */
+// cones on the tree (in the tree's own units) and the global time each one falls (null = it stays)
+const HANG=[[-30,-206,null],[35,-206,24.3],[-60,-128,69.0],[55,-128,136.6]];
+const conePos=k=>[TX+HANG[k][0]*TS,GY+HANG[k][1]*TS+18];
+const snowyStump=(x,s=1)=>stump(x,GY,s)+`<ellipse cx="${x}" cy="${GY-74*s}" rx="${56*s}" ry="${12*s}" fill="#fff"/>`;
+function bigTree(t,rot=0,wig=-1,wa=0){
+  const c=[];HANG.forEach(([lx,ly,until],k)=>{if(until!=null&&t>=until)return;
+    if(k===wig)c.push([lx+wa,ly]);else c.push([lx,ly]);});
+  return snowyPine(TX,GY,TS,c,rot);
+}
+function woods(lt,t,o={}){
+  return pineTree(90,GY+8,.62)+`<ellipse cx="90" cy="${GY-28}" rx="48" ry="8" fill="#fff"/>`+(o.noStump?'':snowyStump(SQX,.9))+bigTree(t,o.rot||0,o.wig!=null?o.wig:-1,o.wa||0)+(o.ground||'');
+}
+// the cones that lie in the snow under the tree (for the basket scenes)
+const PILE=[[660,0],[710,1],[760,2],[810,3],[860,4]];
+
+/* ---------- scenes ---------- */
+const S=[];
+// 0: hook: plop! a pine cone drops into the snow by Lulu
+S.push((lt,t)=>({w:woods(lt,t)+lulu(lt,t,{x:LX,hops:[1.25],h:26,eye:lt>1.1?1.2:undefined,wing:lt>1.2?30:undefined})+fallCone(lt,.2,890,320,820,.9)+puff(lt,1.1,820,GY),
+  pops:pop('Plop!',330,165,110,BROWN,lt,1.1,-3),cap:caption('Who dropped this?',lt,1.6)}));
+// 1: title: Lulu picks the cone up
+S.push((lt,t)=>({w:woods(lt,t)+(lt<1.4?cone(840,GY+4):'')+lulu(lt,t,{x:LX,hold:lt>=1.4?6*Math.sin(lt*4):undefined,hops:[1.4],h:10}),
+  pops:pop(LULU+' and the',400,96,74,PINK,lt,.2,-2)+pop('Little Pine Cone',420,184,90,CONE,lt,.6,-2),cap:caption('A little pine cone!',lt,1.4)}));
+// 2: close-up: bumpy and brown
+S.push((lt,t)=>({z:1.8,cx:740,cy:420,w:woods(lt,t)+lulu(lt,t,{x:LX,hold:20*Math.sin(lt*3),eye:lt>1.6&&lt<1.8?.15:undefined}),
+  pops:pop('Bumpy!',320,165,104,ORANGE,lt,.6,-3),cap:caption('It is bumpy and brown.',lt,.5)}));
+// 3: Bunny hops in with her carrot
+S.push((lt,t)=>{const x=lerp(-140,BX,eout(prog(lt,0,1.8)));
+  return {w:woods(lt,t)+lulu(lt,t,{x:LX,flip:lt>1.8,hold:4*Math.sin(lt*4)})+bun(lt,t,{x,carrot:true,hops:every(0,1.8,.4),h:22,d:.4}),
+  pops:pop('Hop, hop!',640,165,100,PINK,lt,.3,-3),cap:caption('Hello, Bunny!',lt,1.8)};});
+// 4: did you drop it, Bunny?
+S.push((lt,t)=>({z:1.35,cx:620,cy:420,w:woods(lt,t)+lulu(lt,t,{x:LX,flip:true,hold:10*Math.sin(lt*6)})+bun(lt,t,{x:BX,carrot:true,eye:lt>1.6?1.1:undefined}),
+  top:qmarks(lt,560,250),pops:'',cap:caption('Did you drop it, Bunny?',lt,.3)}));
+// 5: not me! I have my carrot (Bunny shakes her head)
+S.push((lt,t)=>({z:1.6,cx:560,cy:410,w:woods(lt,t)+lulu(lt,t,{x:LX,flip:true,hold:0})+bun(lt,t,{x:BX,carrot:true,turn:lt>.4&&lt<2.6?18*Math.sin((lt-.4)*7):0}),
+  pops:pop('No!',320,165,110,PINK,lt,.5,-3),cap:caption('Not me! I have my carrot.',lt,.3)}));
+// 6: surprise: plop! another cone drops from the tree; both jump
+S.push((lt,t)=>{const [x0,y0]=conePos(1);
+  return {w:woods(lt,t)+fallCone(lt,.3,x0,y0,900,.9)+puff(lt,1.2,900,GY)+lulu(lt,t,{x:LX,flip:lt<1.3,hold:0,hops:[1.25],h:30,eye:lt>1.2?1.2:undefined})+bun(lt,t,{x:BX,carrot:true,hops:[1.3],h:34,ear:lt>1.2?12:0}),
+  pops:pop('Plop!',330,165,110,BROWN,lt,1.2,-3),cap:caption('Plop! Another one!',lt,1.3)};});
+// 7: who is behind the stump? a bushy tail wiggles above it
+S.push((lt,t)=>({z:1.3,cx:500,cy:400,w:squ(lt,t,{x:SQX-30,noShade:true,tail:.6+.5*Math.sin(t*5)})+woods(lt,t,{ground:cone(920,GY+4)})+bun(lt,t,{x:BX,carrot:true,ear:8})+lulu(lt,t,{x:LX,flip:true,hold:0,eye:lt>1?1.15:undefined}),
+  top:qmarks(lt,500,320),pops:'',cap:caption('Who is behind the stump?',lt,.4)}));
+// 8: Squirrel hops up on the stump with her acorn: not me!
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1)), y=lerp(GY,SQY,u)-Math.sin(Math.PI*u)*70;
+  return {w:woods(lt,t,{ground:cone(920,GY+4)})+squ(lt,t,{x:SQX,y,acorn:true,noShade:true})+bun(lt,t,{x:BX,carrot:true})+lulu(lt,t,{x:LX,flip:true,hold:0}),
+  pops:pop('Hello!',640,165,100,BROWN,lt,1,-3),cap:caption('Not me! I have my acorn.',lt,1.1)};});
+// 9: Bird flies in and lands by the cone: is it you, Bird?
+const BDX=800;
+S.push((lt,t)=>{const u=eio(prog(lt,.1,1.8));
+  return {w:woods(lt,t,{ground:cone(920,GY+4)})+squ(lt,t,{x:SQX,y:SQY,acorn:true,noShade:true})+bun(lt,t,{x:BX,carrot:true})+lulu(lt,t,{x:LX-40,flip:false,hold:0})+
+    brd(lt,t,{x:lerp(1400,BDX+40,u),y:lerp(90,GY,u)-Math.sin(Math.PI*u)*60,fly:lt<1.8,flip:true,noShade:lt<1.8}),
+  pops:pop('Tweet!',330,165,100,BLUE,lt,1.8,-3),cap:caption('Is it you, Bird?',lt,1.9)};});
+// 10: Bird tries to lift the cone: too heavy!
+S.push((lt,t)=>{const tug=lt>.5&&lt<3.2?Math.abs(Math.sin((lt-.5)*5)):0;
+  return {z:1.6,cx:820,cy:420,w:woods(lt,t)+cone(920,GY+4-6*tug,.5,4*tug)+brd(lt,t,{x:BDX+72,flap:tug>0,hops:[]})+lulu(lt,t,{x:LX-40,hold:0}),
+  pops:pop('Heavy!',360,165,104,BLUE,lt,1,-3),cap:caption('Not me! It is too heavy.',lt,.4)};});
+// 11: everyone thinks: who is dropping them?
+S.push((lt,t)=>({w:woods(lt,t,{ground:cone(920,GY+4)})+squ(lt,t,{x:SQX,y:SQY,acorn:true,noShade:true})+bun(lt,t,{x:BX,carrot:true,ear:-8})+lulu(lt,t,{x:LX-40,hold:3*Math.sin(lt*3),eye:.9})+brd(lt,t,{x:BDX+40,flip:true}),
+  top:qmarks(lt,560,250),pops:'',cap:caption('Who is dropping them?',lt,.3)}));
+// 12: Lulu has an idea: let's hide and watch!
+S.push((lt,t)=>({z:1.4,cx:620,cy:420,w:woods(lt,t,{ground:cone(920,GY+4)})+bun(lt,t,{x:BX,carrot:true})+lulu(lt,t,{x:LX-40,hold:0,hops:[.4],h:24,wing:lt>.4?30:undefined})+brd(lt,t,{x:BDX+40,flip:true}),
+  top:burst(lt,.4,LX+10,GY-250,20,.7),pops:pop('Idea!',330,165,104,GOLD,lt,.4,-3,NAVY),cap:caption("Let's hide and watch!",lt,.6)}));
+// 13-14: everyone hides behind a snow drift on the left and peeks at the tree
+const DX=440;
+function hideout(lt,t,o={}){
+  const pk=k=>-6*Math.abs(Math.sin(lt*1.4+k));
+  return woods(lt,t,{noStump:true,rot:o.rot||0,wig:o.wig,wa:o.wa,ground:cone(920,GY+4)+(o.ground||'')})+
+    squ(lt,t,{x:DX-150,y:GY-46+pk(1),acorn:false,noShade:true,eye:o.eye})+bun(lt,t,{x:DX-60,y:GY-58+pk(2),noShade:true,eye:o.eye,ear:o.ear||0})+
+    lulu(lt,t,{x:DX+40,y:GY-64+pk(0),noShade:true,eye:o.eye})+brd(lt,t,{x:DX+150,y:GY-58+pk(3),noShade:true,eye:o.eye})+
+    snowDrift(DX,GY+6,.9);
+}
+S.push((lt,t)=>({w:hideout(lt,t),pops:pop('Shh!',640,165,104,TEAL,lt,.6,3),cap:caption('Shh! We watch and wait.',lt,.3)}));
+// 14: whump! a clump of snow slides off a branch: only snow
+S.push((lt,t)=>{let sn='';const u=prog(lt,.6,1.4);
+  if(lt>.6&&u<1)sn=`<ellipse cx="${(TX+60*TS+10*u).toFixed(1)}" cy="${lerp(GY-130*TS,GY-6,u*u).toFixed(1)}" rx="26" ry="16" fill="#fff"/>`;
+  return {w:hideout(lt,t,{eye:lt>1.4&&lt<3?1.2:undefined,ear:lt>1.4?10:0})+sn+puff(lt,1.4,TX+70*TS,GY-6,1.3),
+  pops:pop('Whump!',640,160,104,BLUE,lt,1.4,3),cap:caption('Oh! It is just snow.',lt,1.8)};});
+// 15: whoosh! the wind blows and the pine tree sways
+S.push((lt,t)=>{const r=lt>.6?3*Math.sin((lt-.6)*3.2)*clamp((lt-.6)*1.5):0;
+  return {w:hideout(lt,t,{rot:r,ear:-12*Math.abs(Math.sin(lt*3))})+wind(lt,.4,3),pops:pop('Whoosh!',640,160,104,TEAL,lt,.5,3),cap:caption('The wind blows.',lt,.4)};});
+// 16: close-up up in the tree: a cone wiggles on its branch
+S.push((lt,t)=>{const [cx,cy]=conePos(2);const wa=lt>.6?6*Math.sin(lt*16)*clamp(lt-.6):0;
+  return {z:2,cx:cx+60,cy:cy+40,w:hideout(lt,t,{wig:2,wa,rot:1.2*Math.sin(lt*3)}),
+  top:twinkle(cx-50,cy+10,1,(.6+.4*Math.sin(t*6))*prog(lt,.8,1.2)),pops:pop('Wiggle!',330,165,104,ORANGE,lt,.8,-3),cap:caption('Look up there!',lt,.3)};});
+// 17: the cone falls: plop! it fell from the tree
+S.push((lt,t)=>{const [x0,y0]=conePos(2);
+  return {w:hideout(lt,t,{eye:lt>1.4?1.2:undefined,ear:lt>1.4?10:0})+fallCone(lt,1,x0,y0,860,.8)+puff(lt,1.8,860,GY),
+  pops:pop('Plop!',640,160,110,BROWN,lt,1.8,3),cap:caption('It fell from the tree!',lt,2)};});
+// 18: everyone jumps out: the pine tree dropped them! hooray!
+S.push((lt,t)=>({w:woods(lt,t,{noStump:true,ground:cone(880,GY+4)+cone(920,GY+4)})+
+    squ(lt,t,{x:DX-150,hops:[.3,1.5],h:40})+bun(lt,t,{x:DX-60,hops:[.4,1.6],h:44})+lulu(lt,t,{x:DX+60,hops:[.5,1.7],h:40,wing:30})+brd(lt,t,{x:DX+170,hops:[.6,1.8],h:40}),
+  pops:pop('Hooray!',640,160,104,GOLD,lt,.5,3,NAVY),cap:caption('The pine tree dropped them!',lt,.8)}));
+// 19-21: picture cards
+const CARD=`<rect x="140" y="50" width="1000" height="480" rx="40" fill="#FFF8E7"/><rect x="140" y="50" width="1000" height="480" rx="40" fill="none" stroke="#E5D9FF" stroke-width="10"/>`;
+const cardBack=(lt,t)=>woods(lt,t,{noStump:true})+lulu(lt,t,{x:DX+60})+bun(lt,t,{x:DX-60});
+// 19: pine cones grow on pine trees
+S.push((lt,t)=>{let h='';[[-30,-206],[35,-206],[-60,-128],[55,-128],[-82,-48],[78,-50]].forEach(([lx,ly],k)=>{if(lt>.5+k*.3)h+='';});
+  const shown=[[-30,-206],[35,-206],[-60,-128],[55,-128],[-82,-48],[78,-50]].filter((_,k)=>lt>.4+k*.3);
+  return {w:cardBack(lt,t),top:CARD+snowyPine(640,500,1.32,shown)+shown.map((c,k)=>burst(lt,.4+k*.3,640+c[0]*1.32,500+c[1]*1.32+18,8,.4)).join(''),
+  pops:'',cap:caption('Pine cones grow on pine trees.',lt,.3)};});
+// 20: little seeds hide inside (they flutter out of the big cone)
+function wingSeed(x,y,r,o){return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(1.8)" opacity="${o.toFixed(2)}"><path d="M0,0 Q22,-10 44,-4 Q30,8 0,0Z" fill="#E3B67A"/><ellipse rx="9" ry="6.5" fill="${CONE}"/></g>`;}
+S.push((lt,t)=>{let sd='';
+  for(let k=0;k<5;k++){const q=lt-.6-k*.45;if(q>0){const u=clamp(q/2.6);
+    sd+=wingSeed(640+[-60,40,-20,70,-80][k]+[-180,160,-90,220,-240][k]*eout(u),300+[0,-30,20,-10,30][k]+180*u+12*Math.sin(q*5),q*120,1);}}
+  return {w:cardBack(lt,t),top:CARD+cone(640,470,4.2,0)+sd,pops:'',cap:caption('Little seeds hide inside.',lt,.3)};});
+// 21: a seed can grow into a tree (a tiny pine grows from the snow)
+S.push((lt,t)=>{const g=eout(prog(lt,.8,3.4));
+  return {w:cardBack(lt,t),top:CARD+`<ellipse cx="640" cy="470" rx="300" ry="26" fill="#fff"/>`+(g<.08?wingSeed(640,454,0,1):'')+(g>0?pineTree(640,470,lerp(.08,1.15,g)):'')+
+    burst(lt,3.4,640,280,30,.8),pops:'',cap:caption('A seed can grow into a tree.',lt,.3)};});
+// 22: Squirrel nibbles a cone: she likes the seeds
+S.push((lt,t)=>({z:1.7,cx:600,cy:420,w:woods(lt,t,{noStump:true,ground:cone(920,GY+4)})+squ(lt,t,{x:560,cone:true,chew:lt>.5?1:0,teeth:lt>.5})+lulu(lt,t,{x:760,flip:true,eye:blink(t,0)})+bun(lt,t,{x:400}),
+  pops:pop('Nibble!',330,165,104,BROWN,lt,.6,-3),cap:caption('Squirrel likes the seeds.',lt,.4)}));
+// 23-25: five pine cones into Lulu's basket
+const BKX=540;
+function basketScene(lt,t,inside,o={}){
+  let g='';PILE.forEach(([x],k)=>{if(k>=inside)g+=cone(x,GY+4);});
+  let inb='';for(let k=0;k<inside;k++)inb+=cone(BKX-44+k*22,GY-60-(k%2)*6,.42,(k-2)*8);
+  return woods(lt,t,{noStump:true,ground:g})+inb+picnicBasket(BKX,GY+4,.82)+(o.extra||'')+
+    squ(lt,t,{x:160,hops:o.sh||[],h:20})+bun(lt,t,{x:280,hops:o.bh||[],h:20})+lulu(lt,t,{x:400,flip:o.lflip,hops:o.lh||[],h:16})+brd(lt,t,{x:1180,y:GY,flip:true,hops:o.dh||[]});
+}
+// a cone hops from the pile into the basket
+function hopIn(lt,t0,k,dur=.8){const u=prog(lt,t0,t0+dur);if(u<=0||u>=1)return '';
+  const x=lerp(PILE[k][0],BKX-44+k*22,eio(u)), y=lerp(GY+4,GY-60-(k%2)*6,u)-Math.sin(Math.PI*u)*140;return cone(x,y,lerp(.5,.42,u),u*360);}
+S.push((lt,t)=>({w:basketScene(lt,t,0,{lh:[.4]})+'',pops:pop('Basket!',330,165,104,ORANGE,lt,.5,-3),cap:caption("Let's fill my basket!",lt,.3)}));
+S.push((lt,t)=>{const n=lt<1.3?0:lt<2.3?1:lt<3.3?2:3;
+  return {w:basketScene(lt,t,n)+hopIn(lt,.5,0)+hopIn(lt,1.5,1)+hopIn(lt,2.5,2),
+  pops:badge(1,480,165,lt,1.3,PINK)+badge(2,600,165,lt,2.3,ORANGE)+badge(3,720,165,lt,3.3,TEAL),cap:caption('One, two, three...',lt,.3)};});
+S.push((lt,t)=>{const n=lt<1.1?3:lt<2.1?4:5;
+  return {w:basketScene(lt,t,n,{sh:lt>2.4?[2.4]:[],bh:lt>2.4?[2.5]:[],lh:lt>2.4?[2.6]:[]})+hopIn(lt,.3,3)+hopIn(lt,1.3,4),
+  pops:[1,2,3].map((k,i)=>badge(k,360+i*120,165,lt,-1,[PINK,ORANGE,TEAL][i])).join('')+badge(4,720,165,lt,1.1,PURPLE)+badge(5,840,165,lt,2.1,BLUE),cap:caption('Four, five! Five pine cones!',lt,2.2)};});
+// 26: for you, Squirrel! Lulu pushes the basket to her
+S.push((lt,t)=>{const u=eio(prog(lt,.4,2));const bx=lerp(620,420,u);
+  let inb='';for(let k=0;k<5;k++)inb+=cone(bx-44+k*22,GY-60-(k%2)*6,.42,(k-2)*8);
+  return {z:1.3,cx:520,cy:420,w:woods(lt,t,{noStump:true})+inb+picnicBasket(bx,GY+4,.82)+hearts(lt,2.2,260,GY-210)+squ(lt,t,{x:300,eye:lt>2?1.15:undefined})+lulu(lt,t,{x:lerp(760,560,u),flip:true,wing:lt>.4&&lt<2?10:undefined})+bun(lt,t,{x:700}),
+  pops:'',cap:caption('For you, Squirrel!',lt,.3)};});
+// 27: thank you, friends! Squirrel hops with joy
+S.push((lt,t)=>{let inb='';for(let k=0;k<5;k++)inb+=cone(420-44+k*22,GY-60-(k%2)*6,.42,(k-2)*8);
+  return {w:woods(lt,t,{noStump:true})+inb+picnicBasket(420,GY+4,.82)+squ(lt,t,{x:280,hops:[.3,1,1.7],h:40,teeth:true})+lulu(lt,t,{x:560,flip:true,hops:[1.2],h:16})+bun(lt,t,{x:700,hops:[1.4],h:20})+brd(lt,t,{x:840,flip:true,hops:[1.6]}),
+  pops:pop('Yay!',640,165,104,GOLD,lt,.4,-3,NAVY),cap:caption('Thank you, friends!',lt,.8)};});
+// 28: what fun! everyone dances round the pine tree at dusk
+S.push((lt,t)=>{let inb='';for(let k=0;k<5;k++)inb+=cone(240-44+k*22,GY-60-(k%2)*6,.42,(k-2)*8);
+  return {n:lerp(.18,.32,prog(lt,0,4)),w:woods(lt,t,{noStump:true})+inb+picnicBasket(240,GY+4,.82)+squ(lt,t,{x:380,hops:every(.3,3.8,.6),h:26})+bun(lt,t,{x:520,hops:every(.5,3.8,.7),h:22})+lulu(lt,t,{x:660,hops:every(.6,3.8,.8),h:16,wave:true})+brd(lt,t,{x:790,flip:true,hops:every(.4,3.8,.5),h:18}),
+  pops:pop('What fun!',640,165,100,PINK,lt,.4,-3),cap:caption('The woods are fun!',lt,.3)};});
+// 29: the answer: who dropped them? the pine tree!
+S.push((lt,t)=>({n:lerp(.32,.42,prog(lt,0,4)),z:1.25,cx:860,cy:380,w:woods(lt,t,{noStump:true,ground:cone(860,GY+4)})+lulu(lt,t,{x:700,wing:lt>.6?40:undefined})+bun(lt,t,{x:540}),
+  top:twinkle(TX,GY-480,1.2,(.6+.4*Math.sin(t*6))*prog(lt,.6,1)),pops:'',cap:caption('Who dropped them? The pine tree!',lt,.3)}));
+// 30: bye-bye, Bird! (the night starts)
+S.push((lt,t)=>{const u=prog(lt,.6,3.4);let inb='';for(let k=0;k<5;k++)inb+=cone(240-44+k*22,GY-60-(k%2)*6,.42,(k-2)*8);
+  return {n:lerp(.45,.56,prog(lt,0,4)),moon:true,w:woods(lt,t,{noStump:true})+inb+picnicBasket(240,GY+4,.82)+squ(lt,t,{x:380})+bun(lt,t,{x:520})+lulu(lt,t,{x:660,wave:lt>.4&&lt<3})+
+    brd(lt,t,{x:lerp(790,1420,u),y:lerp(GY,80,eout(u)),fly:u>0,noShade:u>0}),
+  pops:'',cap:caption('Bye-bye, Bird!',lt,.3)};});
+// 31: Squirrel takes her basket home
+S.push((lt,t)=>{const u=prog(lt,.6,3.4), x=lerp(380,-160,u);let inb='';for(let k=0;k<5;k++)inb+=cone(x-120-44+k*22,GY-60-(k%2)*6,.42,(k-2)*8);
+  return {n:lerp(.58,.66,prog(lt,0,4)),moon:true,w:woods(lt,t,{noStump:true})+inb+picnicBasket(x-120,GY+4,.82)+squ(lt,t,{x,flip:true,step:u>0&&u<1?lt*12:0})+bun(lt,t,{x:520})+lulu(lt,t,{x:660,flip:true,wave:lt>.4&&lt<3.2}),
+  pops:'',cap:caption('Good night, Squirrel!',lt,.3)};});
+// 32: Lulu and Bunny are sleepy (a yawn)
+S.push((lt,t)=>({n:lerp(.68,.75,prog(lt,0,4)),moon:true,z:1.3,cx:560,cy:410,w:woods(lt,t,{noStump:true})+bun(lt,t,{x:520,eye:lt>1&&lt<2.4?.15:undefined})+lulu(lt,t,{x:660,flip:true,eye:lt>1.6&&lt<3?.15:.8}),
+  pops:'',cap:caption('Lulu and Bunny are sleepy.',lt,.3)}));
+// 33-37: Lulu and Bunny snug under a blanket by the pine tree
+function bed(lt,t,asleep,u=1,o={}){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return woods(lt,t,{noStump:true,ground:o.ground||''})+lulu(lt,t,{x:700,flip:true,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+
+    place(560,GY,bunny({eye:asleep?.12:.7,ear:-6}),{s:.82,sy:br(1)})+cosyBlanket(630,GY+20,330,56,u,'#B9A7FF','#FFFFFF');
+}
+S.push((lt,t)=>({n:lerp(.78,.84,prog(lt,0,4)),moon:true,w:bed(lt,t,false,eio(prog(lt,.4,2.2))),pops:'',cap:caption('They snuggle in.',lt,.3)}));
+// 34: one soft plop: the last cone falls gently into the snow
+S.push((lt,t)=>{const [x0,y0]=conePos(3);
+  return {n:lerp(.85,.88,prog(lt,0,4)),moon:true,w:bed(lt,t,lt>2.6,1,{ground:fallCone(lt,.6,x0,y0,1110,1.4)})+puff(lt,2,1110,GY,.7),
+  pops:'',cap:caption('One soft plop...',lt,.3)};});
+// 35: the woods are quiet (wide, stars)
+S.push((lt,t)=>({n:.9,moon:true,w:bed(lt,t,true,1,{ground:cone(1130,GY+4)})+zzz(lt,720,GY-262,.6),pops:'',cap:caption('Shh... the woods are quiet.',lt,.3)}));
+// 36: good night, pine tree
+S.push((lt,t)=>({n:.93,moon:true,z:1.25,cx:760,cy:360,w:bed(lt,t,true,1,{ground:cone(1130,GY+4)}),top:zzz(lt,720,GY-262,.4)+twinkle(TX,GY-480,1,.5+.4*Math.sin(t*3)),pops:'',cap:caption('Good night, pine tree.',lt,.3)}));
+S.push((lt,t)=>({n:.95,moon:true,z:1.35,cx:580,cy:400,w:bed(lt,t,true,1,{ground:cone(1130,GY+4)}),top:zzz(lt,720,GY-262,.4),pops:pop('The End',400,160,112,GOLD,lt,1,-3,NAVY),cap:caption('Good night, little pine cone.',lt,.3)}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  const o={noFlowers:true,noSun:true,noClouds:true,noMoon:!r.moon};
+  const world0=bg(t,n,treeline(n),o)+snowHills(1,n)+r.w+nightTint(n)+(r.top||'');
+  svg.innerHTML=cam(world0,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,treeline(0),{noFlowers:true,noSun:true,noClouds:true})+snowHills(1,0)+woods(1,0,{noStump:true});
+  s+=cone(900,GY+4)+bun(0,0,{x:540,carrot:true})+lulu(0,0,{x:720,hold:10,eye:1.15})+squ(0,0,{x:370,acorn:true});
+  s+=label(LULU+' and the',420,96,78,PINK,-2);
+  s+=label('Little Pine Cone',440,190,92,CONE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
