@@ -1,0 +1,125 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 205 - Kind Words with Lulu (learning, first words).
+   Five kind words with friends: hello (Bunny hops in), please (Pip lets Lulu play with her ball),
+   thank you (Frog brings a present), sorry (Lulu's ball bumps Bunny's block tower, the block goes back),
+   goodbye (friends hop home). Then all five words together. */
+const SC=[0,5,12,19,26,33,40,48], DUR=48;
+const NAVY='#2D2A6E';
+const NAME=['Hello','Please','Thank you','Sorry','Goodbye'];
+const COL=['#2F8FD8','#E63946','#7B5CFF','#F28C28','#19A3B8'];
+const CAP=['Say hello to friends.','Please is a kind word.','Say thank you for kindness.','Sorry makes it better.','Say goodbye when you go.'];
+const LSAY=['Hello, Bunny!','Can I play, please?','Thank you, Frog!','Oops! Sorry, Bunny!','Goodbye, friends!'];
+const FSAY=['Hello, Lulu!','Yes!','You\u2019re welcome!','That\u2019s OK!','Bye, Lulu!'];
+const TW=.4, TA=.6, TS=2.0, TC=2.2, TL=3.0, TF=4.4;   // word, friend arrives, caption, Lulu talks, friend talks
+
+function lulu(x,lt,t,s,hopAt,wave){
+  const j=jumps(lt,hopAt,.55,24);
+  const w=j.y<0?30*Math.abs(Math.sin(lt*10)):(wave&&lt>wave[0]&&lt<wave[1]?10+28*Math.abs(Math.sin(lt*6)):12+8*Math.sin(lt*3));
+  return shadow(x,522,52*s/.9,-j.y)+place(x,520+j.y,duck({eye:blink(t,0),wing:w}),{s,sx:j.sx,sy:j.sy});
+}
+// speech bubble that pops in at t0 (and out at t1)
+function say(x,y,w,tx,ty,txt,lt,t0,t1=99,size=44,col=NAVY){
+  if(lt<t0||lt>t1)return '';
+  const g=back(prog(lt,t0,t0+.35))*(1-prog(lt,t1-.25,t1));
+  return `<g transform="translate(${x},${y}) scale(${g}) translate(${-x},${-y})">${speech(x,y,w,52,tx,ty,txt,size,col)}</g>`;
+}
+// a friend hopping in from the right to x (between a and b)
+function hopIn(lt,x,a,b){const u=prog(lt,a,b);return {x:lerp(1450,x,eout(u)),y:u>0&&u<1?-Math.abs(Math.sin(u*Math.PI*4))*34:0};}
+function bun(x,y,lt,t,s=.85,flip=false){return shadow(x,522,60*s,-y)+place(x,520+y,bunny({eye:blink(t,.4),ear:6*Math.sin(lt*3)}),{s,flip});}
+function pip(x,y,lt,t,s=.85){return shadow(x,522,56*s,-y)+place(x,520+y,kitten({eye:blink(t,.8),tail:Math.sin(lt*2)}),{s});}
+function frg(x,y,lt,t,s=.9){return shadow(x,522,62*s,-y)+place(x,520+y,frog({eye:blink(t,1.3)}),{s});}
+function pup(x,y,lt,t,s=.85){return shadow(x,522,62*s,-y)+place(x,520+y,puppy({eye:blink(t,1.7),tail:Math.sin(lt*6)}),{s,flip:true});}
+function hearts(x,y,lt,t0){
+  let h='';
+  for(let m=0;m<5;m++){const f=prog(lt,t0+m*.3,t0+m*.3+1.8);if(f<=0||f>=1)continue;
+    h+=heart(x+(m-2)*55+10*Math.sin(f*6+m),y-f*100,1.1+.3*(m%2),m%2?'#FF5D8F':'#FF8FB1',Math.sin(Math.PI*f));}
+  return h;
+}
+
+function scene(k,lt,t){
+  let back='',fr='',talk='',lx=300,hop=[],wave=[TL,TL+1.4];
+  if(k===0){        // hello: Bunny hops in
+    const p=hopIn(lt,880,TA,TS); fr=bun(p.x,p.y,lt,t);
+    hop=[TF+.9];
+    talk=say(480,300,180,350,390,LSAY[0],lt,TL)+say(1060,290,150,930,380,FSAY[0],lt,TF);
+  }else if(k===1){  // please: Pip has a ball, Lulu asks, the ball rolls to Lulu
+    const g=back2(lt); fr=pip(900,0,lt,t,.85*g);
+    const u=eio(prog(lt,TF+.5,TF+1.6)), bx=lerp(770,430,u);
+    back=g>0?ball(bx,520,40,-(770-bx)/40*57.3*1):'';
+    back=g>0?`<g transform="translate(${bx},520) scale(${g}) translate(${-bx},-520)">${ball(bx,520,40,(bx-770)/40*57.3)}</g>`:'';
+    hop=[TF+1.8];
+    talk=say(470,300,260,350,390,LSAY[1],lt,TL)+say(1060,300,95,950,380,FSAY[1],lt,TF);
+  }else if(k===2){  // thank you: Frog hops in with a present, it slides to Lulu
+    const p=hopIn(lt,900,TA,TS); fr=frg(p.x,p.y,lt,t);
+    const u=eio(prog(lt,2.3,2.9)), gx=u>0?lerp(780,450,u):p.x-120, gy=u>0?-Math.sin(Math.PI*u)*60:p.y;
+    back=hearts(640,480,lt,TL+.2)+shadow(gx,524,80,-gy)+giftBox(gx,520+gy,.6,'#FF5D8F','#FFD23F');
+    hop=[TL+.1];
+    talk=say(480,300,210,350,390,LSAY[2],lt,TL)+say(1050,300,190,960,400,FSAY[2],lt,TF,99,40);
+  }else if(k===3){  // sorry: the ball rolls into Bunny's tower, the top block tumbles, then goes back
+    fr=bun(980,0,lt,t);
+    const u=eout(prog(lt,TA,1.6)), bx=lerp(420,692,u)-(lt>1.6?14*eout(prog(lt,1.6,2.2)):0);
+    const f=eio(prog(lt,1.6,2.3)), r=eio(prog(lt,5.3,6.2));
+    // top block: on the tower (760,392) -> on the ground (860,520) -> back on the tower
+    let tx=760,ty=392,rot=0;
+    if(r>0){tx=lerp(860,760,r);ty=lerp(520,392,r)-Math.sin(Math.PI*r)*70;rot=90*(1-r);}
+    else if(f>0){tx=lerp(760,860,f);ty=lerp(392,520,f)-Math.sin(Math.PI*f)*50;rot=90*f;}
+    let sp='';
+    if(lt>6.2){const q=prog(lt,6.2,7);[[-50,-40],[50,-60],[0,-90]].forEach(([dx,dy],m)=>{sp+=sparkle(760+dx,330+dy,1.2,Math.sin(Math.PI*q));});}
+    back=toyBlock(760,520,BLOCKS[4])+toyBlock(760,456,BLOCKS[3])+toyBlock(tx,ty,BLOCKS[0],rot)+ball(bx,520,34,(bx-420)/34*57.3)+sp;
+    wave=[TL,TL+1];
+    talk=say(460,300,250,350,390,LSAY[3],lt,TL)+say(1100,262,125,1005,360,FSAY[3],lt,TF);
+  }else{            // goodbye: friends wave, then hop home
+    const g=back2(lt), u=prog(lt,5.5,6.9), dx=lerp(0,700,eio(u)), dy=u>0&&u<1?-Math.abs(Math.sin(u*Math.PI*3))*30:0;
+    fr=bun(760+dx,dy,lt,t,.85*g)+pip(930+dx,dy,lt,t,.85*g)+frg(1100+dx,dy,lt,t,.9*g);
+    wave=[TL,6.9];
+    talk=say(470,300,230,350,390,LSAY[4],lt,TL)+say(940,265,140,930,330,FSAY[4],lt,TF,5.6);
+  }
+  return back+lulu(lx,lt,t,.9,hop,wave)+fr+talk;
+}
+function back2(lt){return lt<TA?0:back(prog(lt,TA,TA+.5));}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let body='',pops='',cap='';
+  if(i===0){
+    body=hearts(430,440,lt,1.6)+hearts(890,440,lt,1.75)+lulu(640,lt,t,1.15,[1.4,2.4,3.4]);
+    pops=pop('Kind Words',640,132,104,NAVY,lt,.3)+pop('with '+LULU,640,236,84,NAVY,lt,.7,-2);
+  }else if(i<=5){
+    const k=i-1;
+    body=scene(k,lt,t);
+    pops=pop(NAME[k],640,165,124,COL[k],lt,TW);
+    cap=caption(CAP[k],lt,TC);
+  }else{
+    const X=[150,395,640,885,1130];
+    const who=[(x,y)=>frg(x,y,lt,t,.75),(x,y)=>pip(x,y,lt,t,.72),(x,y)=>lulu(x,lt,t,.8,[3.6+2*.35],[4.8,8]),(x,y)=>bun(x,y,lt,t,.72),(x,y)=>pup(x,y,lt,t,.72)];
+    for(let k=0;k<5;k++){
+      const t0=.4+k*.5, j=jumps(lt,[3.6+k*.35],.5,16);
+      body+=k===2?who[k](X[k],0):who[k](X[k],j.y);
+      pops+=pop(NAME[k],X[k],315,46,COL[k],lt,t0+.2);
+    }
+    pops+=pop('Kind words!',640,160,100,NAVY,lt,.2);
+    cap=caption('Kind words make friends happy!',lt,4.6);
+  }
+  svg.innerHTML=bg(t,0,'',{noClouds:true})+body+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noClouds:true});
+  [[530,500,'#FF8FB1'],[590,530,'#FF5D8F'],[650,505,'#FF8FB1'],[710,535,'#FF5D8F']].forEach(([x,y,c])=>{s+=heart(x,y,1.3,c,1);});
+  s+=shadow(300,662,110)+place(300,658,duck({wing:30}),{s:1.6});
+  s+=shadow(1000,662,100)+place(1000,658,bunny({ear:4}),{s:1.35});
+  s+=speech(560,380,150,60,470,440,'Hello!',58,COL[0]);
+  s+=speech(1090,250,160,58,1040,320,'Thank you!',44,COL[2]);
+  s+=label('Kind Words',640,150,118,'#FF5D8F',-3);
+  s+=label('with '+LULU,640,262,84,NAVY,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

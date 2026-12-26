@@ -1,0 +1,130 @@
+{
+  "number": 205,
+  "slug": "kind-words-with-lulu",
+  "format": "learning",
+  "ages": "3-6",
+  "title": "Kind Words with Lulu | Learn First Words for Kids",
+  "description": "Lulu the little duck learns five kind words with her friends: hello, please, thank you, sorry and goodbye.\n\nSay each word out loud as it appears.\n\nA short, gentle first-words video for children aged 3 to 6.",
+  "duration": 48,
+  "seed": 205,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 1.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 2.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 3.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 5.4,
+      "type": "pop"
+    },
+    {
+      "t": 6.0,
+      "type": "boing_high"
+    },
+    {
+      "t": 12.4,
+      "type": "pop"
+    },
+    {
+      "t": 12.7,
+      "type": "pop"
+    },
+    {
+      "t": 16.9,
+      "type": "boing_low"
+    },
+    {
+      "t": 19.4,
+      "type": "pop"
+    },
+    {
+      "t": 20.0,
+      "type": "boing_high"
+    },
+    {
+      "t": 21.9,
+      "type": "ding"
+    },
+    {
+      "t": 22.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 26.4,
+      "type": "pop"
+    },
+    {
+      "t": 27.6,
+      "type": "boing_low"
+    },
+    {
+      "t": 28.3,
+      "type": "pop"
+    },
+    {
+      "t": 32.2,
+      "type": "sparkle"
+    },
+    {
+      "t": 33.4,
+      "type": "pop"
+    },
+    {
+      "t": 33.7,
+      "type": "pop"
+    },
+    {
+      "t": 38.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 40.6,
+      "type": "pop"
+    },
+    {
+      "t": 41.1,
+      "type": "pop"
+    },
+    {
+      "t": 41.6,
+      "type": "pop"
+    },
+    {
+      "t": 42.1,
+      "type": "pop"
+    },
+    {
+      "t": 42.6,
+      "type": "pop"
+    },
+    {
+      "t": 44.6,
+      "type": "ding"
+    }
+  ],
+  "check_times": [
+    2.5,
+    8.6,
+    10.8,
+    15.6,
+    17.6,
+    22.6,
+    24.6,
+    28.0,
+    30.6,
+    31.8,
+    36.6,
+    38.0,
+    38.8,
+    44.0,
+    46.5
+  ]
+}

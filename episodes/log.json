@@ -4168,5 +4168,28 @@
   "published": "2026-12-25",
   "long": true,
   "duration": 152
+ },
+ {
+  "number": 205,
+  "slug": "kind-words-with-lulu",
+  "format": "learning",
+  "ages": "3-6",
+  "title": "Kind Words with Lulu | Learn First Words for Kids",
+  "topic": "First words, kind words with friends: hello (Bunny hops in, 'Hello, Bunny!' 'Hello, Lulu!'), please (Pip the kitten has a ball, 'Can I play, please?' 'Yes!', the ball rolls to Lulu), thank you (Frog hops in with a pink present, 'Thank you, Frog!' 'You're welcome!', hearts), sorry (Lulu's ball bumps Bunny's block tower, the top block tumbles, 'Oops! Sorry, Bunny!' 'That's OK!', the block goes back on top), goodbye (Bunny, Pip and Frog say 'Bye, Lulu!' and hop home); all five words together with Frog, Pip, Lulu, Bunny and Puppy, 'Kind words make friends happy!'",
+  "cast": [
+   "duck",
+   "bunny",
+   "kitten",
+   "frog",
+   "puppy",
+   "ball",
+   "giftBox",
+   "toyBlock",
+   "heart"
+  ],
+  "videoId": "zxemjT_aENE",
+  "tiktokPostId": 486467145,
+  "published": "2026-12-26",
+  "duration": 48
  }
 ]
