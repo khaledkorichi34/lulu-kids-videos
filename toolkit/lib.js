@@ -3330,3 +3330,42 @@ function lighthouseGlow(x,y,s=1,g=.6,beam=true){
   return `<defs><radialGradient id="lhglow"><stop offset="0" stop-color="#FFF3B8" stop-opacity=".75"/><stop offset="1" stop-color="#FFF3B8" stop-opacity="0"/></radialGradient></defs>`+b+
   `<circle cx="${x}" cy="${cy}" r="${(50+40*g)*s}" fill="url(#lhglow)" opacity="${(.35+.65*g).toFixed(3)}"/>`;
 }
+
+/* ---------- hermit crab (episode 210) ---------- */
+// hermitShell(o): an empty spiral sea shell lying on the sand, opening at the right, origin at the middle
+// of its bottom (about 150 wide and 110 tall at size 1). o = {size, col, stripe, wob (rocking angle)}.
+function hermitShell(o={}){
+  const z=o.size||1, col=o.col||'#B58CFF', st=o.stripe||'#E5D9FF', w=o.wob||0;
+  return `<g transform="rotate(${w.toFixed(1)}) scale(${z})">
+  <ellipse cx="-4" cy="-3" rx="64" ry="7" fill="#000" opacity=".12"/>
+  <circle cx="-86" cy="-104" r="9" fill="${col}"/><circle cx="-70" cy="-94" r="15" fill="${col}"/>
+  <circle cx="-46" cy="-78" r="26" fill="${col}"/>
+  <ellipse cx="-6" cy="-48" rx="58" ry="46" fill="${col}"/>
+  <path d="M-58,-60 Q-30,-96 12,-88 M-48,-26 Q-10,-62 40,-62 M-84,-100 Q-66,-112 -50,-102" stroke="${st}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/>
+  <ellipse cx="-30" cy="-70" rx="14" ry="7" fill="#fff" opacity=".35" transform="rotate(-30 -30 -70)"/>
+  <ellipse cx="36" cy="-34" rx="17" ry="27" fill="#5B4380" opacity=".55"/></g>`;
+}
+// hermitCrab(o): little hermit crab living in a spiral shell, facing right, origin at its feet (about 170 wide
+// and 120 tall at s=1). o = {peek 0..1 (0 = all tucked inside, 1 = out), eye, claw 0..1 (claw waves up),
+// step (walking phase, legs shuffle), size (shell size, 1 = just right, smaller = tight shell, bigger = too big),
+// col, stripe (shell colours), wob (rock the shell), asleep, noShell (only the crab), feet 0..1 (with peek 0:
+// only the little legs poke out under the shell)}.
+function hermitCrab(o={}){
+  const p=clamp(o.peek==null?1:o.peek), e=o.eye==null?1:o.eye, c=clamp(o.claw||0), st=o.step||0, z=o.size||1;
+  const O='#FF8A4C', D='#E0663A', ox=34*Math.min(z,1.15);
+  let crab='';
+  const legsOf=()=>[0,1,2].map(k=>{const w=4*Math.sin(st+k*1.4);return `<path d="M${-4+k*9},-24 Q${10+k*12},${-22+w} ${16+k*14},${-2+w*.4}" stroke="${D}" stroke-width="7" fill="none" stroke-linecap="round"/>`;}).join('');
+  if(p<=0&&o.feet>0){const f=clamp(o.feet);crab=`<g transform="translate(${(ox-10).toFixed(1)},0) translate(0,-6) scale(${f.toFixed(3)}) translate(0,6)">${legsOf()}</g>`;}
+  if(p>0){
+    const legs=[0,1,2].map(k=>{const w=4*Math.sin(st+k*1.4);return `<path d="M${-4+k*9},-24 Q${10+k*12},${-22+w} ${16+k*14},${-2+w*.4}" stroke="${D}" stroke-width="7" fill="none" stroke-linecap="round"/>`;}).join('');
+    const eye=(bx,tx)=>`<path d="M${bx},-46 L${tx},-70" stroke="${O}" stroke-width="6" stroke-linecap="round"/>
+      <g transform="translate(${tx},-76)"><circle r="9.5" fill="#fff"/>${o.asleep?`<path d="M-5,0 Q0,4 5,0" stroke="#2b1d12" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<g transform="scale(1,${e})"><circle cx="1.5" cy="1" r="5.5" fill="#2b1d12"/><circle cx="3.3" cy="-1" r="2" fill="#fff"/></g>`}</g>`;
+    const claw=`<g transform="translate(22,-30) rotate(${(-8-34*c).toFixed(1)})"><path d="M0,0 L22,-6" stroke="${O}" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="32" cy="-8" rx="14" ry="11" fill="${O}"/><path d="M34,-8 L46,-14" stroke="${D}" stroke-width="3.5" stroke-linecap="round"/></g>`;
+    crab=`<g transform="translate(${ox.toFixed(1)},0) translate(-6,-30) scale(${p.toFixed(3)}) translate(6,30)">${legs}${eye(4,0)}${eye(16,20)}
+      <ellipse cx="8" cy="-34" rx="22" ry="18" fill="${O}"/>
+      <circle cx="20" cy="-30" r="5" fill="#FF9AA2" opacity=".9"/>
+      <path d="M6,-28 Q13,-22 20,-27" stroke="#7a2d12" stroke-width="3" fill="none" stroke-linecap="round"/>${claw}</g>`;
+  }
+  return (o.noShell?'':hermitShell({size:z,col:o.col,stripe:o.stripe,wob:o.wob}))+crab;
+}

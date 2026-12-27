@@ -1,0 +1,284 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 210 - Lulu and the Walking Shell (long evening story, about 2.5 minutes, on the beach).
+   Hook: a little pink shell scoots across the sand all by itself. "Why is the shell walking?"
+   Turtle? Not mine, my shell is on my back. It moves again! Crab spots tiny feet.
+   Tries to say hello: Lulu knocks, Turtle asks please, Crab waves. Still shy. They sit and wait quietly:
+   two little eyes peek out, and Tiko the hermit crab comes out. Picture cards: hermit crabs live in old
+   shells; growing crabs need bigger shells. Tiko's shell is too small! Tries: a big shell (too big, it
+   wobbles), a tiny shell (too small), then a wave brings an empty purple shell: just right. Zip, Tiko moves in.
+   Surprise: a tinier hermit crab takes the old pink shell. Sunset dance, the answer, the lighthouse glows,
+   bye Crab, everyone snuggles in, Tiko tucks into his shell. (new hermitCrab() and hermitShell() in lib) */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', CRAB='#F2554A';
+const GY=520;
+const LHX=118, LHY=482, LHS=.8;          // lighthouse on the rocks (left)
+// Tiko's shells
+const OLD={size:.72,col:'#FFB4C2',stripe:'#FFFFFF'};   // the little pink shell (too small)
+const NEW={size:1,col:'#B58CFF',stripe:'#E5D9FF'};     // the purple shell (just right)
+const BIG={size:1.6,col:'#7FC8E8',stripe:'#D8F1FF'};   // too big
+const TINY={size:.42,col:'#FFD166',stripe:'#FFF3C4'};  // too small
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#B08A52" opacity=".25"/>`;
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return (o.noShade?'':shade(o.x,58*s*(1-clamp(-j.y/260)*.5),y+2))+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.rot||0});
+}
+function tur(lt,t,o){
+  const s=o.s||.75, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||14);
+  return (o.noShade?'':shade(o.x,64,y+2))+place(o.x,y+j.y,turtle({eye:o.eye!=null?o.eye:blink(t,1.4),step:o.step||0,hide:o.hide||0,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+function crb(lt,t,o){
+  const s=o.s||.62, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||16);
+  return (o.noShade?'':shade(o.x,56,y+2))+place(o.x,y+j.y,crab({eye:o.eye!=null?o.eye:blink(t,.9),claw:o.claw||0,step:o.step||0}),{s,sx:j.sx,sy:j.sy});
+}
+// Tiko the hermit crab. o = {x, y, s, flip, peek, feet, claw, step, hops, h, eye, asleep, shell (OLD/NEW/BIG/TINY), wob, rot}
+function tiko(lt,t,o){
+  const s=o.s||.9, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.35,o.h||14), sh=o.shell||OLD;
+  return place(o.x,y+j.y,hermitCrab({peek:o.peek!=null?o.peek:1,feet:o.feet||0,eye:o.eye!=null?o.eye:blink(t,2.1),claw:o.claw||0,step:o.step||0,
+    size:sh.size,col:sh.col,stripe:sh.stripe,wob:o.wob||0,asleep:o.asleep,noShell:o.noShell}),{s,flip:o.flip,sx:j.sx,sy:j.sy,rot:o.rot||0});
+}
+const shellAt=(x,sh,o={})=>place(x,o.y!=null?o.y:GY,hermitShell({size:sh.size,col:sh.col,stripe:sh.stripe,wob:o.wob||0}),{s:o.s||.9,flip:o.flip,rot:o.rot||0});
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+function puff(lt,t0,x,y,sc=1){const q=lt-t0;if(q<0||q>1.2)return '';const u=q/1.2;let s='';
+  for(let k=0;k<6;k++){const a=Math.PI*(1+k/5), d=(16+44*eout(u))*sc;s+=`<circle cx="${(x+Math.cos(a)*d).toFixed(1)}" cy="${(y+Math.sin(a)*d*.5).toFixed(1)}" r="${((10-5*u)*sc).toFixed(1)}" fill="#FFF3D6" opacity="${(1-u).toFixed(2)}"/>`;}return s;}
+function burst(lt,t0,x,y,r=40,sc=1){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=(r+60*eout(u))*sc; s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,(1-.5*u)*sc,1-u);}
+  return s;
+}
+// a little scoot: moves from x0 to x1 between lt a and b in small hops; returns {x, y}
+function scoot(lt,a,b,x0,x1,n=4){
+  const u=prog(lt,a,b), x=lerp(x0,x1,u);
+  const y=(u>0&&u<1)?-10*Math.abs(Math.sin(Math.PI*n*u)):0;
+  return {x,y,moving:u>0&&u<1,rock:(u>0&&u<1)?8*Math.sin(Math.PI*2*n*u):0};
+}
+
+/* ---------- the place: a sunny beach with a lighthouse ---------- */
+function beach(t,n,o={}){
+  let s=`<defs>${skyGrad('bsky',mix('#5EC2FF','#14153F',n),mix('#DDF5FF','#4A4FA3',n))}</defs><rect width="1280" height="720" fill="url(#bsky)"/>`;
+  if(n>0)STARS.forEach(p=>{if(p[1]<330)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#FFF8D6" opacity="${(n*(.55+.45*Math.sin(t*3+p[3]))).toFixed(2)}"/>`;});
+  const glow=Math.sin(Math.PI*clamp(n*1.6))*.55;
+  if(glow>0)s+=`<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9E7A" stop-opacity="0"/><stop offset="1" stop-color="#FFB36B" stop-opacity="1"/></linearGradient></defs><rect y="170" width="1280" height="202" fill="url(#dusk)" opacity="${glow.toFixed(2)}"/>`;
+  if(!o.noSun)s+=sun(t,1150,100+n*560);
+  if(o.moon)s+=moon(1150,680-n*540);
+  const co=1-n*.7;
+  s+=cloud(470+6*Math.sin(t*.3),318,.55,co*.9)+cloud(860+6*Math.sin(t*.25+1),300,.45,co*.8);
+  s+=`<rect y="370" width="1280" height="124" fill="${mix('#2F9BE0','#1F4F98',n)}"/><rect y="370" width="1280" height="12" fill="${mix('#7CC8F5','#3F7FC8',n)}"/>`;
+  s+=waves(560,414,300,t*.6)+waves(1080,444,220,t*.7)+waves(300,452,160,t*.5);
+  s+=`<path d="M0,482 Q320,462 640,478 T1280,470 L1280,720 L0,720Z" fill="${mix('#F7E2B0','#C9B38A',n*.6)}"/>`;
+  s+=`<path d="M0,490 Q320,470 640,486 T1280,478" stroke="#fff" stroke-width="7" fill="none" opacity=".6"/>`;
+  s+=`<path d="M0,592 Q400,562 800,588 T1280,577 L1280,720 L0,720Z" fill="${mix('#EFD39A','#B9A27A',n*.6)}"/>`;
+  s+=rock(64,508,.72,'#8C8FA0')+rock(196,504,.56,'#9A9DAE');
+  s+=lighthouse(LHX,LHY,LHS,o.g||0);
+  if(!o.thumb)s+=seashell(1222,560,.3,'#D9C2FF',-8)+`<circle cx="1040" cy="560" r="3" fill="#C9A464"/><circle cx="330" cy="570" r="3.5" fill="#C9A464"/>`;
+  return s;
+}
+// a wave washing up the sand (u = 0..1 up and back) and the foam on its edge
+function wash(u,x0=520,x1=1240){
+  if(u<=0||u>=1)return '';
+  const r=Math.sin(Math.PI*u), y=484+70*r;
+  return `<path d="M${x0},482 L${x1},476 L${x1},${(y-6).toFixed(1)} Q${(x0+x1)/2+120},${(y+14).toFixed(1)} ${(x0+x1)/2},${y.toFixed(1)} T${x0},${(y-8).toFixed(1)}Z" fill="#9FD8F7" opacity="${(.85*Math.min(1,r*2)).toFixed(2)}"/>
+  <path d="M${x1},${(y-6).toFixed(1)} Q${(x0+x1)/2+120},${(y+14).toFixed(1)} ${(x0+x1)/2},${y.toFixed(1)} T${x0},${(y-8).toFixed(1)}" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" opacity="${Math.min(1,r*2).toFixed(2)}"/>`;
+}
+
+/* ---------- positions ---------- */
+const LX=560;         // Lulu
+const TX=330;         // Turtle
+const CX=1100;        // Crab
+const S1=880, S2=960; // the shell before and after it moves again
+
+/* ---------- scenes ---------- */
+const S=[];
+// 0: hook: the little pink shell scoots across the sand all by itself
+S.push((lt,t)=>{const m=scoot(lt,.1,1.6,1020,S1,5);
+  return {w:lulu(lt,t,{x:LX,hops:[1.2],h:26,eye:lt>1?1.2:undefined,wing:lt>1.1?30:undefined})+tiko(lt,t,{x:m.x,y:GY+m.y,peek:0,flip:true,wob:m.rock}),
+  pops:pop('Scoot!',330,165,110,PINK,lt,.4,-3),cap:caption('Why is the shell walking?',lt,1.1)};});
+// 1: title
+S.push((lt,t)=>({w:lulu(lt,t,{x:LX,eye:lt>2&&lt<2.2?.15:undefined})+tiko(lt,t,{x:S1,peek:0,flip:true}),
+  pops:pop(LULU+' and the',420,96,74,PINK,lt,.2,-2)+pop('Walking Shell',440,184,92,PURPLE,lt,.6,-2),cap:caption('A little pink shell!',lt,1.2)}));
+// 2: close-up: hello, little shell? (it keeps still)
+S.push((lt,t)=>({z:1.7,cx:760,cy:430,w:lulu(lt,t,{x:LX+60,rot:lt>.4?6*eio(prog(lt,.4,1)):0})+tiko(lt,t,{x:S1,peek:0,flip:true}),
+  top:qmarks(lt,780,300),pops:'',cap:caption('Hello, little shell?',lt,.4)}));
+// 3: Turtle walks in from the left
+S.push((lt,t)=>{const u=prog(lt,0,2.2);
+  return {w:tur(lt,t,{x:lerp(-120,TX,eout(u)),step:u<1?lt*9:0})+lulu(lt,t,{x:LX,flip:lt>2})+tiko(lt,t,{x:S1,peek:0,flip:true}),
+  pops:pop('Hello!',640,165,100,GREEN,lt,2,-3),cap:caption('Hello, Turtle!',lt,1.2)};});
+// 4: is it your shell, Turtle?
+S.push((lt,t)=>({z:1.4,cx:460,cy:420,w:tur(lt,t,{x:TX,eye:lt>1.6?1.1:undefined})+lulu(lt,t,{x:LX,flip:true,wing:lt>.4&&lt<2?10:undefined}),
+  top:qmarks(lt,420,250),pops:'',cap:caption('Is it your shell, Turtle?',lt,.3)}));
+// 5: no! my shell is on my back (Turtle pops into his shell and out again)
+S.push((lt,t)=>{const h=lt<.6?0:lt<1.3?eio(prog(lt,.6,1.1)):1-eio(prog(lt,1.8,2.4));
+  return {z:1.4,cx:460,cy:420,w:tur(lt,t,{x:TX,hide:h})+lulu(lt,t,{x:LX,flip:true,eye:lt>1&&lt<2.2?1.15:undefined}),
+  pops:pop('No!',860,165,110,GREEN,lt,.3,3),cap:caption('No! My shell is on my back.',lt,.3)};});
+// 6: surprise: the shell scoots again, both jump
+S.push((lt,t)=>{const m=scoot(lt,.4,1.8,S1,S2,4);
+  return {w:tur(lt,t,{x:TX,hops:[1.1],h:24})+lulu(lt,t,{x:LX,hops:[1],h:30,eye:lt>.9?1.2:undefined,wing:lt>.9?30:undefined})+tiko(lt,t,{x:m.x,y:GY+m.y,peek:0,flip:true,wob:m.rock}),
+  pops:pop('Scoot!',330,165,110,PINK,lt,.5,-3),cap:caption('Look! It moved again!',lt,1)};});
+// 7: Crab scuttles in from the right
+S.push((lt,t)=>{const u=prog(lt,0,2);
+  return {w:tur(lt,t,{x:TX})+lulu(lt,t,{x:LX})+tiko(lt,t,{x:S2,peek:0,flip:true})+crb(lt,t,{x:lerp(1400,CX,eout(u)),step:u<1?lt*14:0,claw:lt>2?.6+.4*Math.sin(lt*6):0}),
+  pops:pop('Snip, snap!',380,165,96,CRAB,lt,.4,-3),cap:caption('Hello, Crab!',lt,1.2)};});
+// 8: close-up: Crab spots tiny feet under the shell
+S.push((lt,t)=>{const f=lt<.8?0:lt<3?eout(prog(lt,.8,1.2)):1-prog(lt,3,3.3);
+  return {z:2,cx:1000,cy:440,w:tiko(lt,t,{x:S2,peek:0,feet:f,step:lt*10,flip:true})+crb(lt,t,{x:CX,claw:.3}),
+  top:twinkle(S2-30,GY-20,.7,(.6+.4*Math.sin(t*6))*prog(lt,1,1.3)*(lt<3?1:0)),pops:pop('Feet!',330,165,104,ORANGE,lt,1,-3),cap:caption('Look! Tiny feet!',lt,1)};});
+// 9: try 1: Lulu knocks gently: knock, knock
+S.push((lt,t)=>{const u=eio(prog(lt,0,1.2));
+  return {z:1.5,cx:850,cy:420,w:tur(lt,t,{x:TX})+lulu(lt,t,{x:lerp(LX,S2-170,u),wing:lt>1.4&&lt<2.6?10+20*Math.abs(Math.sin((lt-1.4)*6)):undefined})+tiko(lt,t,{x:S2,peek:0,flip:true})+crb(lt,t,{x:CX}),
+  pops:pop('Knock, knock!',420,165,92,BLUE,lt,1.4,-3),cap:caption('Knock, knock! Hello?',lt,.4)};});
+// 10: try 2: Turtle asks kindly
+S.push((lt,t)=>({w:tur(lt,t,{x:TX+120,eye:lt>2.6?.9:undefined})+lulu(lt,t,{x:S2-170})+tiko(lt,t,{x:S2,peek:0,flip:true})+crb(lt,t,{x:CX}),
+  top:qmarks(lt,900,330),pops:pop('Please?',380,165,100,GREEN,lt,.5,-3),cap:caption('Please come out, little shell!',lt,.3)}));
+// 11: try 3: Crab waves his claws: still shy
+S.push((lt,t)=>({z:1.5,cx:1000,cy:420,w:lulu(lt,t,{x:S2-170})+tiko(lt,t,{x:S2,peek:0,flip:true,wob:lt>2&&lt<2.6?3*Math.sin(lt*30):0})+crb(lt,t,{x:CX,claw:lt>.4?.5+.5*Math.sin(lt*7):0,hops:[.6,1.4],h:12}),
+  pops:pop('Hello!',420,165,100,CRAB,lt,.4,-3),cap:caption('It is still shy.',lt,1.4)}));
+// 12: Lulu has an idea: let's sit and wait quietly
+S.push((lt,t)=>({z:1.35,cx:600,cy:420,w:tur(lt,t,{x:TX+120})+lulu(lt,t,{x:LX,hops:[.4],h:24,wing:lt>.4?30:undefined})+tiko(lt,t,{x:S2,peek:0,flip:true}),
+  top:burst(lt,.4,LX+10,GY-240,20,.7),pops:pop('Idea!',330,165,104,GOLD,lt,.4,-3,NAVY),cap:caption("Let's sit and wait quietly.",lt,.6)}));
+// 13: everyone sits still and waits (a wide shot)
+S.push((lt,t)=>({w:tur(lt,t,{x:TX+60})+lulu(lt,t,{x:LX})+crb(lt,t,{x:740})+tiko(lt,t,{x:S2,peek:0,flip:true}),
+  pops:pop('Shh...',640,165,104,TEAL,lt,.4,3),cap:caption('Shh... we wait.',lt,.3)}));
+// 14: two little eyes peek out
+S.push((lt,t)=>{const p=lt<.8?0:lt<2?.45*eout(prog(lt,.8,1.4)):.45;
+  return {z:2.1,cx:930,cy:450,w:tiko(lt,t,{x:S2,peek:p,flip:true,eye:lt>2.6&&lt<2.8?.15:undefined})+crb(lt,t,{x:CX+40,eye:lt>1.2?1.2:undefined}),
+  pops:pop('Peek!',330,165,104,ORANGE,lt,1,-3),cap:caption('Two little eyes!',lt,1.1)};});
+// 15: Tiko the hermit crab comes out and says hello
+S.push((lt,t)=>{const p=lerp(.45,1,eout(prog(lt,.2,1.2)));
+  return {w:tur(lt,t,{x:TX+60,hops:[1.6],h:16})+lulu(lt,t,{x:LX,hops:[1.5],h:20,wing:lt>1.5?30:undefined})+crb(lt,t,{x:740,hops:[1.7]})+tiko(lt,t,{x:S2,peek:p,flip:true,claw:lt>1.2?.6+.4*Math.sin(lt*7):0}),
+  pops:pop('Hello!',330,165,104,ORANGE,lt,1,-3),cap:caption('Hello! I am Tiko.',lt,1)};});
+// 16-17: picture cards
+const CARD=`<rect x="140" y="50" width="1000" height="480" rx="40" fill="#FFF8E7"/><rect x="140" y="50" width="1000" height="480" rx="40" fill="none" stroke="#E5D9FF" stroke-width="10"/>`;
+const SANDLINE=`<ellipse cx="640" cy="476" rx="330" ry="24" fill="#F7E2B0"/>`;
+const cardBack=(lt,t)=>tur(lt,t,{x:TX+60})+lulu(lt,t,{x:LX})+tiko(lt,t,{x:S2,flip:true});
+// 16: Tiko is a hermit crab
+S.push((lt,t)=>({w:cardBack(lt,t),top:CARD+SANDLINE+place(640,470,hermitCrab({...OLD,size:1,col:OLD.col,stripe:OLD.stripe,eye:blink(t,.4),claw:lt>1?.5+.5*Math.sin(lt*5):0}),{s:2.6})+burst(lt,.3,640,260,60,.8),
+  pops:'',cap:caption('Tiko is a hermit crab.',lt,.3)}));
+// 17: hermit crabs live in old shells (an empty shell, the crab walks in)
+S.push((lt,t)=>{const u=prog(lt,.6,2.2), x=lerp(1000,560+34*2.2,eio(u));let s=CARD+SANDLINE;
+  if(lt<2.2)s+=place(560,470,hermitShell({col:'#FFB4C2',stripe:'#fff'}),{s:2.2})+place(x+34*2.2,470,hermitCrab({noShell:true,step:lt*12,eye:blink(t,.4)}),{s:2.2,flip:true});
+  else s+=place(560,470,hermitCrab({col:'#FFB4C2',stripe:'#fff',peek:eout(prog(lt,2.2,2.8)),eye:blink(t,.4)}),{s:2.2})+burst(lt,2.6,560,280,50,.8);
+  return {w:cardBack(lt,t),top:s,pops:'',cap:caption('Hermit crabs live in old shells.',lt,.3)};});
+// 18: the problem: Tiko's shell is too small (he squeezes and wiggles)
+S.push((lt,t)=>({z:1.9,cx:900,cy:440,w:lulu(lt,t,{x:LX+80,eye:lt>1?1.1:undefined})+tiko(lt,t,{x:S2,flip:true,wob:lt>.4?5*Math.sin(lt*14):0,rot:0}),
+  pops:pop('Squeeze!',330,205,100,PINK,lt,.4,-3),cap:caption('Oh no! My shell is too small.',lt,.6)}));
+// 19: card: growing crabs need bigger shells (small shell -> bigger shell)
+S.push((lt,t)=>{let s=CARD+SANDLINE+place(430,470,hermitCrab({...OLD,eye:blink(t,.4)}),{s:2})+
+    `<path d="M600,330 L700,330" stroke="${ORANGE}" stroke-width="16" stroke-linecap="round" opacity="${prog(lt,.8,1.2).toFixed(2)}"/><path d="M690,300 L730,330 L690,360Z" fill="${ORANGE}" opacity="${prog(lt,.8,1.2).toFixed(2)}"/>`;
+  if(lt>1.4)s+=place(880,470,hermitCrab({...NEW,peek:eout(prog(lt,1.4,2)),eye:blink(t,.4)}),{s:2*back(prog(lt,1.4,1.8))})+burst(lt,1.8,880,270,50,.8);
+  return {w:cardBack(lt,t),top:s,pops:'',cap:caption('Growing crabs need bigger shells.',lt,.3)};});
+// 20: let's find a new shell! everyone hops
+S.push((lt,t)=>({w:tur(lt,t,{x:TX+60,hops:[.6],h:16})+lulu(lt,t,{x:LX,hops:[.4,1.2],h:24,wing:30})+crb(lt,t,{x:740,hops:[.5,1.3],claw:.8})+tiko(lt,t,{x:S2,flip:true,hops:[.7,1.5],claw:.6}),
+  pops:pop("Let's look!",640,165,100,TEAL,lt,.3,3),cap:caption("Let's find a new shell!",lt,.4)}));
+// 21: try 1: Turtle pushes a big blue shell in
+const BX=700;
+S.push((lt,t)=>{const u=eio(prog(lt,.2,2.2)), bx=lerp(160,BX,u);
+  return {w:shellAt(bx,BIG,{flip:true,rot:u<1?3*Math.sin(lt*8):0})+tur(lt,t,{x:bx-190,step:u<1?lt*9:0})+tiko(lt,t,{x:S2,flip:true,eye:lt>2.2?1.15:undefined})+lulu(lt,t,{x:1150,flip:true}),
+  pops:pop('Big!',330,165,110,BLUE,lt,2.2,-3),cap:caption('How about this one?',lt,.4)};});
+// 22: Tiko tries it: wobble, wobble, too big!
+S.push((lt,t)=>{const w=lt>.6?10*Math.sin(lt*7)*clamp((lt-.6)*1.2):0;
+  return {z:1.5,cx:780,cy:420,w:tur(lt,t,{x:BX-190})+shellAt(S2,OLD,{flip:true})+tiko(lt,t,{x:BX,shell:BIG,flip:true,peek:eout(prog(lt,.1,.6)),wob:w}),
+  pops:pop('Wobble!',430,150,100,BLUE,lt,.8,-3),cap:caption('Wobble! It is too big.',lt,1)};});
+// 23: try 2: Crab brings a tiny yellow shell: too small!
+S.push((lt,t)=>{const u=eio(prog(lt,0,1.6));
+  return {z:1.6,cx:900,cy:430,w:tiko(lt,t,{x:S2-70,flip:false,rot:lt>2?8*Math.sin((lt-2)*9)*(lt<3?1:0):0})+shellAt(lerp(1220,S2+60,u),TINY,{flip:true})+crb(lt,t,{x:lerp(1340,CX,u),step:u<1?lt*14:0,claw:.4}),
+  pops:pop('Tiny!',360,165,104,ORANGE,lt,1.4,-3),cap:caption('This one is too small!',lt,1.4)};});
+// 24: surprise: splash! a wave brings a purple shell
+const NX=820;
+S.push((lt,t)=>{const u=prog(lt,.3,2.4), sh=lt>1.4?shellAt(NX,NEW,{flip:true}):'';
+  return {w:sh+wash(u)+tur(lt,t,{x:280,hops:[1.4],h:20})+lulu(lt,t,{x:480,hops:[1.3],h:24,eye:lt>1.2?1.2:undefined})+tiko(lt,t,{x:640,flip:false,hops:[1.5],h:16})+crb(lt,t,{x:1100,hops:[1.6]}),
+  top:burst(lt,2.4,NX,GY-60,30,.7),pops:pop('Splash!',330,165,104,BLUE,lt,.9,-3),cap:caption('Splash! The sea brings a shell!',lt,1)};});
+// 25: is it empty? Tiko peeks inside: yes, it is empty
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.4));
+  return {z:2,cx:760,cy:440,w:shellAt(NX,NEW,{flip:true})+tiko(lt,t,{x:lerp(640,700,u),flip:false,rot:lt>1.4&&lt<3?14*eio(prog(lt,1.4,1.8)):0}),
+  top:qmarks(lt,800,390),pops:'',cap:caption('Is it empty? Yes, it is!',lt,.4)};});
+// 26: zip! Tiko moves in (out of the old shell, into the new one)
+S.push((lt,t)=>{const A=660, u=prog(lt,1,1.7);
+  let w='';
+  if(lt<1)w=shellAt(NX,NEW,{flip:true})+tiko(lt,t,{x:A,flip:false});
+  else if(u<1){const x=lerp(A+34*.9,NX-34*.9,eio(u))-34*.9, y=GY-Math.sin(Math.PI*u)*60;
+    w=shellAt(A,OLD)+shellAt(NX,NEW,{flip:true})+place(x,y,hermitCrab({noShell:true,step:lt*14,claw:.5}),{s:.9});}
+  else w=shellAt(A,OLD)+tiko(lt,t,{x:NX,shell:NEW,flip:true,peek:eout(prog(lt,1.7,2.1))});
+  return {z:1.6,cx:740,cy:430,w:w+puff(lt,2.1,NX,GY,.8),pops:pop('Zip!',520,150,110,ORANGE,lt,1,-3),cap:caption('Zip! Tiko moves in.',lt,1)};});
+// 27: just right! everyone cheers (hearts first, then the friends)
+S.push((lt,t)=>({w:shellAt(660,OLD)+hearts(lt,.6,NX-60,GY-160)+tur(lt,t,{x:280,hops:[.8],h:18})+lulu(lt,t,{x:480,hops:[.6,1.4],h:22,wing:30})+tiko(lt,t,{x:NX,shell:NEW,flip:true,hops:[.5,1.1,1.7],h:18,claw:.8})+crb(lt,t,{x:1080,hops:[.7,1.5],claw:.8}),
+  pops:pop('Hooray!',640,165,104,GOLD,lt,.4,3,NAVY),cap:caption('This shell is just right!',lt,.4)}));
+// 28: surprise: a tinier hermit crab takes the old pink shell
+const PX=660+34*.72*.9;
+const tinyCrab=(lt,t,x,o={})=>shellAt(x,OLD)+place(x+34*.72*.9-34*.6,GY+(o.y||0),hermitCrab({noShell:true,peek:o.peek!=null?o.peek:1,eye:blink(t,.3),claw:o.claw||0}),{s:.6});
+S.push((lt,t)=>{const u=prog(lt,.4,2.2);let w='';
+  if(lt<2.2)w=shellAt(660,OLD)+place(lerp(1360,PX,eio(u))+34*.6,GY,hermitCrab({noShell:true,step:lt*14,eye:blink(t,.3)}),{s:.6,flip:true});
+  else w=tinyCrab(lt,t,660,{peek:eout(prog(lt,2.2,2.7)),claw:lt>2.8?.8:0})+burst(lt,2.6,660,GY-80,24,.6);
+  return {n:.12,z:1.5,cx:780,cy:420,w:w+tiko(lt,t,{x:NX+80,shell:NEW,flip:true,eye:lt>.8?1.15:undefined}),
+  pops:pop('A friend!',460,150,100,PINK,lt,2.4,-3),cap:caption('A tiny crab takes the old shell!',lt,.8)};});
+// 29: what fun! everyone dances on the sand at sunset
+S.push((lt,t)=>({n:lerp(.18,.3,prog(lt,0,4)),w:tinyCrab(lt,t,560)+tur(lt,t,{x:300,hops:every(.4,3.8,.8),h:14})+lulu(lt,t,{x:470,hops:every(.6,3.8,.8),h:16,wave:true})+
+    tiko(lt,t,{x:680,shell:NEW,hops:every(.3,3.8,.6),h:16,claw:.5+.5*Math.sin(lt*6)})+crb(lt,t,{x:860,hops:every(.5,3.8,.7),h:16,claw:.5+.5*Math.sin(lt*6+1)}),
+  pops:pop('What fun!',640,165,100,PINK,lt,.4,3),cap:caption('Dancing on the sand!',lt,.3)}));
+// 30: the answer: why did the shell walk? Tiko lives inside!
+S.push((lt,t)=>({n:lerp(.32,.42,prog(lt,0,4)),z:1.5,cx:720,cy:430,w:lulu(lt,t,{x:560,wing:lt>.6?40:undefined})+tiko(lt,t,{x:720,shell:NEW,flip:true,claw:lt>.6?.7:0}),
+  top:twinkle(720,GY-150,1.1,(.6+.4*Math.sin(t*6))*prog(lt,.6,1)),pops:pop('Tiko!',640,150,110,ORANGE,lt,.6,-3),cap:caption('Tiko lives inside the shell!',lt,.3)}));
+// 31: the lighthouse glows; bye-bye, Crab!
+const friends=(lt,t,o={})=>tur(lt,t,{x:330,...(o.t||{})})+lulu(lt,t,{x:520,...(o.l||{})})+tiko(lt,t,{x:700,shell:NEW,flip:true,...(o.k||{})});
+S.push((lt,t)=>{const u=prog(lt,.8,3.6);
+  return {n:lerp(.45,.56,prog(lt,0,4)),moon:true,g:eio(prog(lt,0,1.2))*.7,w:friends(lt,t,{l:{wave:lt>.6&&lt<3.4},k:{claw:lt>.6?.6+.4*Math.sin(lt*6):0}})+crb(lt,t,{x:lerp(900,1400,u),step:u>0&&u<1?lt*14:0,claw:.6}),
+  pops:'',cap:caption('Bye-bye, Crab!',lt,.3)};});
+// 32: everyone is sleepy (a yawn)
+S.push((lt,t)=>({n:lerp(.6,.7,prog(lt,0,4)),moon:true,g:.7,z:1.3,cx:540,cy:410,w:friends(lt,t,{t:{eye:lt>1&&lt<2.4?.15:undefined},l:{eye:lt>1.6&&lt<3?.15:.8},k:{eye:lt>2.2?.5:undefined}}),
+  pops:'',cap:caption('Everyone is sleepy.',lt,.3)}));
+// 33-37: under a cosy blanket by the lighthouse
+function bed(lt,t,asleep,u=1,o={}){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return lulu(lt,t,{x:540,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+
+    place(330,GY,turtle({eye:asleep?.12:.7,asleep}),{s:.7,sy:br(1)})+cosyBlanket(548,GY+20,220,58,u,'#7FC8A9','#FFE680')+
+    tiko(lt,t,{x:720,shell:NEW,flip:true,peek:o.peek!=null?o.peek:1,eye:o.eye});
+}
+S.push((lt,t)=>({n:lerp(.74,.8,prog(lt,0,4)),moon:true,g:.65,w:bed(lt,t,false,eio(prog(lt,.4,2.2))),pops:'',cap:caption('They snuggle in.',lt,.3)}));
+// 34: Tiko tucks into his new shell
+S.push((lt,t)=>{const p=1-eio(prog(lt,1.2,2.6));
+  return {n:lerp(.82,.86,prog(lt,0,4)),moon:true,g:.6,z:1.6,cx:640,cy:440,w:bed(lt,t,lt>2.8,1,{peek:p,eye:lt>.8?.5:undefined}),pops:'',cap:caption('Tiko tucks in too.',lt,.3)};});
+// 35: wide: the waves are soft
+S.push((lt,t)=>({n:.9,moon:true,g:.5,w:bed(lt,t,true,1,{peek:0})+zzz(lt,560,GY-232,.6),pops:'',cap:caption('Shh... the waves are soft.',lt,.3)}));
+// 36: good night, Tiko
+S.push((lt,t)=>({n:.93,moon:true,g:.45,z:1.3,cx:640,cy:400,w:bed(lt,t,true,1,{peek:0}),top:zzz(lt,560,GY-232,.4)+twinkle(735,GY-120,.8,.4+.4*Math.sin(t*3)),pops:'',cap:caption('Good night, Tiko.',lt,.3)}));
+S.push((lt,t)=>({n:.95,moon:true,g:.4,z:1.35,cx:560,cy:400,w:bed(lt,t,true,1,{peek:0}),top:zzz(lt,560,GY-232,.4),pops:pop('The End',1000,160,112,GOLD,lt,1,3,NAVY),cap:caption('Good night, little shell.',lt,.3)}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0, g=r.g||0;
+  const world0=beach(t,n,{moon:r.moon,g})+r.w+nightTint(n)+(g>0?lighthouseGlow(LHX,LHY,LHS,g,true):'')+(r.top||'');
+  svg.innerHTML=cam(world0,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=beach(0,0,{thumb:true});
+  s+=tur(0,0,{x:330})+lulu(0,0,{x:560,eye:1.15,wing:20})+tiko(0,0,{x:820,flip:true,s:1.1,claw:.8,peek:.7});
+  s+=label(LULU+' and the',440,96,78,PINK,-2);
+  s+=label('Walking Shell',460,190,96,PURPLE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

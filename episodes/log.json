@@ -4279,5 +4279,31 @@
   "tiktokPostId": 488150423,
   "published": "2026-12-27",
   "duration": 76
+ },
+ {
+  "number": 210,
+  "slug": "lulu-and-the-walking-shell",
+  "format": "story",
+  "ages": "3-6",
+  "title": "Lulu and the Walking Shell | Bedtime Story for Kids",
+  "topic": "Long story on a sunny beach by a lighthouse (hook: a little pink shell scoots across the sand by itself, why is the shell walking?): not Turtle's (my shell is on my back); it moves again; Crab spots tiny feet; tries to say hello: Lulu knocks, Turtle says please, Crab waves (still shy); they sit and wait quietly, two eyes peek out: Tiko the hermit crab; picture cards: hermit crabs live in old shells, growing crabs need bigger shells; Tiko's shell is too small; try a big blue shell (wobble, too big), a tiny yellow shell (too small), then a wave brings an empty purple shell, is it empty? yes; zip, Tiko moves in, just right; surprise: a tinier hermit crab takes the old pink shell; sunset dance; answer: Tiko lives inside the shell; lighthouse glows, bye Crab; Lulu under a blanket, Turtle beside her, Tiko tucks into his shell (new hermitCrab() and hermitShell() in lib)",
+  "cast": [
+   "duck",
+   "turtle",
+   "crab",
+   "hermitCrab (new)",
+   "hermitShell (new)",
+   "lighthouse",
+   "rock",
+   "seashell",
+   "cosyBlanket",
+   "moon"
+  ],
+  "videoId": "3x_FpRfki_s",
+  "tiktokPostId": 488568801,
+  "published": "2026-12-27",
+  "rhyme": null,
+  "long": true,
+  "duration": 152
  }
 ]
