@@ -1,0 +1,124 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 208 - Count with Lulu at the Picnic: 1 to 5.  Title, one scene per number, finale.
+   1 picnic basket, 2 sandwiches, 3 cups, 4 cookies, 5 strawberries, all on a checked picnic blanket.
+   Counting scenes use bg() with no sun, clouds or flowers, so nothing extra can be counted. */
+const T0=.9, STEP=.7;
+const tcOf=N=>T0+(N-1)*STEP+1.0;
+const SC=[0,5];
+for(let N=1;N<=5;N++)SC.push(+(SC[SC.length-1]+tcOf(N)+3.0).toFixed(2));
+SC.push(+(SC[SC.length-1]+7.5).toFixed(2));
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const COL=['#E63946','#19B8A6','#FF9F1C','#7B5CFF','#3FA9F5'];
+const NAMES=['1 picnic basket','2 sandwiches','3 cups','4 cookies','5 strawberries'];
+const CUPC=['#7B5CFF','#FF5D8F','#19B8A6'];
+const G=540;
+
+function park(t,o={}){
+  let s=bg(t,0,'',{noSun:!o.sun,noFlowers:true,noClouds:!o.clouds});
+  return s+picnicBlanket(640,605,1);
+}
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0+.1,t0+.4);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="27" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="36" fill="${NAVY}">${k+1}</text></g>`;
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<9;k++){const q=lt-(t0+k*.4);if(q>0){const y=610-q*120,x=110+k*132+25*Math.sin(q*2+k),o=clamp((y-50)/140)*clamp(q*3)*.9;
+    if(y>40)s+=heart(x,y,1+(k%3)*.25,['#FF5D8F','#FF9F1C','#FFFFFF'][k%3],o);}}
+  return s;
+}
+function lulu(x,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,56*s/.95,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0}),{s,sx:j.sx,sy:j.sy});
+}
+function bun(x,t,s,j){
+  return shadow(x,G+2,70*s,-j.y)+place(x,G+j.y,bunny({eye:blink(t,.4)}),{s,sx:j.sx,sy:j.sy});
+}
+function kit(x,t,s,j){
+  return shadow(x,G+2,70*s,-j.y)+place(x,G+j.y,kitten({eye:blink(t,.8),tail:Math.sin(t*2)}),{s,sx:j.sx,sy:j.sy});
+}
+// props: draw at (0,0) and move/scale with place() so they squash when they hop
+const obj=(x,s,j,inner,w)=>shadow(x,G+2,w*s,-j.y)+place(x,G+j.y,inner,{s,sx:j.sx,sy:j.sy});
+const basket=(x,s,j,lid)=>obj(x,s,j,picnicBasket(0,0,1,lid||0),70);
+const sand=(x,s,j)=>obj(x,s,j,sandwich(0,0,1),72);
+const cp=(x,s,j,k)=>obj(x,s,j,cup(0,0,1,CUPC[k%3]),60);
+const ck=(x,s,j)=>obj(x,s,j,cookie(0,0,1),66);
+const sb=(x,s,j)=>obj(x,s,j,strawberry(0,0,1),50);
+const still={y:0,sx:1,sy:1};
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',back0;
+  if(i===0){
+    back0=park(t,{sun:true});
+    chars=basket(860,1.1,jumps(lt,[2.2],.5,12),0);
+    chars+=bun(1020,t,.8,jumps(lt,[2.0,3.0],.5,14));
+    chars+=lulu(330,lt,t,[1.6,2.6],30,1.1,true);
+    pops=pop('Count at the Picnic',600,128,72,NAVY,lt,.3)+pop('with '+LULU,610,250,110,NAVY,lt,.7,-3);
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),380+k*130,676,92,COL[k],lt,1.5+k*.3,(k%2?4:-4));
+  }else if(i<=5){
+    back0=park(t);
+    const N=i, col=COL[N-1], tc=tcOf(N);
+    const grow=k=>lt>T0+k*STEP?back(prog(lt,T0+k*STEP,T0+k*STEP+.35)):0;
+    const cheer=k=>jumps(lt,[tc+.2+k*.06],.55,18);
+    chars=lulu(220,lt,t,[tc+.2],12,.85,lt>tc);
+    pops=pop(String(N),220,300,290,col,lt,.3,-4);
+    for(let k=0;k<N;k++){
+      const tk=T0+k*STEP, g=grow(k);
+      if(g<=0)continue;
+      const j=cheer(k);
+      if(N===1){
+        chars+=basket(790,1.4*g,j,0);
+        pops+=badge(790,285,k,col,lt,tk);
+      }else if(N===2){
+        const x=[650,930][k];
+        chars+=sand(x,1.1*g,j);
+        pops+=badge(x,315,k,col,lt,tk);
+      }else if(N===3){
+        const x=[600,810,1020][k];
+        chars+=cp(x-12,.9*g,j,k);
+        pops+=badge(x,370,k,col,lt,tk);
+      }else if(N===4){
+        const x=[530,690,850,1010][k];
+        chars+=ck(x,.95*g,j);
+        pops+=badge(x,350,k,col,lt,tk);
+      }else{
+        const x=[550,665,780,895,1010][k];
+        chars+=sb(x,.75*g,j);
+        pops+=badge(x,355,k,col,lt,tk);
+      }
+    }
+    cap=caption(NAMES[N-1],lt,tc-.2);
+  }else{
+    back0=park(t);
+    props=hearts(lt,3.2);
+    chars=basket(600,.8,still,0)+sb(700,.45,jumps(lt,[4.4],.55,10))+ck(790,.5,still);
+    chars+=kit(900,t,.7,jumps(lt,[3.8,5.0],.55,14))+bun(1030,t,.72,jumps(lt,[4.2,5.4],.55,14));
+    chars+=lulu(330,lt,t,[3.5,4.6,5.7],30,1.0,true);
+    const X=[180,400,620,840,1080];
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),X[k],180,150,COL[k],lt,.4+k*.5,(k%2?5:-5));
+    cap=caption('Great counting!',lt,3.2);
+  }
+  svg.innerHTML=back0+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(1.2,0,'',{noFlowers:true,noClouds:true});
+  s+=picnicBlanket(640,715,1);
+  s+=shadow(870,662,80)+place(870,660,picnicBasket(0,0,1),{s:1})+place(1010,660,strawberry(0,0,1),{s:.6})+place(1130,660,cookie(0,0,1),{s:.6});
+  s+=shadow(205,672,95)+place(205,668,duck({wing:22}),{s:1.45});
+  s+=label('1',520,280,200,COL[0],-6)+label('to',660,255,80,NAVY)+label('5',800,280,200,COL[4],4);
+  s+=label('Count with '+LULU,640,420,80,NAVY);
+  s+=label('At the Picnic',640,520,74,'#fff',0,'#3FA9F5',.14);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
