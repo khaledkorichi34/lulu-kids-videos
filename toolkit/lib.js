@@ -3304,3 +3304,29 @@ function snowyPine(x,y,s=1,cones=[],rot=0){
   return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">${pineTree(0,0,1)}
   ${snow(90,-44)}${snow(72,-130)}${snow(52,-210)}<ellipse cx="0" cy="-322" rx="16" ry="9" fill="#fff"/>${c}</g>`;
 }
+
+/* ---------- lighthouse (episode 209) ---------- */
+// lighthouse(x,y,s,g): red-and-white striped lighthouse, origin at the middle of its foot (about 100 wide
+// and 360 tall at s=1). g = 0..1 how bright the lamp is. The lamp centre is at (x, y-287*s).
+// Draw lighthouseGlow(x,y,s,g,beam) AFTER nightTint for the soft glow and two short, faint beams.
+function lighthouse(x,y,s=1,g=.6){
+  const hw=yy=>48-16*(-yy/250);
+  const band=(a,b)=>`<path d="M${-hw(a)},${a} L${hw(a)},${a} L${hw(b)},${b} L${-hw(b)},${b}Z" fill="#E63946"/>`;
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M-48,0 L48,0 L32,-250 L-32,-250Z" fill="#F7F4EE"/>${band(-60,-110)}${band(-160,-210)}
+  <path d="M-48,0 L-38,-160 L-32,-250 L-22,-250 L-30,0Z" fill="#000" opacity=".06"/>
+  <rect x="-13" y="-46" width="26" height="46" rx="13" fill="#8A5A2B"/>
+  <circle cx="0" cy="-136" r="9" fill="#3A4A8A"/>
+  <rect x="-26" y="-312" width="52" height="52" rx="8" fill="${mix('#C9B27A','#FFF6C8',g)}"/>
+  <rect x="-11" y="-312" width="5" height="52" fill="#3A3F5C"/><rect x="6" y="-312" width="5" height="52" fill="#3A3F5C"/>
+  <rect x="-48" y="-264" width="96" height="14" rx="5" fill="#3A3F5C"/>
+  <path d="M-34,-310 Q0,-362 34,-310Z" fill="#E63946"/><circle cx="0" cy="-350" r="7" fill="#E63946"/></g>`;
+}
+function lighthouseGlow(x,y,s=1,g=.6,beam=true){
+  const cy=y-287*s;
+  let b='';
+  if(beam){b=`<path d="M${x+20*s},${cy-10*s} L${x+230*s},${cy-46*s} L${x+230*s},${cy+46*s} L${x+20*s},${cy+10*s}Z" fill="#FFF3B8" opacity="${(.12+.16*g).toFixed(3)}"/>
+  <path d="M${x-20*s},${cy-10*s} L${x-230*s},${cy-46*s} L${x-230*s},${cy+46*s} L${x-20*s},${cy+10*s}Z" fill="#FFF3B8" opacity="${(.12+.16*g).toFixed(3)}"/>`;}
+  return `<defs><radialGradient id="lhglow"><stop offset="0" stop-color="#FFF3B8" stop-opacity=".75"/><stop offset="1" stop-color="#FFF3B8" stop-opacity="0"/></radialGradient></defs>`+b+
+  `<circle cx="${x}" cy="${cy}" r="${(50+40*g)*s}" fill="url(#lhglow)" opacity="${(.35+.65*g).toFixed(3)}"/>`;
+}

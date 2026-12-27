@@ -4256,5 +4256,28 @@
   "tiktokPostId": 487856110,
   "published": "2026-12-27",
   "duration": 44
+ },
+ {
+  "number": 209,
+  "slug": "twinkle-star-by-the-sea",
+  "format": "rhyme",
+  "ages": "2-6",
+  "title": "Twinkle, Twinkle, Little Star by the Sea with Lulu | Nursery Rhyme",
+  "topic": "Twinkle, Twinkle, Little Star sing-along on a night beach: Lulu and little Turtle on the sand by a red-and-white lighthouse on the rocks (new lighthouse prop) whose lamp glows on every 'twinkle'; the star rises on 'Up above' and its light shimmers on the sea, diamonds sparkle; verse 2: Crab scuttles in and waves his claws to the music; cosy blanket, everyone sleeps, 'Good night, little star!'",
+  "cast": [
+   "duck",
+   "turtle",
+   "crab",
+   "lighthouse",
+   "bigStar",
+   "rock",
+   "seashell",
+   "cosyBlanket"
+  ],
+  "rhyme": "twinkle",
+  "videoId": "M1Cq15VFmqI",
+  "tiktokPostId": 488150423,
+  "published": "2026-12-27",
+  "duration": 76
  }
 ]
