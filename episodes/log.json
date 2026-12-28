@@ -4352,5 +4352,36 @@
   "tiktokPostId": 489941478,
   "published": "2026-12-28",
   "rhyme": "row"
+ },
+ {
+  "number": 213,
+  "slug": "lulu-and-the-nibbled-lettuce",
+  "format": "story",
+  "ages": "3-6",
+  "long": true,
+  "duration": 152,
+  "title": "Lulu and the Nibbled Lettuce | Bedtime Story for Kids",
+  "topic": "Long story in Lulu's garden (hook: munch! the lettuce wiggles and a little round bite appears, who is nibbling my lettuce?): Bunny (no, I had my carrot); munch! another bite; Bird (not me, I like seeds) spots a shiny line on the ground; they follow it: try 1 under the rock (only Ladybird), try 2 rustle in the bush (peekaboo, Pip! not me, I was hiding), try 3 the line goes into a flower pot lying on its side; two little eyes on stalks, Snail slides out; yes, sorry, I was hungry; that's okay, let's share; picture cards: snails leave a shiny trail, snails love to munch leaves, snails hide in their shell to rest; Bird brings a big leaf for Snail, munch, munch; sharing makes friends happy; answer: Snail nibbled the lettuce; sunset, bye Bird and Pip, Snail goes into his cosy pot; Lulu and Bunny sleep under a blanket, the shiny line glows in the moonlight (new lettuce(), potSide(), shinyTrail() in lib)",
+  "cast": [
+   "duck",
+   "bunny",
+   "bird",
+   "ladybird",
+   "kitten",
+   "snail",
+   "lettuce (new)",
+   "potSide (new)",
+   "shinyTrail (new)",
+   "rock",
+   "bush",
+   "fence",
+   "leaf",
+   "grassTuft",
+   "cosy blanket",
+   "moon"
+  ],
+  "videoId": "kO8SKreDpA0",
+  "tiktokPostId": 490539049,
+  "published": "2026-12-28"
  }
 ]

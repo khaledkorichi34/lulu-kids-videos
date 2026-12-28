@@ -1,0 +1,320 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 213 - Lulu and the Nibbled Lettuce (long evening story, about 2.5 minutes, in the garden).
+   Hook: munch! Lulu's lettuce wiggles and a little round bite appears. "Who is nibbling my lettuce?"
+   Bunny? No, I had my carrot. Munch! Another bite! Bird? No, I like seeds. Bird spots a shiny line on the
+   ground: they follow it. Try 1: under the rock (only Ladybird). Try 2: rustle in the bush (peekaboo, Pip!).
+   Try 3: the line goes into a flower pot lying on its side: two little eyes on stalks, and Snail slides out.
+   Sorry, I was hungry. That's okay, let's share. Picture cards: snails leave a shiny trail, snails love
+   to munch leaves, snails hide in their shell to rest. Bunny brings a big leaf just for Snail, munch, munch.
+   Sunset, the answer, bye Bird and Pip, Snail goes into his pot, Lulu and Bunny sleep under a blanket.
+   (new lettuce(), potSide() and shinyTrail() in lib) */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', RED='#E63946';
+const GY=520;
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#2F6B2A" opacity=".22"/>`;
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return shade(o.x,58*s,y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1),rot:o.rot||0});
+}
+function bun(lt,t,o){
+  const s=o.s||.85, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const c=o.carrot?`<g transform="translate(${o.x+10},${y+j.y-40}) rotate(-60)">${carrot(0,0,.36*(1-.4*(o.munch||0)))}</g>`:'';
+  return shade(o.x,46,y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)})+c;
+}
+function brd(lt,t,o){
+  const s=o.s||.45, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||16);
+  const wing=o.fly?-30+34*Math.sin(lt*22):0;
+  const sh=(o.noShade||y<GY-4)?'':shade(o.x,30,y+2);
+  return sh+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.4),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy,rot:o.rot||0});
+}
+function pip(lt,t,o){
+  const s=o.s||.66, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||18);
+  return (o.noShade?'':shade(o.x,38,y+2))+place(o.x,y+j.y,kitten({eye:o.eye!=null?o.eye:blink(t,1.1),tail:Math.sin(t*2),tilt:o.tilt||0,asleep:o.asleep}),{s,sx:j.sx,sy:j.sy});
+}
+function lb(lt,t,o){
+  const y=o.y!=null?o.y:GY;
+  return place(o.x,y,ladybird({eye:o.eye!=null?o.eye:blink(t,.8),wiggle:Math.sin(t*4),fly:o.fly}),{s:o.s||.5,flip:o.flip});
+}
+// Snail (faces right; flip = faces left). o = {x, y, s, flip, peek (0 in the shell .. 1 out), eye, look}
+const SS=.55;
+function snl(lt,t,o){
+  const s=o.s||SS, y=o.y!=null?o.y:GY, e=o.eye!=null?o.eye:blink(t,2.2);
+  const inner=o.peek!=null&&o.peek<1?snailPeek(o.peek,{eye:e,look:o.look||0}):snail({eye:e,look:o.look||0});
+  return (o.noShade?'':shade(o.x,50,y+2))+place(o.x,y,inner,{s,flip:o.flip});
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+function burst(lt,t0,x,y,r=40,sc=1){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=(r+60*eout(u))*sc; s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,(1-.5*u)*sc,1-u);}
+  return s;
+}
+// a point along a polyline (u = 0..1)
+function along(pts,u){
+  const n=pts.length-1, f=clamp(u)*n, k=Math.min(n-1,Math.floor(f)), r=f-k;
+  return [lerp(pts[k][0],pts[k+1][0],r),lerp(pts[k][1],pts[k+1][1],r)];
+}
+
+/* ---------- the three places ---------- */
+const SKY=n=>({noFlowers:true,noSun:n>=.4,noMoon:n<.4});
+// A: the lettuce patch by the fence
+const L1X=190, L2X=350, AY=GY+10;
+const TRA=[[425,532],[520,546],[640,540],[760,550],[900,546],[1040,552],[1180,544],[1310,548]];
+// bites on lettuce 2: the hook (scene 0) and scene 6
+function lettuceBites(t){
+  return [[58,-98,24*eout(prog(t,.75,1))],[-34,-102,24*eout(prog(t,SC[6]+1,SC[6]+1.25))]];
+}
+function placeA(t,n,o={}){
+  let s=bg(t,n,'',SKY(n))+fence(0,1280,505,120);
+  s+=`<ellipse cx="270" cy="${AY+2}" rx="200" ry="22" fill="${mix('#8A5A34','#4A3A3A',n)}"/>`;
+  if(o.trail)s+=shinyTrail(TRA,1,t,{glow:o.glow||0});
+  s+=lettuce(L1X,AY,1,{id:'a1'});
+  s+=lettuce(L2X,AY,1,{id:'a2',bites:lettuceBites(t),wob:o.wob||0});
+  s+=grassTuft(1100,560,.8)+grassTuft(80,575,.7);
+  return s;
+}
+// B: the path with the rock and the bush
+const RX=430, BUX=850;
+const TRB=[[-30,548],[120,552],[260,546],[430,552],[600,544],[740,554],[850,558],[980,548],[1120,552],[1310,546]];
+function placeB(t,n){
+  return bg(t,n,'',SKY(n))+shinyTrail(TRB,1,t)+grassTuft(60,585,.7)+grassTuft(1160,590,.8)+flower(1230,600,90,'#FF7FB0',t,0,.5);
+}
+const rockB=()=>rock(RX,GY+12,.62,'#A7A9B4');
+const pipClip=inner=>`<defs><clipPath id="pipclip" clipPathUnits="userSpaceOnUse"><rect x="0" y="0" width="1280" height="${GY+12}"/></clipPath></defs><g clip-path="url(#pipclip)">${inner}</g>`;
+const bushB=(w=0)=>`<g transform="rotate(${w.toFixed(2)} ${BUX} ${GY+14})">${bush(BUX,GY+14,.8)}</g>`;
+// C: the corner with the flower pot
+const POX=840, POS=.9, MOUTHY=GY-58*POS;
+const TRC=[[-30,548],[160,552],[340,544],[520,552],[680,546],[780,532],[836,514],[860,505]];
+function placeC(t,n,o={}){
+  let s=bg(t,n,'',SKY(n))+fence(0,1280,505,120);
+  s+=shinyTrail(TRC,1,t,{glow:o.glow||0});
+  s+=flower(1080,590,90,'#FFD23F',t,2,.55,'#FF8C1A')+flower(1160,600,90,'#B58CFF',t,3,.45)+grassTuft(90,585,.7);
+  return s;
+}
+const potC=()=>potSide(POX,GY,POS);
+// something inside the pot that shows only outside the mouth (left of it)
+const potClip=inner=>`<defs><clipPath id="potclip" clipPathUnits="userSpaceOnUse"><rect x="-400" y="0" width="${POX+400-2}" height="720"/></clipPath></defs><g clip-path="url(#potclip)">${inner}</g>`;
+// two little eyes on stalks in the dark mouth of the pot. u = 0..1 how far out, e = eye open
+function potEyes(u,e,lk=0){
+  if(u<=0)return '';
+  const st=(bx,tx,ty)=>{const yy=lerp(MOUTHY+20,ty,u), xx=lerp(bx,tx,u);
+    return `<path d="M${bx},${MOUTHY+24} Q${(bx+xx)/2-4},${(MOUTHY+24+yy)/2} ${xx},${yy}" stroke="#EBCB9C" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="${xx}" cy="${yy}" r="6" fill="#EBCB9C"/>
+    <g transform="translate(${xx-1},${yy}) scale(1,${e})"><circle r="3.8" fill="#2b1d12"/><circle cx="-1.2" cy="-1.3" r="1.3" fill="#fff"/></g>`;};
+  return st(POX+4,POX-6+lk*3,MOUTHY-18)+st(POX+8,POX+6+lk*3,MOUTHY-12);
+}
+// Snail by the pot: SNX = where he sits after sliding out
+const SNX=770;
+
+/* ---------- scenes ---------- */
+const S=[];
+const LA=600, BA=790;   // Lulu and Bunny at the lettuce patch
+// 0: hook: munch! the lettuce wiggles and a little bite appears
+S.push((lt,t)=>{const wob=lt>.3&&lt<1.3?5*Math.sin(lt*28):0;
+  return {pl:'A',wob,w:lulu(lt,t,{x:LA,flip:true,hops:[1.1],h:26,eye:lt>1?1.2:undefined,wing:lt>1.1?30:undefined}),
+  pops:pop('Munch!',350,165,110,GREEN,lt,.7,-3),cap:caption('Who is nibbling my lettuce?',lt,1.2)};});
+// 1: title
+S.push((lt,t)=>({pl:'A',w:lulu(lt,t,{x:LA,flip:true,wave:lt>1.4&&lt<3.2}),
+  pops:pop(LULU+' and the',430,96,74,PINK,lt,.2,-2)+pop('Nibbled Lettuce',450,184,88,GREEN,lt,.6,-2),cap:caption("Lulu's little garden.",lt,1.2)}));
+// 2: close-up: a little round bite
+S.push((lt,t)=>({pl:'A',z:2,cx:380,cy:440,w:lulu(lt,t,{x:LA-40,flip:true,rot:lt>.4?-6*eio(prog(lt,.4,1)):0}),
+  top:twinkle(L2X+96,AY-128,.8,(.6+.4*Math.sin(t*6))*prog(lt,.6,1))+qmarks(lt,300,340),pops:'',cap:caption('Look! A little round bite!',lt,.4)}));
+// 3: Bunny hops in from the right
+S.push((lt,t)=>{const u=prog(lt,0,2);
+  return {pl:'A',w:lulu(lt,t,{x:LA,flip:lt<1.6})+bun(lt,t,{x:lerp(1400,BA,eout(u)),hops:every(0,1.9,.5),h:20}),
+  pops:pop('Hello!',330,165,100,PINK,lt,1.8,-3),cap:caption('Hello, Bunny!',lt,1.4)};});
+// 4: did you nibble it, Bunny?
+S.push((lt,t)=>({pl:'A',z:1.4,cx:700,cy:420,w:lulu(lt,t,{x:LA,wing:lt>.4&&lt<2?10:undefined})+bun(lt,t,{x:BA,eye:lt>1.6?1.1:undefined}),
+  top:qmarks(lt,680,250),pops:'',cap:caption('Did you nibble it, Bunny?',lt,.3)}));
+// 5: no! I had my carrot
+S.push((lt,t)=>({pl:'A',z:1.4,cx:700,cy:420,w:lulu(lt,t,{x:LA})+bun(lt,t,{x:BA,carrot:true,munch:prog(lt,1.4,3),ear:lt>.4?6*Math.sin(lt*5):0}),
+  pops:pop('No!',330,165,110,PINK,lt,.3,-3),cap:caption('No! I had my carrot.',lt,.3)}));
+// 6: surprise: munch! another bite (both jump and turn)
+S.push((lt,t)=>{const wob=lt>.6&&lt<1.6?5*Math.sin(lt*28):0;
+  return {pl:'A',wob,w:lulu(lt,t,{x:LA,flip:lt>1.2,hops:[1.2],h:28,eye:lt>1.1?1.2:undefined,wing:lt>1.2?30:undefined})+bun(lt,t,{x:BA,hops:[1.3],h:24,eye:lt>1.1?1.2:undefined}),
+  pops:pop('Munch!',350,165,110,GREEN,lt,1,-3),cap:caption('Munch! Another bite!',lt,1.3)};});
+// 7: Bird flies down
+S.push((lt,t)=>{const u=prog(lt,0,1.8);
+  return {pl:'A',trail:1,z:1.3,cx:520,cy:400,w:lulu(lt,t,{x:LA,flip:true})+bun(lt,t,{x:BA})+brd(lt,t,{x:lerp(-80,470,eout(u)),y:lerp(200,GY,eio(u)),fly:u<1,hops:[2.1],h:14}),
+  pops:pop('Tweet!',330,165,100,BLUE,lt,1.6,-3),cap:caption('Hello, Bird!',lt,1.4)};});
+// 8: is it you, Bird? Not me! I like seeds (peck, peck)
+const SEEDS=[[430,536],[452,540],[414,542],[440,546]];
+S.push((lt,t)=>{const pk=lt>1.4&&lt<3.4?Math.max(0,Math.sin((lt-1.4)*7))*18:0;let sd='';
+  SEEDS.forEach((p,k)=>{if(lt<1.6+k*.5)sd+=`<ellipse cx="${p[0]}" cy="${p[1]}" rx="5" ry="3.5" fill="#C98B3A"/>`;});
+  return {pl:'A',trail:1,z:1.6,cx:500,cy:430,w:sd+lulu(lt,t,{x:LA,flip:true})+brd(lt,t,{x:470,flip:true,rot:-pk}),
+  pops:pop('Bird?',330,165,100,BLUE,lt,.2,-3),cap:caption('Not me! I like seeds.',lt,1)};});
+// 9: Bird spots something shiny on the ground
+S.push((lt,t)=>({pl:'A',trail:1,z:2,cx:560,cy:470,w:lulu(lt,t,{x:LA+40,flip:true,eye:lt>1?1.15:undefined})+brd(lt,t,{x:470,hops:[.5],h:18}),
+  top:twinkle(520,546,1.1,(.6+.4*Math.sin(t*7))*prog(lt,.8,1.1))+twinkle(640,540,.8,(.6+.4*Math.sin(t*7+2))*prog(lt,1.2,1.5)),
+  pops:pop('Shiny!',360,165,104,TEAL,lt,1,-3),cap:caption('Look! Something shiny!',lt,.9)}));
+// 10: a shiny line across the garden (a glint runs along it)
+S.push((lt,t)=>{const g=along(TRA,prog(lt,.4,3.4));
+  return {pl:'A',trail:1,w:lulu(lt,t,{x:LA,flip:false})+bun(lt,t,{x:BA+60,eye:1.1})+brd(lt,t,{x:470,hops:[1.2],h:14}),
+  top:twinkle(g[0],g[1]-4,1.2,lt>.4&&lt<3.4?1:0,'#FFFFFF'),pops:pop('Ooh!',330,165,104,TEAL,lt,.3,-3),cap:caption("A shiny line! Let's follow it.",lt,.6)};});
+// 11: B: they follow the line along the path
+S.push((lt,t)=>{const u=prog(lt,0,3.2);
+  return {pl:'B',w:rockB()+bushB()+bun(lt,t,{x:lerp(-260,140,u),hops:every(0,3.2,.5),h:16})+brd(lt,t,{x:lerp(-120,240,u),hops:every(.2,3.2,.4),h:12})+lulu(lt,t,{x:lerp(-60,300,u),hops:every(.1,3.2,.6),h:12}),
+  pops:pop('This way!',640,165,100,TEAL,lt,.6,3),cap:caption('Follow the shiny line!',lt,.4)};});
+// 12: try 1: under the rock? peek... Ladybird crawls out
+S.push((lt,t)=>{const u=eio(prog(lt,1.4,2.8));
+  return {pl:'B',z:1.6,cx:400,cy:440,w:bun(lt,t,{x:50})+brd(lt,t,{x:150})+lb(lt,t,{x:lerp(430,550,u)})+rockB()+lulu(lt,t,{x:300,rot:lt>.3&&lt<1.6?8*Math.sin(Math.PI*prog(lt,.3,1.6)):0,eye:lt>2?1.15:undefined}),
+  top:qmarks(lt,420,330),pops:pop('Peek!',330,165,104,ORANGE,lt,.4,-3),cap:caption('Is it under the rock?',lt,.3)};});
+// 13: it is only Ladybird (she says hello and flies away)
+S.push((lt,t)=>{const u=prog(lt,2.2,3.8);
+  return {pl:'B',z:1.6,cx:400,cy:440,w:bun(lt,t,{x:50})+brd(lt,t,{x:150})+rockB()+lb(lt,t,{x:lerp(550,760,u),y:GY-300*u*u,fly:u>0?.5+.5*Math.sin(t*30):undefined})+lulu(lt,t,{x:300,wave:lt>.6&&lt<2.2}),
+  pops:pop('Hello!',330,165,100,RED,lt,.4,-3),cap:caption('It is only Ladybird!',lt,.4)};});
+// 14: try 2: rustle, rustle! in the bush?
+S.push((lt,t)=>{const w=lt>.8&&lt<2.6?3*Math.sin(lt*20):0;
+  return {pl:'B',w:rockB()+bun(lt,t,{x:330})+brd(lt,t,{x:470})+pipClip(pip(lt,t,{x:BUX+30,y:GY+12-2*Math.max(0,Math.sin(lt*3)),noShade:true}))+bushB(w)+lulu(lt,t,{x:560,hops:[1.2],h:20,eye:lt>1?1.15:undefined}),
+  top:qmarks(lt,760,320),pops:pop('Rustle!',330,165,104,GREEN,lt,.9,-3),cap:caption('Rustle! In the bush?',lt,.9)};});
+// 15: surprise: peekaboo, it is Pip!
+S.push((lt,t)=>{const u=back(prog(lt,.4,1)), v=eio(prog(lt,1.8,2.8));
+  const py=lerp(GY+12,GY-60,u), px=lerp(BUX+30,760,v), y=v>0?lerp(py,GY,v)-Math.sin(Math.PI*v)*40:py;
+  const p=pip(lt,t,{x:px,y,noShade:v<1});
+  return {pl:'B',w:rockB()+bun(lt,t,{x:330,hops:[.6],h:22})+brd(lt,t,{x:470,hops:[.7],h:18})+(v>.5?bushB()+p:pipClip(p)+bushB())+lulu(lt,t,{x:560,hops:[.5],h:24,eye:lt>.4?1.2:undefined}),
+  top:burst(lt,.6,BUX,GY-160,30,.7),pops:pop('Peekaboo!',330,165,100,ORANGE,lt,.5,-3),cap:caption('Peekaboo! It is Pip!',lt,.6)};});
+// 16: not me! I was hiding
+S.push((lt,t)=>({pl:'B',z:1.45,cx:660,cy:420,w:rockB()+bun(lt,t,{x:330})+brd(lt,t,{x:470})+bushB()+pip(lt,t,{x:760,tilt:lt>.4?10*Math.sin(lt*3):0,hops:[1.4],h:14})+lulu(lt,t,{x:560}),
+  pops:pop('Not me!',330,165,100,ORANGE,lt,.3,-3),cap:caption('Not me! I was hiding.',lt,.3)}));
+// 17: C: the line goes into a flower pot
+const BIRD_POST={x:1140,y:422};
+S.push((lt,t)=>{const u=prog(lt,0,2.4);
+  return {pl:'C',w:potC()+bun(lt,t,{x:lerp(-240,300,eout(u)),hops:every(0,2.2,.5),h:16})+pip(lt,t,{x:lerp(-140,430,eout(u)),hops:every(.1,2.2,.5),h:14})+
+    brd(lt,t,{x:lerp(-60,BIRD_POST.x,eio(u)),y:lerp(300,BIRD_POST.y,eio(u)),fly:u<1,noShade:true,flip:u>=1})+lulu(lt,t,{x:lerp(-40,600,eout(u)),hops:every(.2,2.2,.6),h:12}),
+  top:qmarks(lt-1.6,700,330),pops:pop('Hmm...',330,165,100,PURPLE,lt,2.2,-3),cap:caption('Into the flower pot?',lt,1.6)};});
+const friendsC=(lt,t,o={})=>bun(lt,t,{x:300,...(o.b||{})})+pip(lt,t,{x:430,...(o.p||{})})+brd(lt,t,{x:BIRD_POST.x,y:BIRD_POST.y,flip:true,noShade:true,...(o.r||{})});
+// 18: Lulu tiptoes to the pot and peeks in: it is very dark
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.6));
+  return {pl:'C',z:2,cx:760,cy:440,w:friendsC(lt,t)+potC()+lulu(lt,t,{x:lerp(600,700,u),rot:lt>1.8?10*eio(prog(lt,1.8,2.4)):0}),
+  pops:pop('Peek!',330,165,104,ORANGE,lt,1.8,-3),cap:caption('It is very dark in there.',lt,1.2)};});
+// 19: two little eyes on stalks blink in the dark
+S.push((lt,t)=>{const u=eout(prog(lt,.8,1.6)), e=lt>2.4&&lt<2.6?.15:1;
+  return {pl:'C',z:2.4,cx:810,cy:450,w:friendsC(lt,t)+potC()+potEyes(u,e,Math.sin(lt*2))+lulu(lt,t,{x:690,eye:lt>1.2?1.2:undefined,rot:lt>1.2?-4:0}),
+  pops:pop('Two eyes!',960,165,100,ORANGE,lt,1.1,-3),cap:caption('Two little eyes on stalks!',lt,1.2)};});
+// 20: Snail slides out slowly
+S.push((lt,t)=>{const u=eio(prog(lt,.3,3)), sx=lerp(POX+110,SNX,u);
+  return {pl:'C',w:friendsC(lt,t,{b:{hops:[3.1]},p:{hops:[3.2]}})+potC()+potClip(snl(lt,t,{x:sx,flip:true,noShade:true,look:Math.sin(lt*3)}))+shade(sx,50*clamp((POX-sx)/80),GY+2)+lulu(lt,t,{x:lerp(690,560,eio(prog(lt,0,1.2))),flip:lt<.6,hops:[3],h:18}),
+  pops:pop('Hello!',330,165,104,ORANGE,lt,2.8,-3),cap:caption('Hello! I am Snail.',lt,2.2)};});
+// 21: did you nibble my lettuce?
+S.push((lt,t)=>({pl:'C',z:1.6,cx:660,cy:430,w:friendsC(lt,t)+potC()+snl(lt,t,{x:SNX,flip:true})+lulu(lt,t,{x:560,wing:lt>.4&&lt<2?10:undefined}),
+  top:qmarks(lt,650,300),pops:'',cap:caption('Did you nibble my lettuce?',lt,.3)}));
+// 22: yes. sorry! I was hungry
+S.push((lt,t)=>({pl:'C',z:1.6,cx:660,cy:430,w:friendsC(lt,t)+potC()+snl(lt,t,{x:SNX,flip:true,eye:lt>.6?.55:undefined,look:-.6})+lulu(lt,t,{x:560}),
+  pops:pop('Sorry!',330,165,104,ORANGE,lt,.4,-3),cap:caption('Yes. Sorry! I was hungry.',lt,.4)}));
+// 23: that's okay! let's share (hearts first)
+S.push((lt,t)=>({pl:'C',w:hearts(lt,.8,610,GY-170)+friendsC(lt,t,{b:{hops:[1]},p:{hops:[1.2]}})+potC()+snl(lt,t,{x:SNX,flip:true,look:Math.sin(lt*4)})+lulu(lt,t,{x:560,wave:lt>.4&&lt<2.6}),
+  pops:pop('Okay!',330,165,104,PINK,lt,.4,-3),cap:caption("That's okay! Let's share.",lt,.4)}));
+// 24-26: picture cards
+const CARD=`<rect x="140" y="50" width="1000" height="480" rx="40" fill="#FFF8E7"/><rect x="140" y="50" width="1000" height="480" rx="40" fill="none" stroke="#D8F0C0" stroke-width="10"/>`;
+const GROUND=`<ellipse cx="640" cy="472" rx="380" ry="24" fill="#BFE59A"/>`;
+const cardBack=(lt,t)=>friendsC(lt,t)+potC()+snl(lt,t,{x:SNX,flip:true})+lulu(lt,t,{x:560});
+// 24: snails leave a shiny trail (a snail slides across, the line follows)
+S.push((lt,t)=>{const u=eio(prog(lt,.3,3.4)), x=lerp(330,860,u);
+  const tr=[[300,470],[x-60,470]];
+  return {pl:'C',w:cardBack(lt,t),top:CARD+GROUND+(x-60>300?shinyTrail(tr,1,t,{w:12}):'')+place(x,470,snail({eye:blink(t,.5),look:Math.sin(lt*2)}),{s:1.3}),
+  pops:'',cap:caption('Snails leave a shiny trail.',lt,.3)};});
+// 25: snails love to munch green leaves (bites appear)
+S.push((lt,t)=>{const bt=[[810,300],[800,350],[830,330]].map((p,k)=>[p[0],p[1],22*eout(prog(lt,.8+k*.8,1.1+k*.8))]);
+  const lf=`<defs><mask id="cardleaf" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="720"><rect width="1280" height="720" fill="#fff"/>${bt.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2].toFixed(1)}" fill="#000"/>`).join('')}</mask></defs><g mask="url(#cardleaf)">${leaf(620,330,.9,0,'#7CCB4E')}</g>`;
+  return {pl:'C',w:cardBack(lt,t),top:CARD+lf+place(1000,470,snail({eye:blink(t,.5)}),{s:1.1,flip:true}),
+  pops:'',cap:caption('Snails love to munch leaves.',lt,.3)};});
+// 26: snails hide in their shell to rest (in, then out again)
+S.push((lt,t)=>{const p=lt<1.6?1-eio(prog(lt,.6,1.6)):eio(prog(lt,2.6,3.6));
+  return {pl:'C',w:cardBack(lt,t),top:CARD+GROUND+place(640,470,snailPeek(p,{eye:blink(t,.5)}),{s:1.6})+(lt>1.6&&lt<2.6?zzz(lt,700,270,1.5):''),
+  pops:'',cap:caption('Snails hide in their shell to rest.',lt,.3)};});
+// 27: Bird brings a big leaf from the garden for Snail
+const LFX=625, LFY=GY-32, LFS=.42;
+S.push((lt,t)=>{const u=eio(prog(lt,.3,2)), bx=lerp(BIRD_POST.x,LFX+10,u), by=lerp(BIRD_POST.y,GY-140,u)-Math.sin(Math.PI*u)*60;
+  const v=eio(prog(lt,2,2.5)), w=eio(prog(lt,2.6,3.9));
+  const lx=v>0?LFX:bx, ly=v>0?lerp(by+40,LFY,v):by+40;
+  const bird2=w>0?brd(lt,t,{x:lerp(LFX+10,BIRD_POST.x,w),y:lerp(GY-140,BIRD_POST.y,w)-Math.sin(Math.PI*w)*40,fly:w<1,flip:w>=1,noShade:true})
+                 :brd(lt,t,{x:bx,y:by,fly:lt>.3,flip:true,noShade:true});
+  return {pl:'C',w:bun(lt,t,{x:330})+pip(lt,t,{x:200})+potC()+snl(lt,t,{x:SNX,flip:true,eye:lt>2.4?1.15:undefined})+lulu(lt,t,{x:450,wing:lt>2.6?30:undefined})+leaf(lx,ly,LFS,v>0?0:-6,'#8FD86E')+bird2,
+  pops:pop('For you!',330,165,104,PINK,lt,2.4,-3),cap:caption('A big leaf for Snail!',lt,.6)};});
+// a leaf with snail nibbles (world coords, tip on the right near Snail)
+function bigLeaf(lt0=99){
+  const tip=LFX+210*LFS;
+  const b=[[tip-4,LFY-8],[tip-10,LFY+10],[tip-30,LFY-4]].map((p,k)=>[p[0],p[1],13*eout(prog(lt0,.6+k*.9,.85+k*.9))]);
+  return `<defs><mask id="bigleaf" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="720"><rect width="1280" height="720" fill="#fff"/>${b.map(q=>q[2]>.3?`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2].toFixed(1)}" fill="#000"/>`:'').join('')}</mask></defs><g mask="url(#bigleaf)">${leaf(LFX,LFY,LFS,0,'#8FD86E')}</g>`;
+}
+const friendsC2=(lt,t,o={})=>bun(lt,t,{x:330,...(o.b||{})})+pip(lt,t,{x:200,...(o.p||{})})+brd(lt,t,{x:BIRD_POST.x,y:BIRD_POST.y,flip:true,noShade:true,...(o.r||{})});
+// 28: munch, munch! Snail eats the leaf; thank you!
+S.push((lt,t)=>({pl:'C',z:1.7,cx:760,cy:390,w:hearts(lt,2.6,690,GY-110)+friendsC2(lt,t)+potC()+bigLeaf(lt)+snl(lt,t,{x:SNX,flip:true,look:Math.sin(lt*5)})+lulu(lt,t,{x:450}),
+  pops:pop('Munch, munch!',640,160,96,GREEN,lt,.6,-3),cap:caption('Yum! Thank you, friends!',lt,2.2)}));
+// 29: everyone is happy (a little dance at sunset)
+S.push((lt,t)=>({pl:'C',n:lerp(.12,.24,prog(lt,0,4)),w:friendsC2(lt,t,{b:{hops:every(.4,3.8,.8),h:14},p:{hops:every(.6,3.8,.8),h:14},r:{hops:every(.3,3.8,.6),h:10}})+potC()+bigLeaf()+snl(lt,t,{x:SNX,flip:true,look:Math.sin(lt*6)})+lulu(lt,t,{x:450,hops:every(.5,3.8,.8),h:16,wave:true}),
+  pops:pop('Hooray!',330,165,104,GOLD,lt,.4,-3,NAVY),cap:caption('Sharing makes friends happy!',lt,.3)}));
+// 30: the answer: who nibbled the lettuce? Snail!
+S.push((lt,t)=>({pl:'C',n:lerp(.28,.38,prog(lt,0,4)),z:1.5,cx:640,cy:430,w:friendsC2(lt,t)+potC()+bigLeaf()+snl(lt,t,{x:SNX,flip:true})+lulu(lt,t,{x:450,wing:lt>.6?40:undefined}),
+  top:twinkle(SNX,GY-130,1.1,(.6+.4*Math.sin(t*6))*prog(lt,.6,1)),pops:pop('Snail!',330,165,110,ORANGE,lt,.6,-3),cap:caption('Snail nibbled the lettuce!',lt,.3)}));
+// 31: bye-bye, Bird! bye-bye, Pip!
+S.push((lt,t)=>{const u=prog(lt,.8,3.4), v=prog(lt,1.2,3.8);
+  return {pl:'C',n:lerp(.42,.54,prog(lt,0,4)),w:friendsC2(lt,t,{p:{x:lerp(200,-160,v),hops:v>0&&v<1?every(1.2,3.8,.5):[],h:12},r:{x:lerp(BIRD_POST.x,1400,u),y:lerp(BIRD_POST.y,120,u),fly:u>0,flip:u<=0}})+potC()+bigLeaf()+snl(lt,t,{x:SNX,flip:true})+lulu(lt,t,{x:450,wave:lt>.4&&lt<3.4}),
+  pops:'',cap:caption('Bye-bye, Bird! Bye-bye, Pip!',lt,.3)};});
+// 32: Snail slides back into his cosy pot
+S.push((lt,t)=>{const u=eio(prog(lt,.4,3.6)), sx=lerp(SNX,POX+120,u);
+  return {pl:'C',n:lerp(.58,.66,prog(lt,0,4)),glow:.3,w:bun(lt,t,{x:330})+potC()+bigLeaf()+potClip(snl(lt,t,{x:sx,noShade:true}))+shade(sx,50*clamp((POX-sx)/80),GY+2)+lulu(lt,t,{x:450,wave:lt>2.8}),
+  pops:'',cap:caption('Snail goes into his cosy pot.',lt,.3)};});
+// 33: everyone is sleepy (a yawn)
+S.push((lt,t)=>({pl:'C',n:lerp(.68,.74,prog(lt,0,4)),glow:.5,z:1.3,cx:520,cy:410,w:bun(lt,t,{x:330,eye:lt>1&&lt<2.4?.15:undefined})+potC()+bigLeaf()+potEyes(1,lt>2.2?.5:1)+lulu(lt,t,{x:470,eye:lt>1.6&&lt<3?.15:.8}),
+  pops:'',cap:caption('Everyone is sleepy.',lt,.3)}));
+// 34-37: Lulu and Bunny under a cosy blanket
+function bed(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return place(330,GY,bunny({eye:asleep?.12:.7}),{s:.8,sy:br(1)})+lulu(lt,t,{x:480,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+cosyBlanket(410,GY+20,330,66,u,'#8FB8FF','#FFFFFF');
+}
+S.push((lt,t)=>({pl:'C',n:lerp(.76,.8,prog(lt,0,4)),glow:.6,w:potC()+bigLeaf()+potEyes(1,.6)+bed(lt,t,lt>3,eio(prog(lt,.4,2.2))),pops:'',cap:caption('Lulu and Bunny snuggle in.',lt,.3)}));
+// 35: Snail tucks in too (his eyes go back in)
+S.push((lt,t)=>{const p=1-eio(prog(lt,1,2.6));
+  return {pl:'C',n:lerp(.82,.86,prog(lt,0,4)),glow:.8,z:2.2,cx:880,cy:450,w:potC()+bigLeaf()+potEyes(p,.5)+bed(lt,t,true),pops:'',cap:caption('Snail tucks in too.',lt,.3)};});
+// 36: wide: the shiny line glows in the moonlight
+S.push((lt,t)=>({pl:'C',n:.9,glow:1,w:potC()+bigLeaf()+bed(lt,t,true)+zzz(lt,500,GY-232,.6),pops:'',cap:caption('Shh... the garden is quiet.',lt,.3)}));
+// 37: good night
+S.push((lt,t)=>({pl:'C',n:.93,glow:1,z:1.3,cx:560,cy:400,w:potC()+bigLeaf()+bed(lt,t,true),top:'',pops:pop('The End',560,160,112,GOLD,lt,1,-3,NAVY),cap:caption('Good night, Snail.',lt,.3)}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  let base;
+  if(r.pl==='A')base=placeA(t,n,{trail:r.trail,wob:r.wob});
+  else if(r.pl==='B')base=placeB(t,n);
+  else base=placeC(t,n,{glow:r.glow});
+  const world=base+r.w+nightTint(n)+(r.top||'');
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true})+fence(0,1280,505,120);
+  s+=`<ellipse cx="330" cy="${GY+12}" rx="230" ry="24" fill="#8A5A34"/>`;
+  s+=shinyTrail([[420,540],[560,550],[700,544],[820,552],[900,546]],1,1.3);
+  s+=lettuce(230,GY+10,1.2,{id:'t1'})+lettuce(420,GY+10,1.2,{id:'t2',bites:[[58,-98,24],[-34,-102,24]]});
+  s+=lulu(0,0,{x:640,flip:true,eye:1.15,wing:20})+place(930,GY,snail({eye:1,look:.4}),{s:.8,flip:true});
+  s+=label(LULU+' and the',440,96,78,PINK,-2);
+  s+=label('Nibbled Lettuce',460,190,92,GREEN,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

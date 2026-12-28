@@ -3401,3 +3401,56 @@ function pig(o={}){
   <ellipse cx="99" cy="-99" rx="3.5" ry="5" fill="${HO}"/><ellipse cx="106" cy="-86" rx="3.5" ry="5" fill="${HO}"/>
   ${eye}<circle cx="54" cy="-88" r="8" fill="#FF7FA0" opacity=".7"/>`;
 }
+
+/* ---------- garden lettuce, flower pot on its side, shiny snail trail (episode 213) ---------- */
+// lettuce(x,y,s,o): round green lettuce growing in the ground, origin at the middle of its bottom
+// (about 180 wide and 125 tall at s=1). o = {bites: [[bx,by,r], ...] little round nibbles cut out of the
+// edge (local coords at s=1, r 0..16, grow r for a "munch"), id: unique text for the bite mask
+// (needed when there are bites; one id per lettuce in a frame), wob: wiggle in degrees}
+function lettuce(x,y,s=1,o={}){
+  const D='#4FAE3B', M='#7CCB4E', L='#A8E06C', P='#D2F39A', V='#C7EE8E';
+  let g=`<ellipse cx="0" cy="-2" rx="86" ry="9" fill="#000" opacity=".12"/>
+  <path d="M-88,-6 Q-104,-52 -70,-70 Q-60,-98 -28,-92 Q-10,-104 10,-94 Q40,-104 62,-80 Q100,-68 90,-24 Q96,-8 84,-2 Z" fill="${D}"/>
+  <path d="M-70,-8 Q-86,-48 -52,-64 Q-40,-108 0,-104 Q42,-110 56,-66 Q88,-48 72,-8 Z" fill="${M}"/>
+  <circle cx="0" cy="-60" r="46" fill="${L}"/>
+  <path d="M-30,-70 Q-6,-100 24,-82 Q40,-70 30,-50" stroke="${P}" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M-62,-14 Q-50,-40 -30,-46 M62,-14 Q50,-40 30,-46 M0,-10 V-30" stroke="${V}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>`;
+  const b=(o.bites||[]).filter(q=>q[2]>.3);
+  if(b.length){const id='lb'+(o.id||'0');
+    g+=`<defs><clipPath id="${id}c"><path d="M-88,-6 Q-104,-52 -70,-70 Q-60,-98 -28,-92 Q-10,-104 10,-94 Q40,-104 62,-80 Q100,-68 90,-24 Q96,-8 84,-2 Z"/><path d="M-70,-8 Q-86,-48 -52,-64 Q-40,-108 0,-104 Q42,-110 56,-66 Q88,-48 72,-8 Z"/></clipPath></defs>
+    <g clip-path="url(#${id}c)">${b.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${(q[2]+3).toFixed(1)}" fill="none" stroke="#F1FBD2" stroke-width="7"/>`).join('')}</g>`;
+    g=`<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-130" y="-140" width="260" height="160"><rect x="-130" y="-140" width="260" height="160" fill="#fff"/>${b.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2].toFixed(1)}" fill="#000"/>`).join('')}</mask></defs><g mask="url(#${id})">${g}</g>`;}
+  return `<g transform="translate(${x},${y}) rotate(${(o.wob||0).toFixed(2)} 0 0) scale(${s})">${g}</g>`;
+}
+// potSide(x,y,s,o): clay flower pot lying on its side on the ground, its open mouth facing LEFT.
+// Origin = middle of the bottom of the mouth; the mouth is centred at (x, y-58*s), about 116 tall;
+// the pot reaches x+160*s. potMouth(x,y,s) = the mouth's dark inside only (draw it, then something
+// peeking out, then nothing on top). o = {dark: 0..1 extra darkness of the inside}
+function potSide(x,y,s=1,o={}){
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <ellipse cx="78" cy="-2" rx="96" ry="9" fill="#000" opacity=".13"/>
+  <path d="M0,-116 L160,-98 L160,-18 L0,0 Z" fill="#D9774B"/>
+  <path d="M10,-104 L150,-90" stroke="#F0A070" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+  <ellipse cx="160" cy="-58" rx="12" ry="40" fill="#B85E36"/>
+  <path d="M-4,-118 L34,-114 L34,-2 L-4,2 Z" fill="#E8915F"/>
+  <ellipse cx="0" cy="-58" rx="22" ry="60" fill="#E8915F"/>
+  <ellipse cx="0" cy="-58" rx="15" ry="50" fill="#5A2E1A"/>
+  <ellipse cx="2" cy="-58" rx="9" ry="40" fill="#3C1D10" opacity="${(.6+.4*(o.dark||0)).toFixed(2)}"/></g>`;
+}
+// shinyTrail(pts, u, t, o): the shiny silver line a snail leaves on the ground, through the points pts
+// ([[x,y],...], smooth curve), drawn from the start up to u (0..1). Little glints twinkle along it.
+// o = {glow: 0..1 extra brightness (e.g. in moonlight), w: line width}
+function shinyTrail(pts,u=1,t=0,o={}){
+  if(u<=0||pts.length<2)return '';
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let k=1;k<pts.length;k++){const a=pts[k-1], b=pts[k], mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+    d+=k===1?` L${mx},${my}`:` Q${a[0]},${a[1]} ${mx},${my}`;}
+  d+=` L${pts[pts.length-1][0]},${pts[pts.length-1][1]}`;
+  const g=o.glow||0, w=o.w||9, dash=`pathLength="1" stroke-dasharray="${clamp(u).toFixed(4)} 2"`;
+  let s=`<path d="${d}" ${dash} stroke="#E8F4FF" stroke-width="${w+6}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${(.25+.3*g).toFixed(2)}"/>
+  <path d="${d}" ${dash} stroke="#FFFFFF" stroke-width="${w*.5}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${(.75+.25*g).toFixed(2)}"/>`;
+  const n=pts.length-1, last=Math.floor(clamp(u)*n);
+  for(let k=1;k<=last;k++){const p=pts[k], q=.5+.5*Math.sin(t*4+k*1.7);
+    s+=`<path transform="translate(${p[0]},${p[1]-2}) scale(${(.45+.25*q).toFixed(2)})" d="M0,-14 Q2,-2 14,0 Q2,2 0,14 Q-2,2 -14,0 Q-2,-2 0,-14Z" fill="#fff" opacity="${(.35+.6*q).toFixed(2)}"/>`;}
+  return s;
+}
