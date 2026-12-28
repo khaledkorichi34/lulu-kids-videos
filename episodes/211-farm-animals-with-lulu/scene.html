@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 211 - Farm Animals with Lulu (first words).  Title, one scene per animal, finale at the barn.
+   cow (moo), pig (oink, new pig character), sheep (baa), hen (cluck), and Lulu herself: the duck (quack).
+   In each scene the animal walks or hops in, its name pops up, it makes its sound in a speech bubble,
+   then the caption says "The cow says moo." */
+const SC=[0,5,13,21,29,37,45,53];
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const G=520;
+const AX=720;               // where each animal stands
+const TS=2.6, TS2=5.4;      // the two sound moments in each animal scene
+const A=[
+  {name:'cow',  col:'#7B5CFF', say:'Moo!',   cap:'The cow says moo.',     bx:1060,by:270,tx:905, ty:350, enter:'walk'},
+  {name:'pig',  col:'#FF5D8F', say:'Oink!',  cap:'The pig says oink.',    bx:1040,by:300,tx:870, ty:390, enter:'walk'},
+  {name:'sheep',col:'#19B8A6', say:'Baa!',   cap:'The sheep says baa.',   bx:1030,by:270,tx:860, ty:360, enter:'hop'},
+  {name:'hen',  col:'#E63946', say:'Cluck!', cap:'The hen says cluck.',   bx:1030,by:250,tx:830, ty:340, enter:'hop'},
+  {name:'duck', col:'#FF9F1C', say:'Quack!', cap:'The duck says quack.',  bx:1000,by:270,tx:820, ty:360, enter:'hop'}
+];
+
+function farm(t,o={}){
+  let s=bg(t,0,'',{noSun:!o.sun,noFlowers:true,noClouds:!o.clouds});
+  if(o.barn)s+=barn(640,G-6,.85,0);
+  s+=fence(-20,o.barn?470:1300,505,120);
+  if(o.barn)s+=fence(810,1300,505,120);
+  s+=grassTuft(60,G+40,.8)+grassTuft(1220,G+44,.8)+grassTuft(470,G+70,.6);
+  return s;
+}
+function lulu(x,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,56*s/.95,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0}),{s,sx:j.sx,sy:j.sy});
+}
+// sound pulse: 1 at the sound moment, fading over .7 s
+const pulse=(lt,a)=>{const q=lt-a;return q<0||q>.7?0:Math.sin(q/.7*Math.PI);};
+const talk=lt=>Math.max(pulse(lt,TS),pulse(lt,TS2));
+
+function animal(k,x,s,lt,t,j,act,walk){
+  const e=blink(t,.3+k*.2), st=walk?lt*9:0;
+  let inner,w;
+  if(k===0){inner=cow({eye:e,step:st,tail:Math.sin(t*2),nod:-10*act,chew:act});w=120;}
+  else if(k===1){inner=pig({eye:e,step:st,tail:Math.sin(t*5),ear:act,oink:act});w=100;}
+  else if(k===2){inner=sheep({eye:e,ear:25*act});w=100;}
+  else if(k===3){inner=hen({eye:e,wing:-35*act});w=80;}
+  else {inner=duck({eye:e,wing:40*act});w=56;}
+  return shadow(x,G+2,w*s,-j.y)+place(x,G+j.y,inner,{s,sx:j.sx,sy:j.sy});
+}
+const SCALE=[1,1.2,1,1.2,1.05];
+const still={y:0,sx:1,sy:1};
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',back0;
+  if(i===0){
+    back0=farm(t,{sun:true,clouds:true});
+    chars=animal(1,880,1,lt,t,jumps(lt,[2.0,3.2],.5,14),pulse(lt,2.0),false);
+    chars+=animal(3,1080,.9,lt,t,jumps(lt,[2.4,3.6],.5,14),pulse(lt,2.4),false);
+    chars+=lulu(330,lt,t,[1.6,2.8],30,1.1,true);
+    pops=pop('Farm Animals',600,128,72,NAVY,lt,.3)+pop('with '+LULU,610,250,110,NAVY,lt,.7,-3);
+  }else if(i<=5){
+    const k=i-1, a=A[k], s=SCALE[k];
+    back0=farm(t);
+    const u=eout(prog(lt,.2,1.6));
+    const x=lerp(1450,AX,u);
+    let j=still;
+    if(a.enter==='hop'&&u<1)j=jumps(lt,[.35,.85,1.35],.45,22);
+    else if(k===2||k===3||k===4)j=jumps(lt,[TS2+.75],.5,16);
+    const act=talk(lt);
+    chars=animal(k,x,s,lt,t,j,act,a.enter==='walk'&&u<1);
+    if(k<4)chars+=lulu(230,lt,t,[4.4,6.6],18,.9,lt>6.4);
+    else{const jb=jumps(lt,[4.4,6.6],.55,18);chars+=shadow(230,G+2,70*.85,-jb.y)+place(230,G+jb.y,bunny({eye:blink(t,.5)}),{s:.85,sx:jb.sx,sy:jb.sy});}
+    pops=pop(a.name,AX,165,130,a.col,lt,1.4,-3);
+    if(lt>TS){
+      const g=back(prog(lt,TS,TS+.35)), sw=1+.06*act;
+      pops+=`<g transform="translate(${a.bx},${a.by}) scale(${(g*sw).toFixed(3)}) translate(${-a.bx},${-a.by})">${speech(a.bx,a.by,120,60,a.tx,a.ty,a.say,62,a.col)}</g>`;
+    }
+    cap=caption(a.cap,lt,3.4);
+  }else{
+    back0=farm(t,{barn:true});
+    const P=[[0,150,.62,150],[2,360,.68,250],[4,600,.62,150],[1,870,.7,250],[3,1060,.7,150]];
+    chars+=shadow(1175,G+2,30)+place(1175,G,chick({eye:blink(t,1.1),flap:lt>6?20*Math.sin(lt*8):0}),{s:.8});
+    P.forEach(([k,x,s,py],n)=>{
+      const tk=1.2+n*.9;
+      chars+=animal(k,x,s,lt,t,jumps(lt,[tk+.3,6.2+n*.12],.5,12),pulse(lt,tk),false);
+      pops+=pop(A[k].say,x,py,54,A[k].col,lt,tk,(n%2?4:-4));
+    });
+    cap=caption('Hello, farm friends!',lt,5.6);
+  }
+  svg.innerHTML=back0+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(1.2,0,'',{noFlowers:true,noClouds:true,noSun:true});
+  s+=barn(640,700,1.05,0)+fence(-20,480,690,120)+fence(800,1300,690,120);
+  s+=shadow(250,705,120)+place(250,702,cow({tail:.4}),{s:1.25});
+  s+=shadow(930,705,110)+place(930,702,pig({ear:.5}),{s:1.3});
+  s+=shadow(560,708,60)+place(560,706,duck({wing:22}),{s:.95});
+  s+=shadow(1195,708,70)+place(1195,706,hen({wing:-20}),{s:.85});
+  s+=label('Farm Animals',640,150,110,NAVY);
+  s+=label('with '+LULU,640,265,90,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

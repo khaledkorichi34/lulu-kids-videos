@@ -3369,3 +3369,35 @@ function hermitCrab(o={}){
   }
   return (o.noShell?'':hermitShell({size:z,col:o.col,stripe:o.stripe,wob:o.wob}))+crab;
 }
+
+/* ---------- episode 211: a little pink pig ---------- */
+// pig({eye, tail, ear, oink, step, asleep}): round little pink pig facing right, origin at its feet
+// (about 210 wide and 160 tall at s=1: the curly tail reaches x-100, the snout x+112, the ear tips y-160).
+// tail = -1..1 wiggle of the curly tail, ear = 0..1 lifts the floppy ears, oink = 0..1 opens the mouth,
+// step = walking phase in radians (the legs swing), asleep = closed eye.
+function pig(o={}){
+  const e=o.eye==null?1:o.eye, tl=o.tail||0, er=clamp(o.ear||0), ok=clamp(o.oink||0), st=o.step||0;
+  const B='#FFAFC5', D='#F28DAA', SN='#FF9BB8', HO='#C0607E';
+  const leg=(lx,ph,c)=>{const a=st?12*Math.sin(st+ph):0;
+    return `<g transform="rotate(${a.toFixed(1)} ${lx} -44)"><rect x="${lx-11}" y="-50" width="22" height="50" rx="9" fill="${c}"/>
+    <rect x="${lx-11}" y="-12" width="22" height="12" rx="4" fill="${HO}"/></g>`;};
+  const eye=o.asleep
+    ?`<path d="M58,-114 Q66,-107 74,-114" stroke="#2b1d12" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+    :`<g transform="translate(66,-116) scale(1,${e})"><circle r="7" fill="#2b1d12"/><circle cx="2.3" cy="-2.5" r="2.5" fill="#fff"/></g>`;
+  const mouth=ok>.05
+    ?`<ellipse cx="82" cy="-66" rx="${(8+3*ok).toFixed(1)}" ry="${(3+7*ok).toFixed(1)}" fill="#9C3D5C"/>`
+    :`<path d="M72,-70 Q82,-62 92,-70" stroke="${HO}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  return `
+  ${leg(-50,Math.PI,D)}${leg(26,0,D)}
+  <g transform="rotate(${(tl*16).toFixed(1)} -84 -96)"><path d="M-84,-96 Q-104,-100 -102,-116 Q-100,-128 -90,-124 Q-82,-118 -92,-110 Q-100,-104 -98,-96" stroke="${D}" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+  <ellipse cx="-12" cy="-88" rx="78" ry="54" fill="${B}"/>
+  <ellipse cx="-4" cy="-62" rx="52" ry="22" fill="#FFC6D6" opacity=".8"/>
+  ${leg(-30,0,B)}${leg(44,Math.PI,B)}
+  <g transform="rotate(${(-22*er).toFixed(1)} 40 -136)"><path d="M30,-132 Q28,-162 52,-158 Q50,-140 42,-126 Z" fill="${D}"/></g>
+  <circle cx="62" cy="-100" r="44" fill="${B}"/>
+  <g transform="rotate(${(22*er).toFixed(1)} 76 -138)"><path d="M70,-136 Q82,-164 100,-150 Q90,-136 80,-128 Z" fill="${D}"/></g>
+  ${mouth}
+  <ellipse cx="102" cy="-92" rx="16" ry="20" fill="${SN}"/>
+  <ellipse cx="99" cy="-99" rx="3.5" ry="5" fill="${HO}"/><ellipse cx="106" cy="-86" rx="3.5" ry="5" fill="${HO}"/>
+  ${eye}<circle cx="54" cy="-88" r="8" fill="#FF7FA0" opacity=".7"/>`;
+}

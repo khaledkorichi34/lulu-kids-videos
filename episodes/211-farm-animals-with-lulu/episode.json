@@ -1,0 +1,137 @@
+{
+  "number": 211,
+  "slug": "farm-animals-with-lulu",
+  "format": "learning",
+  "ages": "3-6",
+  "title": "Farm Animals with Lulu | First Words for Kids",
+  "description": "Meet the farm animals with Lulu the little duck!\nThe cow says moo, the pig says oink, the sheep says baa, the hen says cluck and the duck says quack.\nSay each name and make each sound together.\nA short, gentle first words video for children aged 3 to 6.",
+  "duration": 53,
+  "seed": 211,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 1.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 2.8,
+      "type": "boing_high"
+    },
+    {
+      "t": 6.4,
+      "type": "pop"
+    },
+    {
+      "t": 7.6,
+      "type": "ding"
+    },
+    {
+      "t": 10.4,
+      "type": "ding"
+    },
+    {
+      "t": 14.4,
+      "type": "pop"
+    },
+    {
+      "t": 15.6,
+      "type": "ding"
+    },
+    {
+      "t": 18.4,
+      "type": "ding"
+    },
+    {
+      "t": 22.4,
+      "type": "pop"
+    },
+    {
+      "t": 23.6,
+      "type": "ding"
+    },
+    {
+      "t": 26.4,
+      "type": "ding"
+    },
+    {
+      "t": 30.4,
+      "type": "pop"
+    },
+    {
+      "t": 31.6,
+      "type": "ding"
+    },
+    {
+      "t": 34.4,
+      "type": "ding"
+    },
+    {
+      "t": 38.4,
+      "type": "pop"
+    },
+    {
+      "t": 39.6,
+      "type": "ding"
+    },
+    {
+      "t": 42.4,
+      "type": "ding"
+    },
+    {
+      "t": 46.2,
+      "type": "pop"
+    },
+    {
+      "t": 47.1,
+      "type": "pop"
+    },
+    {
+      "t": 48.0,
+      "type": "pop"
+    },
+    {
+      "t": 48.9,
+      "type": "pop"
+    },
+    {
+      "t": 49.8,
+      "type": "pop"
+    },
+    {
+      "t": 50.6,
+      "type": "sparkle"
+    }
+  ],
+  "check_times": [
+    3.0,
+    6.0,
+    8.0,
+    9.7,
+    11.4,
+    12.6,
+    14.0,
+    16.0,
+    17.7,
+    19.4,
+    20.6,
+    22.0,
+    24.0,
+    25.7,
+    27.4,
+    28.6,
+    30.0,
+    32.0,
+    33.7,
+    35.4,
+    36.6,
+    38.0,
+    40.0,
+    41.7,
+    43.4,
+    44.6,
+    47.0,
+    50.2,
+    51.3,
+    52.6
+  ]
+}
