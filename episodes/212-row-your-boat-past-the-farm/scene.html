@@ -1,0 +1,129 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script src="../../toolkit/rhymes.js"></script>
+<script>
+/* Episode 212 - Row, Row, Row Your Boat past the farm (sing-along).
+   Verse 1: Lulu rows with the little pink Pig down a river past a red barn and a farm fence;
+   on every "merrily" a little orange fish hops out of the water and back in; on "Life is but a dream"
+   Pig dreams of jumping into a mud puddle, splosh!
+   Verse 2: Cow walks along the bank behind the fence and nods to the music.
+   Verse 3: the sun goes down, the sky turns golden and the barn window glows; Hen and Chick come out to listen.
+   Ending: everyone waves, "Bye-bye, farm friends!" */
+const BPM=96, START=5.0;
+const LINES=rhymeTimes(RHYMES.row,START,3,4,BPM);
+const END=rhymeEnd(LINES);
+const DUR=61, SC=[0,DUR];
+const SPB=60/BPM;
+const V2=LINES[4].t0, V3=LINES[8].t0;
+const WATER=470, BX=610, BANK=468;
+const FISH_X=[150,320,950,1120], FISH_Y=[548,575,580,548];
+
+// a little fish hops out of the river and back in: u = 0..1
+function fishHop(x,y,u,k){
+  if(u<0||u>1)return '';
+  let s='';
+  const cols=['#FF9F1C','#FF6B8B','#FFC43D','#FF9F1C'];
+  if(u<.6){const q=u/.6, fx=x-40+80*q, fy=y-85*Math.sin(Math.PI*q);
+    s+=place(fx.toFixed(1),fy.toFixed(1),fish({col:cols[k],tail:Math.sin(u*30)}),{s:.55,rot:lerp(-40,40,q)});
+    if(q<.25)s+=`<ellipse cx="${x-40}" cy="${y+6}" rx="${20+30*q*4}" ry="6" fill="none" stroke="#fff" stroke-width="5" opacity="${(1-q*4)*.8}"/>`;
+  }
+  const r=(u-.55)/.45;
+  if(r>0&&r<1){for(const [d,kk] of [[0,1],[.2,.6]]){const qq=clamp((r-d)/(1-d));if(qq<=0)continue;
+    s+=`<ellipse cx="${x+40}" cy="${y+6}" rx="${(12+70*eout(qq)).toFixed(1)}" ry="${(4+13*eout(qq)).toFixed(1)}" fill="none" stroke="#fff" stroke-width="6" opacity="${((1-qq)*.85*kk).toFixed(2)}"/>`;}}
+  return s;
+}
+
+function farBank(t,sunset,cowS){
+  let s='';
+  s+=barn(1105,BANK+4,.58,sunset)+cowS;
+  s+=fence(0,430,BANK+2,108);
+  for(let i=0;i<4;i++)s+=reed(470+i*24,BANK+8,62+(i%2)*18,t,i);
+  s+=grassTuft(1000,BANK+6,.6)+grassTuft(1215,BANK+6,.5);
+  return s;
+}
+
+function render(t){
+  const singing=t>START-.4&&t<END+.3;
+  const p=t<END+.5?beatPulse(LINES,t):0;
+  const flow=singing?1:(t<START?prog(t,1,START-.4):1-.7*prog(t,END,END+2));
+  const by=588+4*Math.sin(t*2.1);
+  const sunset=eio(prog(t,V3-1.5,V3+5));
+  const bye=t>END+.6, wv=bye?Math.sin((t-END)*6):0;
+  let behind='',bank='',air='',chars='',front='',sky='',pops='',cap='',warm='';
+
+  // the sun sinks a little and the sky warms up in verse 3
+  if(sunset>0)behind+=`<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9FB2"/><stop offset=".55" stop-color="#FFB870"/><stop offset="1" stop-color="#FFE29A"/></linearGradient></defs><rect width="1280" height="720" fill="url(#dusk)" opacity="${(.85*sunset).toFixed(2)}"/>`;
+  behind+=sun(t,1150,100+130*sunset);
+  warm=`<rect width="1280" height="720" fill="#FF9A4D" opacity="${(.07*sunset).toFixed(2)}"/>`;
+
+  // verse 2: Cow walks in behind the fence and nods to the music
+  let cowS='';
+  if(t>V2-4){
+    const u=eio(prog(t,V2-4,V2)), cx=lerp(-160,250,u);
+    cowS=place(cx.toFixed(1),BANK-2,cow({eye:blink(t,1.3),step:u<1?t*5:0,tail:Math.sin(t*2),nod:u<1?0:(bye?8*wv:6*p),v:1}),{s:.64});
+  }
+  // verse 3: Hen and Chick come out by the barn
+  let henS='';
+  if(t>V3+1){
+    const u=eio(prog(t,V3+1,V3+4)), hx=lerp(1340,955,u);
+    henS=place(hx.toFixed(1),BANK+2-(u<1?0:(bye?Math.abs(wv)*6:4*p)),hen({eye:blink(t,2.4),wing:bye?30*Math.abs(wv):0}),{s:.5,flip:true})
+        +place((hx+70).toFixed(1),BANK+4-(u<1?0:(bye?Math.abs(wv)*8:5*p)),chick({eye:blink(t,.6),flap:bye?30*Math.abs(wv):0}),{s:.55,flip:true});
+  }
+  bank+=farBank(t,sunset,cowS);   // the cow stands behind the fence
+  bank+=henS;
+
+  // a little fish hops on every "merrily"
+  for(const Lx of LINES)if(Lx.index===2){
+    [0,3,6,9].forEach((wi,k)=>{air+=fishHop(FISH_X[k],FISH_Y[k],(t-Lx.words[wi].t0)/1.1,k);});
+  }
+
+  // Lulu rows, one stroke every one and a half beats; Pig sits at the back
+  const ph=singing?2*Math.PI*(t-START)/(3*SPB):0;
+  const row=Math.sin(ph)*flow;
+  const oa=38+16*row;
+  const lw=bye?Math.sin((t-END)*6)*28*prog(t,END+.6,END+1):0;
+  chars+=boatBack(BX,by);
+  chars+=place(BX-140,by-46-6*p-(bye?Math.abs(wv)*10:0),pig({eye:blink(t,2.2),tail:Math.sin(t*4),ear:p,oink:bye?.6*Math.abs(wv):0}),{s:.7,rot:2*Math.sin(t*1.6)});
+  chars+=place(BX+20,by-58-5*p,duck({eye:blink(t,0),wing:bye?-60+lw:-10-22*row}),{s:.95,rot:3*row});
+  front+=boatFront(BX,by)+oar(BX+148,by-66,oa);
+  const bladeX=BX+148+100*Math.sin(oa*Math.PI/180);
+  front+=`<ellipse cx="${bladeX.toFixed(1)}" cy="${by+14}" rx="${30+10*row}" ry="7" fill="#fff" opacity="${(.5*flow).toFixed(2)}"/>`;
+  for(let k=0;k<3;k++){const q=((t*.9+k/3)%1);front+=`<path d="M${BX-220-q*140},${by-4+q*10} q-20,-6 -40,0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="${((1-q)*.6*flow).toFixed(2)}"/>`;}
+
+  // a dream bubble on "Life is but a dream": Pig dreams of jumping into a mud puddle
+  for(const Lx of LINES)if(Lx.index===3&&t>=Lx.t0-.2&&t<Lx.t1+.7){
+    const o=prog(t,Lx.t0-.2,Lx.t0+.3)*(1-prog(t,Lx.t1+.1,Lx.t1+.7));
+    const q=((t-Lx.t0)/1.6)%1, jy=Math.sin(Math.PI*clamp(q/.6))*40, su=(q-.6)/.4;
+    sky+=`<g opacity="${o.toFixed(2)}"><circle cx="560" cy="350" r="10" fill="#fff"/><circle cx="590" cy="318" r="15" fill="#fff"/>
+      <ellipse cx="730" cy="226" rx="128" ry="86" fill="#fff"/><ellipse cx="730" cy="226" rx="114" ry="72" fill="#FFF1E0"/>
+      ${mudPuddle(730,280,78,su>0?su:-1)}
+      ${place(722,280-jy,pig({tail:1,ear:1,oink:.5}),{s:.42})}${mudSplash(730,274,su,.45,48)}</g>`;
+  }
+
+  // title card, then the words of the song, then bye-bye
+  const to=1-prog(t,3.9,4.5);
+  if(to>0)pops=`<g opacity="${to}">`+pop('Row, Row, Row',640,165,96,'#FF5D8F',t,.4,-2,'#fff')+pop('Your Boat',640,285,112,'#1B7FD6',t,1.0,2,'#fff')+`</g>`;
+  cap=t<END+.6?karaoke(LINES,t,'#1B7FD6'):caption('Bye-bye, farm friends!',t-END,.6);
+
+  svg.innerHTML=bg(t,0,behind,{noFlowers:true,noSun:true})+bank+stream(t,WATER,0,38*flow+6)+air+chars+front+warm+sky+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,sun(0,1150,100),{noFlowers:true,noSun:true});
+  s+=barn(1105,BANK+4,.58,0)+place(250,BANK-2,cow({v:1}),{s:.64})+fence(0,430,BANK+2,108);
+  for(let i=0;i<4;i++)s+=reed(470+i*24,BANK+8,62+(i%2)*18,0,i);
+  s+=stream(0,WATER,0,0);
+  const by=590;
+  s+=boatBack(BX,by)+place(BX-140,by-46,pig({ear:.5}),{s:.7})+place(BX+20,by-58,duck({wing:-20}),{s:.95});
+  s+=boatFront(BX,by)+oar(BX+148,by-66,30);
+  s+=place(1080,540,fish({col:'#FF9F1C'}),{s:.5,rot:-20});
+  s+=label('Row, Row, Row',640,160,110,'#FF5D8F',-3,'#fff')+label('on the Farm',640,680,96,'#1B7FD6',-2,'#fff');
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
