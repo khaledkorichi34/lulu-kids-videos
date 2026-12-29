@@ -1,0 +1,157 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 214 - Action Words with Lulu (first words, action words).
+   Title, then one scene per word: hop (Bunny), jump (Frog), run (Puppy), fly (Bird), swim (Lulu in the pond),
+   then a finale by the pond where everyone does their action as its word pops up. */
+const SC=[0,5,13,21,29,37,45,53];
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', ORANGE='#F27A12', TEAL='#19B8A6', PURPLE='#7B5CFF', BLUE='#1B7FD6';
+const G=520, AX=720;
+const TS=2.6, TS2=5.4;          // the two big action moments in each word scene
+const W=[
+  {word:'hop',  col:PINK,   cap:'Bunny can hop.'},
+  {word:'jump', col:'#16A34A', cap:'Frog can jump.'},
+  {word:'run',  col:ORANGE, cap:'Puppy can run.'},
+  {word:'fly',  col:BLUE,   cap:'Bird can fly.'},
+  {word:'swim', col:TEAL,   cap:'Lulu can swim.'}
+];
+// pond for the swim scene and the finale (water line WL)
+const WL=560;
+const CLIPDEF=`<defs><clipPath id="aw"><rect x="0" y="0" width="1280" height="${WL+2}"/></clipPath></defs>`;
+const water=(cx,rx)=>`<ellipse cx="${cx}" cy="${WL+4}" rx="${rx}" ry="52" fill="#3FA3E0"/>
+  <ellipse cx="${cx-10}" cy="${WL}" rx="${rx*.92}" ry="42" fill="#7DD3FA"/>
+  <ellipse cx="${cx-rx*.5}" cy="${WL-18}" rx="60" ry="6" fill="#fff" opacity=".5"/>
+  <ellipse cx="${cx+rx*.35}" cy="${WL+22}" rx="44" ry="5" fill="#fff" opacity=".4"/>`;
+const ripple=(x,lt,ph=0,w=70)=>{let s='';for(let k=0;k<2;k++){const q=((lt+ph+k*.9)%1.8)/1.8;
+  s+=`<ellipse cx="${x}" cy="${WL+4}" rx="${w*(.7+.6*q)}" ry="${11*(.7+.6*q)}" fill="none" stroke="#fff" stroke-width="3.5" opacity="${(1-q)*.7}"/>`;}return s;};
+const swimLulu=(x,lt,t,s=1,flip=false,wave=false)=>{
+  const w=wave?20+20*Math.sin(lt*9):6*Math.sin(lt*2), bob=3*Math.sin(lt*2.4);
+  return ripple(x,lt,0,74*s)+`<g clip-path="url(#aw)">${place(x,WL+26*s+bob,duck({eye:blink(t,0),wing:w}),{s,rot:2*Math.sin(lt*1.6),flip})}</g>`;
+};
+
+function meadow(t,o={}){
+  let s=bg(t,0,'',{noSun:!o.sun,noFlowers:true,noClouds:true});
+  if(o.cloud)s+=cloud(250,150,.75,1);
+  s+=grassTuft(60,G+40,.8)+grassTuft(1220,G+44,.8)+grassTuft(470,G+70,.6);
+  return s;
+}
+function lulu(x,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,56*s/.95,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0}),{s,sx:j.sx,sy:j.sy});
+}
+const bunnyAt=(x,s,j,t,flip)=>shadow(x,G+2,62*s,-j.y)+place(x,G+j.y,bunny({eye:blink(t,.5)}),{s,sx:j.sx,sy:j.sy,flip});
+const frogAt=(x,s,j,t)=>shadow(x,G+2,70*s,-j.y)+place(x,G+j.y,frog({eye:blink(t,1.1)}),{s,sx:j.sx,sy:j.sy});
+const puppyAt=(x,s,yo,t,flip,tail,rot=0)=>shadow(x,G+2,75*s,-yo)+place(x,G+yo,puppy({eye:blink(t,.8),tail}),{s,flip,rot});
+const birdAt=(x,y,s,t,wing,flip)=>place(x,y,bird({eye:blink(t,1.7),wing}),{s,flip});
+// a hop that moves from x0 to x1: returns x and the jump
+function hopMove(lt,x0,x1,a,b,times,dur,h){
+  return {x:lerp(x0,x1,prog(lt,a,b)), j:jumps(lt,times,dur,h)};
+}
+// running bounce
+const runBob=lt=>-Math.abs(Math.sin(lt*13))*12;
+// speed lines behind a runner going right (dir 1) or left (dir -1)
+function speedLines(x,dir,o=1){
+  let s='';[[-70,0],[-95,-22],[-80,-44]].forEach(([dx,dy],k)=>{
+    const x0=x-dir*(110+k*8), y=G-40+dy;
+    s+=`<path d="M${x0},${y} L${x0-dir*(50+dx*-.2)},${y}" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="${.8*o}"/>`;});
+  return s;
+}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let back0='',chars='',pops='',cap='';
+  if(i===0){
+    back0=meadow(t,{sun:true});
+    chars=bunnyAt(900,.85,jumps(lt,[2.0,3.2],.5,26),t,true);
+    chars+=frogAt(1090,.95,jumps(lt,[2.4,3.6],.55,40),t);
+    chars+=lulu(330,lt,t,[1.6,2.8],30,1.1,true);
+    pops=pop('Action Words',600,128,72,NAVY,lt,.3)+pop('with '+LULU,610,250,110,NAVY,lt,.7,-3);
+  }else if(i<=4){
+    const k=i-1, a=W[k];
+    back0=meadow(t,{sun:k===3,cloud:k===3});
+    if(k===0){            // Bunny hops in, then hops on the spot
+      const m=hopMove(lt,1450,AX,.2,2.0,[.2,.65,1.1,1.55],.45,30);
+      const j=lt<2.1?m.j:jumps(lt,[TS,TS+.6,TS2,TS2+.6],.5,48);
+      chars=bunnyAt(m.x,.95,j,t,true);
+    }else if(k===1){      // Frog jumps in, then two big jumps
+      const m=hopMove(lt,1450,AX,.2,2.0,[.2,.8,1.4],.6,60);
+      const j=lt<2.1?m.j:jumps(lt,[TS,TS2],.8,170);
+      chars=frogAt(m.x,1.15,j,t);
+    }else if(k===2){      // Puppy runs across, comes back and stops, then runs over to Lulu
+      let x,flip=false,run=false;
+      if(lt<2.1){x=lerp(-200,1500,prog(lt,.1,2.1));run=true;}
+      else if(lt<5.0){const u=prog(lt,2.3,3.7);x=lerp(-200,AX,eout(u));run=u>0&&u<.92;}
+      else{const u=prog(lt,5.0,6.4);x=lerp(AX,480,eout(u));flip=true;run=u<.92;}
+      const yo=run?runBob(lt):0;
+      chars=(run?speedLines(x,flip?-1:1):'')+puppyAt(x,.9,yo,t,flip,Math.sin(t*(run?6:10)),run?-3*(flip?-1:1):0);
+    }else{                // Bird flies in, loops round, lands
+      let x,y,flip=true,wing=40*Math.sin(lt*14);const Y0=410+30*Math.sin(2.6*2.4);
+      if(lt<2.6){const u=eio(prog(lt,.1,2.6));x=lerp(1420,640,u);y=410+30*Math.sin(lt*2.4);}
+      else if(lt<5.4){const q=(lt-2.6)/2.8*Math.PI*2;x=640-200*Math.sin(q);y=Y0-20*(1-Math.cos(q));flip=Math.cos(q)>0;}
+      else{const u=eio(prog(lt,5.4,6.6));x=lerp(640,AX+60,u);y=lerp(Y0,G,u);flip=false;if(u>=1)wing=0;}
+      chars=birdAt(x,y,.75,t,wing,flip);
+      if(y>G-2)chars=shadow(x,G+2,45)+chars;
+    }
+    if(k<4)chars=lulu(230,lt,t,[4.4,6.6],18,.9,lt>6.4&&k!==2||k===2&&lt>6.0)+chars;
+    else chars=lulu(230,lt,t,[4.4],18,.9,lt>6.2)+chars;
+    pops=pop(a.word,AX,165,130,a.col,lt,1.4,-3);
+    cap=caption(a.cap,lt,3.4);
+  }else if(i===5){        // swim: Lulu hops into the pond and swims, Bunny watches
+    back0=meadow(t,{sun:true})+water(820,440)+reed(400,548,120,t,0)+reed(1238,546,110,t,1);
+    chars=bunnyAt(150,.8,jumps(lt,[4.2,4.7],.45,20),t,false);
+    let lu='';
+    if(lt<1.0){lu=lulu(330,lt,t,[],0,1,false);}
+    else if(lt<1.8){const u=prog(lt,1.0,1.8);const x=lerp(330,600,u);const y=lerp(G,WL+26,u)-140*4*u*(1-u);
+      lu=`<g clip-path="url(#aw)">${place(x,y,duck({eye:blink(t,0),wing:30}),{rot:8})}</g>`;}
+    else{let x,flip=false;
+      if(lt<5.0)x=lerp(600,940,eio(prog(lt,1.9,5.0)));
+      else{x=lerp(940,760,eio(prog(lt,5.2,7.4)));flip=lt>5.1;}
+      lu=swimLulu(x,lt,t,1,flip,lt>6.6);
+      lu+=splash(600,WL,prog(lt,1.8,2.6),1,60);}
+    chars+=lu;
+    pops=pop('swim',AX,165,130,TEAL,lt,2.0,-3);
+    cap=caption(W[4].cap,lt,3.4);
+  }else{                  // finale by the pond
+    back0=meadow(t)+water(1010,250)+reed(780,546,100,t,0);
+    const tk=n=>1.0+n*.9;
+    // Bunny hops
+    chars+=bunnyAt(120,.72,jumps(lt,[tk(0)+.1,tk(0)+.6,6.2],.45,32),t,false);
+    // Frog jumps
+    chars+=frogAt(320,.85,jumps(lt,[tk(1)+.1,6.3],.7,70),t);
+    // Puppy dashes out and back
+    {const u=prog(lt,tk(2),tk(2)+1.6), x=540+80*Math.sin(Math.PI*u), run=u>0&&u<1;
+     chars+=puppyAt(x,.72,run?runBob(lt):0,t,u>.5&&u<1,Math.sin(t*8));}
+    // Bird flies small loops after its word
+    {let x=760,y=G,wing=0;
+     if(lt>tk(3)){const q=(lt-tk(3))*2.2;x=760+60*Math.sin(q);y=G-150+20*Math.cos(q*2)-0;wing=40*Math.sin(lt*14);
+       const up=prog(lt,tk(3),tk(3)+.5);y=lerp(G,y,up);}
+     chars+=(y>G-4?shadow(x,G+2,30):'')+birdAt(x,y,.55,t,wing,false);}
+    // Lulu swims
+    chars+=swimLulu(1040+30*Math.sin(lt*.9),lt,t,.85,false,lt>6.2);
+    const P=[[0,120,250],[1,320,150],[2,540,250],[3,760,150],[4,1040,250]];
+    P.forEach(([k,x,py],n)=>{pops+=pop(W[k].word,x,py,58,W[k].col,lt,tk(n),(n%2?4:-4));});
+    cap=caption('Hop, jump, run, fly, swim!',lt,5.6);
+  }
+  svg.innerHTML=CLIPDEF+back0+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(1.2,0,'',{noFlowers:true,noClouds:true,noSun:true});
+  s+=CLIPDEF;
+  s+=shadow(200,705,70)+place(200,640,bunny({}),{s:1.1,sx:.95,sy:1.06});
+  s+=shadow(470,708,80)+place(470,600,frog({}),{s:1.2});
+  s+=shadow(760,708,70)+place(760,706,duck({wing:24}),{s:1.1});
+  s+=shadow(1070,708,90)+place(1070,700,puppy({tail:.6}),{s:1.1,rot:-3});
+  s+=place(1110,430,bird({wing:-30}),{s:.7,flip:true});
+  s+=label('Action Words',640,150,110,NAVY);
+  s+=label('with '+LULU,640,265,90,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

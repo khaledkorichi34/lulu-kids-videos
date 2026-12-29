@@ -1,0 +1,133 @@
+{
+  "number": 214,
+  "slug": "action-words-with-lulu",
+  "format": "learning",
+  "ages": "3-6",
+  "title": "Action Words with Lulu | First Words for Kids",
+  "description": "Hop, jump, run, fly and swim with Lulu the little duck!\nBunny can hop, Frog can jump, Puppy can run, Bird can fly and Lulu can swim.\nSay each action word together.\nA short, gentle first words video for children aged 3 to 6.",
+  "duration": 53,
+  "seed": 214,
+  "lullaby_from": null,
+  "sfx": [
+    {
+      "t": 6.4,
+      "type": "pop"
+    },
+    {
+      "t": 7.6,
+      "type": "boing_high"
+    },
+    {
+      "t": 8.2,
+      "type": "boing_high"
+    },
+    {
+      "t": 10.4,
+      "type": "boing_high"
+    },
+    {
+      "t": 11.0,
+      "type": "boing_high"
+    },
+    {
+      "t": 14.4,
+      "type": "pop"
+    },
+    {
+      "t": 15.6,
+      "type": "boing_low"
+    },
+    {
+      "t": 18.4,
+      "type": "boing_low"
+    },
+    {
+      "t": 22.4,
+      "type": "pop"
+    },
+    {
+      "t": 24.4,
+      "type": "ding"
+    },
+    {
+      "t": 30.4,
+      "type": "pop"
+    },
+    {
+      "t": 32.4,
+      "type": "ding"
+    },
+    {
+      "t": 38.8,
+      "type": "boing_low"
+    },
+    {
+      "t": 40.4,
+      "type": "ding"
+    },
+    {
+      "t": 46.0,
+      "type": "pop"
+    },
+    {
+      "t": 46.9,
+      "type": "pop"
+    },
+    {
+      "t": 47.8,
+      "type": "pop"
+    },
+    {
+      "t": 48.7,
+      "type": "pop"
+    },
+    {
+      "t": 49.6,
+      "type": "pop"
+    },
+    {
+      "t": 50.6,
+      "type": "sparkle"
+    }
+  ],
+  "check_times": [
+    3.0,
+    6.0,
+    7.6,
+    8.0,
+    10.4,
+    12.6,
+    14.0,
+    15.4,
+    16.0,
+    18.6,
+    18.8,
+    20.6,
+    22.0,
+    22.6,
+    23.0,
+    24.0,
+    26.0,
+    26.8,
+    28.6,
+    30.0,
+    31.0,
+    31.6,
+    33.5,
+    34.0,
+    35.0,
+    36.6,
+    38.0,
+    38.4,
+    40.0,
+    42.5,
+    43.0,
+    44.6,
+    46.2,
+    47.6,
+    49.0,
+    50.2,
+    51.8,
+    52.6
+  ]
+}
