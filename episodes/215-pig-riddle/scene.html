@@ -1,0 +1,162 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 215 - Who am I? A pig riddle.  Hook (two pink ears peek over the bush), three clues
+   (I have a curly little tail; my nose is round and flat; I say oink, oink! (head peeks over the bush)),
+   "Who am I?", the reveal (a pig comes out), fact 1 (a baby pig is called a piglet; a mother pig can have
+   many piglets), fact 2 (pigs roll in mud on hot days; the cool mud helps them stay cool), fact 3 (a pig's
+   nose is called a snout; pigs sniff to find their food: acorns behind a tuft), goodbye. */
+const SC=[0,5.5,12,18.5,25,30.5,37.5,45,52.5,60,66], DUR=66;
+const NAVY='#2D2A6E', PURPLE='#7B5CFF', ORANGE='#E76F2E', RED='#E0453B', TEAL='#19B8A6', GREEN='#3E9E3E', PINK='#FF5D8F', BLUE='#3A6FD8', BROWN='#8A5A30';
+const BX=760, BY=522, BS=1.2;          // bush centre and scale (spans x ~566..954, top ~342)
+const lulu=(x,lt,t,hops,h=20,s=.95,wave=false)=>{
+  const j=jumps(lt,hops,.6,h), w=wave?20+20*Math.sin(lt*9):0;
+  return shadow(x,522,56*s/.95,-j.y)+place(x,520+j.y,duck({eye:blink(t,0),wing:w}),{s,sx:j.sx,sy:j.sy});
+};
+// mud spots on the pig (local coords), k = how many are showing 0..1
+function mudSpots(k){
+  const S=[[-50,-108,16,11],[-10,-70,20,10],[20,-118,13,9],[-70,-70,12,9],[40,-74,11,8],[-28,-126,10,7]];
+  let s='';S.forEach(([x,y,rx,ry],n)=>{const u=clamp(k*S.length-n);if(u>0)s+=`<ellipse cx="${x}" cy="${y}" rx="${rx*u}" ry="${ry*u}" fill="#8A6440" opacity=".9"/>`;});
+  return s;
+}
+const PG=(t,o={},mud=0)=>pig(Object.assign({eye:blink(t,.7),tail:Math.sin(t*4)*.5},o))+mudSpots(mud);
+const qmark=(t,o=1,x=BX,y=300)=>o>0?`<g opacity="${o}">${label('?',x,y+4*Math.sin(t*3),110,'#fff',0,RED,.12)}</g>`:'';
+const grow=(lt,t0)=>lt>t0?back(prog(lt,t0,t0+.4)):0;
+const BG=t=>bg(t,0,'',{noFlowers:true,noClouds:true})+cloud(110+6*Math.sin(t*.3),80,.7,.95);
+function deco(t){ return flower(70,600,90,'#FFD23F',t,0,.5,'#FF8C1A')+flower(1215,600,90,'#FF7FB0',t,2,.5)+flower(1150,612,90,'#FFFFFF',t,1,.4); }
+// the pig hiding behind the bush; u = 0 hidden, 1 its head peeks over the top (eyes just above the bush)
+const PX=BX-62;
+function bushWithPeek(t,u,bob=0,ear=0,top=BY-76){
+  let s=`<defs><clipPath id="peek"><rect x="540" width="460" height="516"/></clipPath></defs>`;
+  if(u>0)s+=`<g clip-path="url(#peek)">${place(PX,lerp(BY+260,top,u)+bob,PG(t,{ear}),{s:1})}</g>`;
+  return s+bush(BX,BY,BS);
+}
+function icon(x,y,g,inner){
+  if(g<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${g})"><defs><clipPath id="ic"><circle r="88"/></clipPath></defs>
+  <circle r="92" fill="#fff" stroke="#FFD23F" stroke-width="7"/><g clip-path="url(#ic)">${inner}</g></g>`;
+}
+const tailIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#FFAFC5"/>
+  <g transform="rotate(${12*Math.sin(t*5)} 30 30)"><path d="M30,30 Q-20,26 -18,-14 Q-14,-46 14,-40 Q36,-30 16,-8 Q0,6 -4,-12" stroke="#F28DAA" stroke-width="16" fill="none" stroke-linecap="round"/></g>`;
+const noseIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#FFAFC5"/>
+  <g transform="scale(${1+.04*Math.sin(t*6)})"><ellipse cx="0" cy="6" rx="62" ry="50" fill="#FF9BB8"/>
+  <ellipse cx="-22" cy="6" rx="10" ry="17" fill="#C0607E"/><ellipse cx="22" cy="6" rx="10" ry="17" fill="#C0607E"/></g>`;
+const faceIcon=t=>`<rect x="-100" y="-100" width="200" height="200" fill="#FFF2C9"/>
+  <g transform="translate(-88,${118+3*Math.sin(t*3)}) scale(1.05)">${PG(t,{oink:.5+.5*Math.sin(t*8)})}</g>`;
+function sparkles(x,y,lt,t0){
+  const u=prog(lt,t0,t0+1.2);if(u<=0||u>=1)return '';
+  let s='';for(let k=0;k<6;k++){const a=k*Math.PI/3+.4, d=40+u*110;s+=sparkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.7,1.3,1-u);}
+  return s;
+}
+function hop(lt,list,dur,h){ for(const a of list){ if(lt>=a&&lt<=a+dur)return -h*Math.sin(Math.PI*(lt-a)/dur);} return 0; }
+const ring=(x,y,rx,ry,o)=>o>0?`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#FFD23F" stroke-width="6" opacity="${(.9*o).toFixed(2)}"/>`:'';
+const trot=(lt,on)=>on?{rot:2*Math.sin(lt*12),y:-Math.abs(6*Math.sin(lt*12)),step:lt*12}:{rot:0,y:0,step:0};
+// wavy sniff lines drifting from (x0,y0) towards (x1,y1)
+function scent(t,x0,y0,x1,y1,o){
+  if(o<=0)return '';let s='';
+  for(let k=0;k<3;k++){const u=((t*.6+k/3)%1), x=lerp(x0,x1,u), y=lerp(y0,y1,u)+(k-1)*22;
+    s+=`<path d="M${x-26},${y} q13,-12 26,0 t26,0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity="${(o*.85*Math.sin(Math.PI*u)).toFixed(2)}"/>`;}
+  return s;
+}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let back_=BG(t),props='',chars='',pops='',cap='';
+  if(i===0){
+    const peek=eio(prog(lt,2.2,2.8))-eio(prog(lt,4.2,4.8));
+    props=deco(t)+tree(1180,520,.7)+bushWithPeek(t,peek*.9,3*Math.sin(lt*6),lt>2.6&&lt<4.3?.5+.5*Math.sin(lt*9):0)+qmark(t,1-peek);
+    chars=lulu(260,lt,t,[1.3,2.3],30,1.1,true);
+    pops=pop('Who am I?',620,165,120,PURPLE,lt,.3,-3);
+    cap=caption('A new riddle with '+LULU,lt,1.8,'A new riddle with Lulu');
+  }else if(i>=1&&i<=3){
+    const N=i;
+    let u=0,bob=0,ear=0,ok=0;
+    if(N===3){u=eio(prog(lt,2.4,3.2))-eio(prog(lt,5.4,6.0));bob=3*Math.sin(lt*6);ear=lt>3.2&&lt<5.4?.5+.5*Math.sin(lt*8):0;}
+    props=deco(t)+bushWithPeek(t,u,bob,ear)+qmark(t,1-u);
+    if(N===3&&lt>3.3&&lt<5.4)props+=speech(1000,250,100,50,880,300,'Oink!',50,NAVY);
+    props+=icon(1110,N===3?470:300,grow(lt,2.4),[0,tailIcon,noseIcon,faceIcon][N](t));
+    chars=lulu(250,lt,t,[3.2]);
+    pops=pop('Clue '+N,560,150,100,ORANGE,lt,.3);
+    cap=caption(['','I have a curly little tail.','My nose is round and flat.','I say oink, oink!'][N],lt,1.2);
+  }else if(i===4){
+    props=deco(t)+bushWithPeek(t,0)+qmark(t);
+    chars=lulu(250,lt,t,[]);
+    pops=pop('tail',360,165,64,BLUE,lt,.3)+pop('nose',640,165,64,GREEN,lt,.9)+pop('oink',920,165,64,PURPLE,lt,1.5);
+    cap=caption('Who am I? Can you guess?',lt,2.2);
+  }else if(i===5){
+    const up=eout(prog(lt,.3,1.0)), w=eio(prog(lt,1.1,2.6));
+    const x=lerp(PX,900,w), y=lerp(BY+260,520,up), wd=trot(lt,w>0&&w<1);
+    props=deco(t);
+    if(lt<1.1)props+=`<defs><clipPath id="above"><rect x="540" width="800" height="516"/></clipPath></defs><g clip-path="url(#above)">${place(x,y,PG(t),{s:1})}</g>`+bush(BX,BY,BS);
+    else props+=bush(BX,BY,BS)+shadow(x+10,522,110)+place(x,520+wd.y,PG(t,{step:wd.step,ear:lt>3?.5+.5*Math.sin(lt*7):0,oink:lt>3.2&&lt<4.2?.8:0}),{s:1,rot:wd.rot});
+    props+=sparkles(960,330,lt,2.6);
+    chars=lulu(250,lt,t,[2.8,3.5],30,.95,lt>2.8);
+    pops=pop('A pig!',560,165,110,PINK,lt,2.6,-3);
+    cap=caption('I am a pig!',lt,2.8);
+  }else if(i===6){
+    // fact 1: a piglet trots to its mum; then two more piglets come
+    const w=eio(prog(lt,3.8,5.0)), cx=lerp(1080,880,w), wd=trot(lt,w>0&&w<1);
+    const f=eio(prog(lt,4.0,5.6)), wf=trot(lt+.3,f>0&&f<1);
+    props=deco(t)+fence(0,1280,470)+ring(1080,470,80,70,prog(lt,1.4,1.8)*(1-w));
+    props+=place(lerp(1420,1040,f),514+wf.y,PG(t+.4,{step:wf.step}),{s:.5,flip:true})+place(lerp(1600,1190,f),514+wf.y,PG(t+.9,{step:wf.step}),{s:.5,flip:true});
+    chars=shadow(640,522,110)+place(630,520,PG(t),{s:1});
+    chars+=shadow(cx,522,55)+place(cx,520+wd.y,PG(t+1.3,{step:wd.step,tail:Math.sin(t*7)}),{s:.55,rot:wd.rot,flip:true});
+    chars+=lulu(230,lt,t,[]);
+    pops=pop('Fact 1',420,150,100,'#fff',lt,.3,0,ORANGE)+(lt>1.5&&lt<3.8?pop('Piglet',1080,320,72,TEAL,lt,1.5,-3):'');
+    if(lt>5.6)pops+=pop('Piglets',1080,320,72,TEAL,lt,5.6,-3);
+    cap=lt<3.6?caption('A baby pig is called a piglet.',lt,.9):caption('A mother pig can have many piglets.',lt,3.6);
+  }else if(i===7){
+    // fact 2: a hot day; the pig walks into the mud, rolls and wiggles; mud spots; it stays cool
+    const w=eio(prog(lt,.8,2.0)), wd=trot(lt,w>0&&w<1);
+    const roll=lt>2.2&&lt<5.2?8*Math.sin((lt-2.2)*5):0, sink=lt>2.2?10*eio(prog(lt,2.2,2.5)):0;
+    const mud=prog(lt,2.4,4.6), x=lerp(520,700,w);
+    props=deco(t)+fence(0,1280,470)+mudPuddle(760,526,190,lt>2.2?prog(lt,2.2,3.2):-1);
+    chars=shadow(x+10,522,110)+place(x,520+wd.y+sink,PG(t,{step:wd.step,ear:lt>4.4?.6:0,tail:lt>4.2?Math.sin(t*9):Math.sin(t*4)*.5},mud),{s:1,rot:wd.rot+roll});
+    chars+=mudSplash(760,510,prog(lt,2.2,3.0),1,90)+mudSplash(760,510,prog(lt,3.4,4.2),.8,80);
+    chars+=lulu(230,lt,t,[]);
+    props+=ring(1150,100,100,100,prog(lt,.6,1.0)*(1-prog(lt,2.2,2.6)));
+    pops=pop('Fact 2',420,150,100,'#fff',lt,.3,0,ORANGE)+(lt>.8&&lt<2.6?pop('Hot!',900,250,64,RED,lt,.8,-4):'');
+    if(lt>5.0)pops+=pop('Cool!',1010,250,64,BLUE,lt,5.0,4);
+    cap=lt<3.9?caption('Pigs roll in mud on hot days.',lt,.9):caption('The cool mud helps them stay cool.',lt,3.9);
+  }else if(i===8){
+    // fact 3: the snout; the pig sniffs its way to some acorns hidden behind a tuft of grass
+    const w=eio(prog(lt,4.4,5.8)), wd=trot(lt,w>0&&w<1), x=lerp(600,840,w);
+    const sx=x+102, sy=428;
+    const ac=1-prog(lt,6.4,6.9), sn=lt>1.4&&lt<3.6?.6+.4*Math.sin(lt*14):0;
+    props=deco(t)+fence(0,1280,470);
+    if(ac>0)props+=`<g opacity="${ac.toFixed(2)}">${acorn(1050,522,1.1,-8)+acorn(1086,522,1,10)}</g>`;
+    props+=grassTuft(1120,524,1.1)+scent(t,1080,470,sx+30,sy,prog(lt,3.8,4.2)*(1-prog(lt,5.8,6.2)));
+    chars=shadow(x+10,522,110)+place(x,520+wd.y,PG(t,{step:wd.step,oink:lt>6.4&&lt<7.3?.5+.5*Math.sin(lt*14):0}),{s:1,rot:wd.rot,sx:1+.02*sn});
+    chars+=lulu(230,lt,t,[]);
+    props+=ring(x+102,428,40,40,prog(lt,1.4,1.8)*(1-prog(lt,3.4,3.8)));
+    pops=pop('Fact 3',420,150,100,'#fff',lt,.3,0,ORANGE)+(lt>1.5&&lt<3.8?pop('Snout',860,300,72,TEAL,lt,1.5,-3):'');
+    if(lt>6.4)pops+=pop('Yum!',1010,260,64,PINK,lt,6.4,6);
+    cap=lt<3.6?caption('A pig\u2019s nose is called a snout.',lt,.9):caption('Pigs sniff to find their food.',lt,3.6);
+  }else{
+    props=heart(660,300+6*Math.sin(t*3),1.4,'#FF7FB0',.85*prog(lt,2,2.5))+heart(610,245+6*Math.sin(t*3+1),1,'#FF9AA2',.85*prog(lt,2.3,2.8));
+    props+=deco(t)+fence(0,1280,470);
+    const h3=hop(lt,[1.9,2.7],.5,26);
+    chars=lulu(360,lt,t,[1.0,1.8],26,.95,true)+shadow(770,522,110)+place(760,520,PG(t,{ear:.5+.5*Math.sin(lt*7)}),{s:1});
+    chars+=shadow(1070,522,55,-h3)+place(1070,520+h3,PG(t+1.3,{tail:Math.sin(t*7)}),{s:.55,flip:true});
+    pops=pop('Bye bye!',600,160,110,PURPLE,lt,.4,-2);
+    cap=caption('Bye bye, pig and piglet!',lt,1.6);
+  }
+  svg.innerHTML=back_+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true,noSun:true});
+  s+=`<defs><clipPath id="tc"><rect width="1280" height="620"/></clipPath></defs><g clip-path="url(#tc)">${place(860,600,pig({ear:.6}),{s:1.9,rot:-4})}</g>`+bush(980,720,1.6);
+  s+=label('?',1200,150,140,'#fff',0,RED,.12);
+  s+=shadow(165,702,85)+place(160,698,duck({wing:22}),{s:1.25});
+  s+=label('Who',470,200,150,'#FF5D8F',-3)+label('am I?',470,360,150,PURPLE,-3);
+  s+=label('A farm riddle with '+LULU,410,470,54,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
