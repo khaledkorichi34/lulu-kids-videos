@@ -1,0 +1,263 @@
+{
+ "number": 216,
+ "slug": "lulu-and-the-missing-puzzle-piece",
+ "format": "story",
+ "ages": "3-6",
+ "long": true,
+ "title": "Lulu and the Missing Puzzle Piece | Bedtime Story for Kids",
+ "description": "Click! Lulu is making her moon puzzle, but the moon piece is missing. Where did it go?\nLulu and Bird look under the table, by the flowers and with Pip, and find a butterfly and a ball of wool.\nThen Bird spots the piece stuck on Bunny's fluffy tail, the puzzle is finished, and the real moon comes up.\nA calm bedtime story for children aged 3 to 6.",
+ "duration": 152,
+ "seed": 216,
+ "lullaby_from": 128.0,
+ "sfx": [
+  {
+   "t": 0.3,
+   "type": "pop"
+  },
+  {
+   "t": 0.75,
+   "type": "boing_high"
+  },
+  {
+   "t": 1.15,
+   "type": "pop"
+  },
+  {
+   "t": 2.05,
+   "type": "boing_high"
+  },
+  {
+   "t": 2.4,
+   "type": "ding"
+  },
+  {
+   "t": 4.6,
+   "type": "sparkle"
+  },
+  {
+   "t": 8.8,
+   "type": "sparkle"
+  },
+  {
+   "t": 12.5,
+   "type": "pop"
+  },
+  {
+   "t": 16.4,
+   "type": "boing_low"
+  },
+  {
+   "t": 17.0,
+   "type": "pop"
+  },
+  {
+   "t": 21.8,
+   "type": "pop"
+  },
+  {
+   "t": 29.4,
+   "type": "pop"
+  },
+  {
+   "t": 33.2,
+   "type": "sparkle"
+  },
+  {
+   "t": 38.2,
+   "type": "pop"
+  },
+  {
+   "t": 40.9,
+   "type": "sparkle"
+  },
+  {
+   "t": 41.0,
+   "type": "ding"
+  },
+  {
+   "t": 48.4,
+   "type": "pop"
+  },
+  {
+   "t": 48.6,
+   "type": "boing_low"
+  },
+  {
+   "t": 52.4,
+   "type": "pop"
+  },
+  {
+   "t": 60.0,
+   "type": "boing_high"
+  },
+  {
+   "t": 60.5,
+   "type": "boing_high"
+  },
+  {
+   "t": 61.0,
+   "type": "boing_high"
+  },
+  {
+   "t": 61.8,
+   "type": "pop"
+  },
+  {
+   "t": 64.4,
+   "type": "pop"
+  },
+  {
+   "t": 68.5,
+   "type": "ding"
+  },
+  {
+   "t": 69.2,
+   "type": "sparkle"
+  },
+  {
+   "t": 72.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 72.5,
+   "type": "pop"
+  },
+  {
+   "t": 76.4,
+   "type": "pop"
+  },
+  {
+   "t": 81.85,
+   "type": "pop"
+  },
+  {
+   "t": 81.9,
+   "type": "sparkle"
+  },
+  {
+   "t": 82.0,
+   "type": "ding"
+  },
+  {
+   "t": 84.4,
+   "type": "pop"
+  },
+  {
+   "t": 84.5,
+   "type": "boing_high"
+  },
+  {
+   "t": 85.1,
+   "type": "boing_high"
+  },
+  {
+   "t": 89.6,
+   "type": "sparkle"
+  },
+  {
+   "t": 89.8,
+   "type": "pop"
+  },
+  {
+   "t": 94.0,
+   "type": "pop"
+  },
+  {
+   "t": 97.4,
+   "type": "pop"
+  },
+  {
+   "t": 97.45,
+   "type": "sparkle"
+  },
+  {
+   "t": 97.5,
+   "type": "ding"
+  },
+  {
+   "t": 100.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 104.4,
+   "type": "pop"
+  },
+  {
+   "t": 104.5,
+   "type": "boing_high"
+  },
+  {
+   "t": 105.3,
+   "type": "boing_high"
+  },
+  {
+   "t": 114.2,
+   "type": "sparkle"
+  },
+  {
+   "t": 114.3,
+   "type": "ding"
+  },
+  {
+   "t": 116.4,
+   "type": "pop"
+  },
+  {
+   "t": 116.5,
+   "type": "sparkle"
+  },
+  {
+   "t": 117.5,
+   "type": "sparkle"
+  },
+  {
+   "t": 120.4,
+   "type": "sparkle"
+  }
+ ],
+ "check_times": [
+  0.8,
+  2.3,
+  2.4,
+  6.3,
+  10.3,
+  14.3,
+  18.3,
+  22.3,
+  26.3,
+  30.3,
+  34.3,
+  38.3,
+  42.3,
+  46.3,
+  50.3,
+  54.3,
+  58.3,
+  62.3,
+  66.3,
+  70.3,
+  74.3,
+  77.5,
+  78.3,
+  81.9,
+  82.3,
+  86.3,
+  90.3,
+  94.3,
+  97.5,
+  98.3,
+  102.3,
+  106.3,
+  110.3,
+  114.3,
+  118.3,
+  122.3,
+  126.3,
+  130.3,
+  134.3,
+  138.3,
+  142.3,
+  146.3,
+  150.3
+ ]
+}

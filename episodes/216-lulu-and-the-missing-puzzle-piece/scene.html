@@ -1,0 +1,302 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 216 - Lulu and the Missing Puzzle Piece (long evening story, about 2.5 minutes).
+   Hook: click! Lulu puts a piece into her moon puzzle; the last piece (the moon) slides off the table onto
+   the grass, Bunny hops by, lands on it and hops away with it stuck on her fluffy tail. "Where is the moon piece?"
+   Try 1: under the table (only her ball). Bird looks from up high: something yellow and round by the flowers.
+   Try 2: surprise, it is a yellow butterfly. Try 3: Pip has something yellow: only her ball of wool.
+   Bunny hops in to help; Bird sees the piece on her tail; Bunny spins round and round; Bird takes it off.
+   Back at the table: click, the moon fits. Sunset, the real moon rises: two moons. Answer: it was on Bunny's
+   tail. Bye Bird and Pip; Lulu and Bunny sleep under a blanket by the puzzle in the moonlight.
+   (new puzzleBoard(), puzzlePiece(), puzzlePicture(), woolBall() in lib) */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', RED='#E63946';
+const GY=520;
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#2F6B2A" opacity=".22"/>`;
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return shade(o.x,58*s,y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx*(o.sx||1),sy:j.sy*(o.sy||1),rot:o.rot||0});
+}
+// Bunny. o.piece = the moon piece is stuck on her fluffy tail; o.turn = -1..1 (cos of the spin, 1 = normal)
+const BS=.85;
+function bun(lt,t,o){
+  const s=o.s||BS, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18), tn=o.turn!=null?o.turn:1;
+  let r=shade(o.x,46,y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0}),{s,sx:j.sx*tn,sy:j.sy*(o.sy||1)});
+  if(o.piece)r+=puzzlePiece(o.x+64*s*tn,y+j.y-40*s,.55,28*tn);
+  return r;
+}
+function brd(lt,t,o){
+  const s=o.s||.45, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||16);
+  const wing=o.fly?-30+34*Math.sin(lt*22):0;
+  const sh=(o.noShade||y<GY-4)?'':shade(o.x,30,y+2);
+  let r=sh+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.4),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy,rot:o.rot||0});
+  if(o.piece)r+=puzzlePiece(o.x+(o.flip?-1:1)*104*s,y+j.y-118*s,.42,-10);
+  return r;
+}
+function pip(lt,t,o){
+  const s=o.s||.66, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.5,o.h||18);
+  return (o.noShade?'':shade(o.x,38,y+2))+place(o.x,y+j.y,kitten({eye:o.eye!=null?o.eye:blink(t,1.1),tail:Math.sin(t*2),tilt:o.tilt||0,asleep:o.asleep}),{s,sx:j.sx,sy:j.sy});
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+function burst(lt,t0,x,y,r=40,sc=1){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=(r+60*eout(u))*sc; s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,(1-.5*u)*sc,1-u);}
+  return s;
+}
+// a yellow butterfly (scene-local). f = 0 wings closed (a small yellow round shape) .. 1 open
+function ybfly(x,y,f,s=1,rot=-10){
+  const w=.18+.82*f;
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><g transform="scale(${w.toFixed(3)},1)">
+  <ellipse cx="-17" cy="-10" rx="18" ry="15" fill="#FFD23F"/><ellipse cx="17" cy="-10" rx="18" ry="15" fill="#FFD23F"/>
+  <ellipse cx="-12" cy="11" rx="12" ry="10" fill="#FFB703"/><ellipse cx="12" cy="11" rx="12" ry="10" fill="#FFB703"/>
+  <circle cx="-19" cy="-12" r="5" fill="#fff" opacity=".6"/><circle cx="19" cy="-12" r="5" fill="#fff" opacity=".6"/></g>
+  <ellipse rx="3.5" ry="16" fill="#5a3b2a"/><path d="M-1,-15 Q-6,-26 -10,-28 M1,-15 Q6,-26 10,-28" stroke="#5a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+}
+
+/* ---------- place A: Lulu's garden with the puzzle table ---------- */
+const TX=440, TY=GY+4, TOP=TY-96;          // table, its top surface
+const BDS=1.4;                              // board scale; the moon slot is centred at SLOT
+const SLOT=[TX+60*BDS, TOP-100*BDS];
+const BP={x:660,y:440}, BP2={x:1110,y:440}; // Bird on the fence
+const MOONX=1060;
+function placeA(t,n,o={}){
+  const mY=o.moonY;
+  const behind=mY!=null?moon(MOONX,mY):'';
+  let s=bg(t,n,behind,{noFlowers:true,noSun:n>=.45,noMoon:true})+fence(0,1280,505,120);
+  s+=grassTuft(1180,585,.8)+grassTuft(70,590,.7)+flower(1240,600,90,'#FF7FB0',t,0,.5)+flower(30,610,90,'#FFD23F',t,2,.45,'#FF8C1A');
+  s+=table(TX,TY,170);
+  s+=puzzleBoard(TX,TOP,BDS,{id:'a',missing:o.missing!==false,glow:o.glow||0});
+  return s;
+}
+/* ---------- place B: the meadow with flowers and a bush ---------- */
+const FX=690, FTOP=GY+24-90*1.25;             // the middle flower; its centre is at (FX, FTOP)
+const BUX=1110;
+function placeB(t,n){
+  let s=bg(t,n,'',{noFlowers:true});
+  s+=flower(FX-100,GY+30,90,'#B58CFF',t,3,1)+flower(FX+96,GY+32,90,'#FFFFFF',t,1,1.05)+flower(FX,GY+24,90,'#FF7FB0',t,0,1.25);
+  s+=grassTuft(80,590,.7)+grassTuft(560,600,.6);
+  return s;
+}
+const bushB=(w=0)=>`<g transform="rotate(${w.toFixed(2)} ${BUX} ${GY+14})">${bush(BUX,GY+14,.8)}</g>`;
+const pipClip=inner=>`<defs><clipPath id="pipclip" clipPathUnits="userSpaceOnUse"><rect x="0" y="0" width="1280" height="${GY+12}"/></clipPath></defs><g clip-path="url(#pipclip)">${inner}</g>`;
+/* ---------- picture cards ---------- */
+const CARD=`<rect x="80" y="40" width="1120" height="520" rx="40" fill="#FFF8E7"/><rect x="80" y="40" width="1120" height="520" rx="40" fill="none" stroke="#FFD1DF" stroke-width="10"/>`;
+function boxLid(){
+  return `<rect x="806" y="196" width="320" height="236" rx="16" fill="${PINK}"/><rect x="822" y="212" width="288" height="204" rx="8" fill="#fff"/>
+  <g transform="translate(840,230) scale(1.4)">${puzzlePicture()}</g>`;
+}
+
+/* ---------- scenes ---------- */
+const S=[];
+const LX=200;                                // Lulu at the table (facing right)
+const PIECE0=[600,TOP-20], PIECE1=[680,GY-10];   // moon piece on the table end, then on the grass
+const BX0=638;                               // where Bunny lands (her tail is over the piece)
+// 0: hook: click! the moon piece slides off, Bunny hops by and takes it away on her tail
+S.push((lt,t)=>{
+  const f=eio(prog(lt,.7,1.15));
+  let pc='';
+  if(lt<2.05){const x=lerp(PIECE0[0],PIECE1[0],f), y=lerp(PIECE0[1],PIECE1[1],f)-Math.sin(Math.PI*f)*20;pc=puzzlePiece(x,y,.6,lerp(0,70,f));}
+  const u=prog(lt,1,2), v=prog(lt,2.3,3.6);
+  const bx=lt<2.3?lerp(1400,BX0,u):lerp(BX0,1420,v);
+  const b=bun(lt,t,{x:bx,hops:every(1,3.6,.5),h:20,piece:lt>=2.05});
+  const lw=lt>.2&&lt<.7?20:undefined, look=lt>2.4;
+  return {pl:'A',w:pc+lulu(lt,t,{x:LX,flip:false,wing:lw,eye:look?1.2:undefined,hops:look?[2.5]:[],h:22})+b,
+    pops:lt<2.3?pop('Click!',330,165,104,TEAL,lt,.3,-3):pop('Oh!',330,165,110,ORANGE,lt,2.4,-3),cap:caption('Where is the moon piece?',lt,1.4)};});
+// 1: title
+S.push((lt,t)=>({pl:'A',w:lulu(lt,t,{x:LX,wave:lt>1.4&&lt<3.2}),
+  pops:pop(LULU+' and the',600,96,74,PINK,lt,.2,-2)+pop('Missing Puzzle Piece',600,184,80,PURPLE,lt,.6,-2),cap:caption("Lulu's moon puzzle.",lt,1.2)}));
+// 2: picture card: the hole in the puzzle and the box picture with the moon
+S.push((lt,t)=>({pl:'A',w:lulu(lt,t,{x:LX}),
+  top:CARD+puzzleBoard(440,520,2.5,{id:'c2',missing:true})+boxLid()+twinkle(1050,274,1,(.6+.4*Math.sin(t*6))*prog(lt,.8,1.1))+qmarks(lt,520,170),
+  pops:'',cap:caption('The moon piece is missing!',lt,.3)}));
+// 3: try 1: under the table?
+S.push((lt,t)=>({pl:'A',z:1.5,cx:400,cy:430,w:lulu(lt,t,{x:LX,rot:lt>.3?14*eio(prog(lt,.3,1.2)):0,eye:lt>1.6?1.15:undefined}),
+  top:qmarks(lt,610,420),pops:pop('Peek!',330,165,104,ORANGE,lt,.5,-3),cap:caption('Is it under the table?',lt,.3)}));
+// 4: only her red ball rolls out
+S.push((lt,t)=>{const u=eout(prog(lt,.4,1.8)), x=lerp(470,340,u);
+  return {pl:'A',z:1.5,cx:400,cy:430,w:ball(x,GY+6,26,-u*300)+lulu(lt,t,{x:LX,rot:14*(1-eio(prog(lt,1.8,2.6))),eye:1.1}),
+  pops:pop('My ball!',330,165,100,RED,lt,1,-3),cap:caption('No. Only my ball.',lt,1.2)};});
+// 5: Bird flies down to the fence
+S.push((lt,t)=>{const u=prog(lt,0,1.8);
+  return {pl:'A',w:ball(340,GY+6,26)+lulu(lt,t,{x:LX,hops:[2],h:16})+brd(lt,t,{x:lerp(1400,BP.x,eout(u)),y:lerp(150,BP.y,eio(u)),fly:u<1,flip:true,noShade:true,hops:[2.1],h:12}),
+  pops:pop('Tweet!',330,165,100,BLUE,lt,1.8,-3),cap:caption('Hello, Bird!',lt,1.4)};});
+// 6: have you seen my piece?
+S.push((lt,t)=>({pl:'A',z:1.5,cx:470,cy:420,w:ball(340,GY+6,26)+lulu(lt,t,{x:LX,wing:lt>.3&&lt<2?12:undefined})+brd(lt,t,{x:BP.x,y:BP.y,flip:true,noShade:true,rot:lt>1.6?-8*Math.sin((lt-1.6)*4):0}),
+  top:qmarks(lt,520,330),pops:'',cap:caption('Have you seen my piece?',lt,.3)}));
+// 7: I will look from up high! (Bird flies up)
+S.push((lt,t)=>{const u=eio(prog(lt,1.4,3.8));
+  return {pl:'A',w:ball(340,GY+6,26)+lulu(lt,t,{x:LX,wave:lt>1.6})+brd(lt,t,{x:lerp(BP.x,980,u),y:lerp(BP.y,-80,u),fly:u>0,flip:u<=0,noShade:true,hops:u>0?[]:[.4],h:12}),
+  pops:'',cap:caption('I will look up high!',lt,.3)};});
+// 8: high in the sky: something yellow and round far below
+S.push((lt,t)=>{const bx=lerp(240,560,prog(lt,0,4)), by=330+14*Math.sin(lt*3);
+  const far=`<g transform="translate(1010,540) scale(.45)">${flower(-80,0,90,'#B58CFF',t,3,.8)+flower(80,0,90,'#FFFFFF',t,1,.8)+flower(0,0,90,'#FF7FB0',t,0,1)}</g>`;
+  const glow=(.6+.4*Math.sin(t*6))*prog(lt,1.2,1.5);
+  return {pl:'SKY',w:far+`<circle cx="1010" cy="498" r="14" fill="#FFD23F"/>`+twinkle(1010,498,1.8,glow)+brd(lt,t,{x:bx,y:by,s:.9,fly:true,noShade:true}),
+  pops:pop('Look!',330,165,104,ORANGE,lt,1.2,-3),cap:caption('Something yellow and round!',lt,1.3)};});
+// 9: B: try 2: by the flowers? (Lulu walks in, Bird flies down)
+const LB=380, BRB=510;
+S.push((lt,t)=>{const u=prog(lt,0,2.4);
+  return {pl:'B',w:ybfly(FX,FTOP-6,.35+.1*Math.sin(lt*2),1,0)+bushB()+lulu(lt,t,{x:lerp(-100,LB,eout(u)),hops:every(0,2.2,.6),h:12})+brd(lt,t,{x:lerp(-80,BRB,eio(u)),y:lerp(160,GY,eio(u)),fly:u<1,noShade:u<1,hops:[2.6],h:12}),
+  top:twinkle(FX+30,FTOP-30,1,(.5+.5*Math.sin(t*6))*prog(lt,2,2.4)),pops:pop('Hmm...',330,165,100,PURPLE,lt,2.2,-3),cap:caption('Is it by the flowers?',lt,1)};});
+// 10: surprise: it is a yellow butterfly!
+S.push((lt,t)=>{const op=prog(lt,.9,1.2), f=op>0?.5+.5*Math.sin(lt*16):.35+.1*Math.sin(lt*2), up=eio(prog(lt,1.2,3.6));
+  const x=FX+40*up+20*Math.sin(lt*3)*up, y=FTOP-6-170*up;
+  return {pl:'B',z:2,cx:FX-60,cy:420,w:bushB()+lulu(lt,t,{x:LB,hops:[1],h:24,eye:lt>.9?1.2:undefined})+brd(lt,t,{x:BRB,hops:[1.05],h:20,eye:lt>.9?1.2:undefined})+ybfly(x,y,f,1,op>0?-10:0),
+  pops:pop('Flutter!',330,165,104,ORANGE,lt,1,-3),cap:caption('Surprise! A yellow butterfly!',lt,1.1)};});
+// 11: bye-bye, butterfly (it flies round Lulu and away)
+S.push((lt,t)=>{const a=lt*2.2, u=prog(lt,1.8,4);
+  const x=lerp(LB+80+150*Math.cos(a),1300,eio(u)), y=lerp(330+40*Math.sin(a),120,eio(u));
+  return {pl:'B',w:bushB()+lulu(lt,t,{x:LB,wave:lt>.6})+brd(lt,t,{x:BRB})+ybfly(x,y,.5+.5*Math.sin(lt*16),.8),
+  pops:'',cap:caption('Bye-bye, little butterfly!',lt,.3)};});
+// 12: try 3: rustle! Pip comes out after something yellow
+const WX=900, PX=1000;
+S.push((lt,t)=>{const w=lt<1.2?3*Math.sin(lt*20):0, u=eout(prog(lt,.6,1.8)), v=eio(prog(lt,1.2,2.2));
+  const wb=woolBall(lerp(BUX-40,WX,u),GY+8,26,-u*260);
+  const p=pip(lt,t,{x:lerp(BUX+20,PX,v),y:v>0?GY-Math.sin(Math.PI*v)*40:GY+10,noShade:v<.5});
+  return {pl:'B',w:lulu(lt,t,{x:LB,flip:false,eye:lt>.6?1.15:undefined})+brd(lt,t,{x:BRB})+(v>.4?bushB(w)+wb+p:pipClip(p)+bushB(w)+wb),
+  top:qmarks(lt,620,330),pops:pop('Rustle!',330,165,104,GREEN,lt,.4,-3),cap:caption('Pip has something yellow!',lt,1.2)};});
+// 13: it is only Pip's ball of wool (Pip pats it)
+S.push((lt,t)=>{const pt=Math.max(0,Math.sin(lt*5))*.5;
+  return {pl:'B',z:1.7,cx:880,cy:430,w:bushB()+lulu(lt,t,{x:LB})+brd(lt,t,{x:BRB})+woolBall(WX-6*pt,GY+8,26,-pt*40)+pip(lt,t,{x:PX,tilt:8*Math.sin(lt*3),hops:[1.6],h:14}),
+  pops:pop('Mew!',960,165,104,ORANGE,lt,.4,3),cap:caption("Only Pip's ball of wool.",lt,.4)};});
+// 14: where can it be? (Lulu is a little sad, her friends come close)
+S.push((lt,t)=>({pl:'B',z:1.3,cx:600,cy:400,w:bushB()+woolBall(WX,GY+8,26)+pip(lt,t,{x:PX})+brd(lt,t,{x:BRB,hops:[1.4],h:12})+lulu(lt,t,{x:LB,eye:.75,wing:-34,sy:.97}),
+  top:qmarks(lt,500,300),pops:'',cap:caption('Where can it be?',lt,.3)}));
+// 15: Bunny hops in, with the piece on her tail
+const BB=130;
+S.push((lt,t)=>{const u=eout(prog(lt,0,2));
+  return {pl:'B',w:bushB()+woolBall(WX,GY+8,26)+pip(lt,t,{x:PX})+brd(lt,t,{x:BRB})+lulu(lt,t,{x:LB,flip:lt>.8,eye:lt>1.6?1.1:undefined})+bun(lt,t,{x:lerp(-140,BB,u),hops:every(0,1.9,.5),h:20,piece:true}),
+  pops:pop('Hello!',640,165,100,PINK,lt,1.8,-3),cap:caption('Hello, Bunny!',lt,1.4)};});
+// 16: I can help look! (Bunny hops about)
+S.push((lt,t)=>{const x=BB+60*Math.sin(Math.PI*prog(lt,.4,3.2));
+  return {pl:'B',w:bushB()+woolBall(WX,GY+8,26)+pip(lt,t,{x:PX})+brd(lt,t,{x:BRB})+lulu(lt,t,{x:LB,flip:true})+bun(lt,t,{x,hops:every(.4,3.2,.55),h:22,piece:true,ear:6*Math.sin(lt*5)}),
+  pops:pop('I can help!',640,165,100,PINK,lt,.4,-3),cap:caption('I can help look!',lt,.3)};});
+// 17: wait! Bird sees something
+S.push((lt,t)=>({pl:'B',w:bushB()+woolBall(WX,GY+8,26)+pip(lt,t,{x:PX})+bun(lt,t,{x:BB,piece:true})+lulu(lt,t,{x:LB,flip:true})+brd(lt,t,{x:BRB,flip:true,hops:[.6,1.1],h:20,eye:lt>.5?1.25:undefined}),
+  top:twinkle(BB+80,GY-62,1,(.6+.4*Math.sin(t*6))*prog(lt,1.2,1.5)),pops:pop('Wait!',640,165,110,BLUE,lt,.5,-3),cap:caption('Bird sees something!',lt,.9)}));
+// 18: close-up: look at Bunny's tail!
+S.push((lt,t)=>({pl:'B',z:2.2,cx:BB+60,cy:GY-100,w:bushB()+bun(lt,t,{x:BB,piece:true,eye:lt>1.4?1.1:undefined})+lulu(lt,t,{x:LB,flip:true})+brd(lt,t,{x:BRB,flip:true}),
+  top:twinkle(BB+84,GY-60,.8,(.6+.4*Math.sin(t*7))*prog(lt,.4,.7))+twinkle(BB+22,GY-16,.6,(.6+.4*Math.sin(t*7+2))*prog(lt,.8,1.1)),
+  pops:pop('Look!',660,165,104,ORANGE,lt,.5,-3),cap:caption("Look at Bunny's tail!",lt,.6)}));
+// 19: Bunny spins round and round to see it
+S.push((lt,t)=>{const a=Math.PI*2*1.6*eio(prog(lt,.3,3.2));
+  return {pl:'B',w:bushB()+woolBall(WX,GY+8,26)+pip(lt,t,{x:PX,hops:[3.4],h:12})+lulu(lt,t,{x:LB,flip:true,hops:[3.3],h:14})+brd(lt,t,{x:BRB,flip:true})+bun(lt,t,{x:BB,piece:true,turn:Math.cos(a),ear:8*Math.sin(lt*6)}),
+  pops:pop('Spin!',640,165,104,PINK,lt,.4,-3),cap:caption('Bunny spins round and round!',lt,.4)};});
+// 20: Bird hops over and gently takes it off: found it!
+const BG2=BB+100;
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.4)), pk=lt>1.5&&lt<2.2?Math.sin(Math.PI*prog(lt,1.5,2.2))*24:0, got=lt>1.85;
+  return {pl:'B',w:bushB()+woolBall(WX,GY+8,26)+pip(lt,t,{x:PX})+lulu(lt,t,{x:LB,flip:true,eye:got?1.15:undefined})+bun(lt,t,{x:BB,piece:!got})+brd(lt,t,{x:lerp(BRB,BG2,u),y:GY-Math.sin(Math.PI*u)*130,fly:u>0&&u<1,noShade:u>0&&u<1,flip:true,rot:pk,piece:got}),
+  top:got?burst(lt,1.9,BG2-46,GY-58,20,.6):'',pops:pop('Found it!',640,165,104,GOLD,lt,2,-3,NAVY),cap:caption('There it is!',lt,2.1)};});
+// 21: it stuck to my tail! hee hee
+S.push((lt,t)=>({pl:'B',z:1.5,cx:280,cy:420,w:bushB()+lulu(lt,t,{x:LB,flip:true})+bun(lt,t,{x:BB,hops:[.5,1.1],h:16,ear:8*Math.sin(lt*6),eye:lt>.4&&lt<2.4?.25:undefined})+brd(lt,t,{x:BG2,flip:true,piece:true}),
+  pops:pop('Hee hee!',640,165,104,PINK,lt,.4,-3),cap:caption('It stuck to my tail!',lt,.3)}));
+// 22: Bird gives it to Lulu: thank you, Bird!
+S.push((lt,t)=>{const u=eio(prog(lt,.3,1.3)), bx=lerp(BG2,LB-150,u), giv=lt>1.6;
+  const pc=giv?puzzlePiece(LB-62,GY-96,.6,0):'';
+  return {pl:'B',w:hearts(lt,1.8,LB-60,GY-170)+bushB()+bun(lt,t,{x:BB-40,hops:[2],h:14})+lulu(lt,t,{x:LB,flip:true,wing:giv?30:undefined})+brd(lt,t,{x:bx,flip:false,hops:u>0&&u<1?every(.3,1.3,.4):[],h:12,piece:!giv})+pc,
+  pops:pop('Thank you!',640,165,100,PINK,lt,1.8,-3),cap:caption('Thank you, Bird!',lt,1.6)};});
+// 23: A: back to the puzzle (everyone comes back)
+const LA=700, BA=850, PA=990;
+const held=(x,j=0)=>puzzlePiece(x-62,GY-96+j,.6,0);
+S.push((lt,t)=>{const u=eout(prog(lt,0,2.4));
+  const lx=lerp(1380,LA,u), lj=jumps(lt,every(0,2.3,.6),.6,12).y;
+  return {pl:'A',w:ball(340,GY+6,26)+lulu(lt,t,{x:lx,flip:true,hops:every(0,2.3,.6),h:12,wing:20})+held(lx,lj)+bun(lt,t,{x:lerp(1560,BA,u),hops:every(.1,2.3,.5),h:16})+pip(lt,t,{x:lerp(1720,PA,u),hops:every(.2,2.3,.5),h:14})+
+    brd(lt,t,{x:lerp(1400,BP2.x,eio(u)),y:lerp(200,BP2.y,eio(u)),fly:u<1,flip:true,noShade:true}),
+  pops:pop('Back home!',330,165,100,TEAL,lt,2,-3),cap:caption('Back to the puzzle!',lt,1.4)};});
+const friendsA=(lt,t,o={})=>bun(lt,t,{x:BA,...(o.b||{})})+pip(lt,t,{x:PA,...(o.p||{})})+brd(lt,t,{x:BP2.x,y:BP2.y,flip:true,noShade:true,...(o.r||{})});
+// 24: click! the moon fits
+S.push((lt,t)=>{const u=eio(prog(lt,.4,1.4)), done=lt>=1.4;
+  const pc=done?'':puzzlePiece(lerp(LA-62,SLOT[0],u),lerp(GY-96,SLOT[1],u),lerp(.6,BDS,u),0);
+  return {pl:'A',missing:!done,z:2,cx:580,cy:380,w:ball(340,GY+6,26)+friendsA(lt,t)+lulu(lt,t,{x:LA,flip:true,wing:lt<1.6?30:undefined,eye:done?1.15:undefined})+pc,
+  top:burst(lt,1.4,SLOT[0],SLOT[1],30,.8),pops:pop('Click!',1060,165,110,TEAL,lt,1.4,3),cap:caption('Click! The moon fits!',lt,1.4)};});
+// 25: picture card: the puzzle is done!
+S.push((lt,t)=>({pl:'A',missing:false,w:friendsA(lt,t)+lulu(lt,t,{x:LA,flip:true}),
+  top:CARD+puzzleBoard(640,520,2.9,{id:'c25',glow:.5+.5*Math.sin(t*3)})+twinkle(280,150,1.2,.5+.5*Math.sin(t*4))+twinkle(1000,140,1,.5+.5*Math.sin(t*4+2))+twinkle(990,470,1.1,.5+.5*Math.sin(t*4+4))+twinkle(290,450,.9,.5+.5*Math.sin(t*4+1)),
+  pops:'',cap:caption('The puzzle is done!',lt,.3)}));
+// 26: hooray! thank you, friends (a little dance)
+S.push((lt,t)=>({pl:'A',missing:false,n:lerp(.1,.2,prog(lt,0,4)),w:ball(340,GY+6,26)+friendsA(lt,t,{b:{hops:every(.4,3.8,.8),h:14},p:{hops:every(.6,3.8,.8),h:14},r:{hops:every(.3,3.8,.6),h:10}})+lulu(lt,t,{x:LA,flip:true,hops:every(.5,3.8,.8),h:16,wave:true}),
+  pops:pop('Hooray!',330,165,104,GOLD,lt,.4,-3,NAVY),cap:caption('Hooray! Thank you, friends!',lt,.3)}));
+// 27: the sun goes down
+S.push((lt,t)=>({pl:'A',missing:false,n:lerp(.24,.42,prog(lt,0,4)),w:ball(340,GY+6,26)+friendsA(lt,t)+lulu(lt,t,{x:LA,flip:false}),
+  pops:'',cap:caption('The sun goes down.',lt,.3)}));
+// 28: surprise: the real moon comes up!
+const MY=170;
+S.push((lt,t)=>{const u=eout(prog(lt,.2,3.2));
+  return {pl:'A',missing:false,n:lerp(.48,.58,prog(lt,0,4)),moonY:lerp(500,MY,u),w:ball(340,GY+6,26)+friendsA(lt,t,{b:{hops:[2.6],h:14}})+lulu(lt,t,{x:LA,flip:false,hops:[2.4],h:18,eye:lt>2?1.2:undefined}),
+  pops:pop('Ooh!',330,165,110,GOLD,lt,2.2,-3,NAVY),cap:caption('Look! The real moon!',lt,1.6)};});
+// 29: two moons! (one in the puzzle, one in the sky)
+S.push((lt,t)=>({pl:'A',missing:false,glow:.6,n:lerp(.6,.66,prog(lt,0,4)),moonY:MY,w:ball(340,GY+6,26)+friendsA(lt,t)+lulu(lt,t,{x:LA,flip:lt<2,wing:30}),
+  top:twinkle(SLOT[0],SLOT[1]-48,1,(.6+.4*Math.sin(t*6))*prog(lt,.4,.7))+twinkle(MOONX,MY-96,1.1,(.6+.4*Math.sin(t*6+2))*prog(lt,1.4,1.7)),
+  pops:pop('Two moons!',330,165,104,GOLD,lt,.4,-3,NAVY),cap:caption('Two moons! Hee hee!',lt,.6)}));
+// 30: the answer: the moon piece was on Bunny's tail
+S.push((lt,t)=>({pl:'A',missing:false,glow:.6,n:lerp(.66,.7,prog(lt,0,4)),moonY:MY,z:1.6,cx:830,cy:420,w:friendsA(lt,t,{b:{turn:lt>1&&lt<2.6?-1:1,ear:6*Math.sin(lt*5)}})+lulu(lt,t,{x:LA,flip:false,wing:20}),
+  top:twinkle(BA+46,GY-30,.9,(.6+.4*Math.sin(t*6))*prog(lt,.4,.7)),pops:'',cap:caption("It was on Bunny's tail!",lt,.3)}));
+// 31: bye-bye, Bird! bye-bye, Pip!
+S.push((lt,t)=>{const u=prog(lt,.8,3.4), v=prog(lt,1.2,3.8);
+  return {pl:'A',missing:false,glow:.7,n:lerp(.7,.74,prog(lt,0,4)),moonY:MY,w:friendsA(lt,t,{p:{x:lerp(PA,1420,v),hops:v>0&&v<1?every(1.2,3.8,.5):[],h:12},r:{x:lerp(BP2.x,1400,u),y:lerp(BP2.y,60,u),fly:u>0}})+lulu(lt,t,{x:LA,wave:lt>.4&&lt<3.4}),
+  pops:'',cap:caption('Bye-bye, Bird! Bye-bye, Pip!',lt,.3)};});
+// 32: everyone is sleepy (a yawn)
+S.push((lt,t)=>({pl:'A',missing:false,glow:.8,n:lerp(.75,.78,prog(lt,0,4)),moonY:MY,z:1.3,cx:760,cy:400,w:bun(lt,t,{x:BA,eye:lt>1&&lt<2.4?.15:undefined})+lulu(lt,t,{x:LA,eye:lt>1.6&&lt<3?.15:.8}),
+  pops:'',cap:caption('Everyone is sleepy.',lt,.3)}));
+// 33-37: Lulu and Bunny under a cosy blanket by the puzzle
+function bed(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return place(BA,GY,bunny({eye:asleep?.12:.7}),{s:.8,sy:br(1)})+lulu(lt,t,{x:LA,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+cosyBlanket((LA+BA)/2,GY+20,330,66,u,'#8FB8FF','#FFFFFF');
+}
+S.push((lt,t)=>({pl:'A',missing:false,glow:.8,n:lerp(.8,.84,prog(lt,0,4)),moonY:MY,w:bed(lt,t,lt>3,eio(prog(lt,.4,2.2))),pops:'',cap:caption('Lulu and Bunny snuggle in.',lt,.3)}));
+// 34: close-up: the moon puzzle in the moonlight
+S.push((lt,t)=>({pl:'A',missing:false,glow:.6+.4*Math.sin(t*2),n:.86,moonY:MY,z:2,cx:500,cy:380,w:bed(lt,t,true),pops:'',cap:caption('Good night, moon puzzle.',lt,.3)}));
+// 35: wide: shh... the garden is quiet
+S.push((lt,t)=>({pl:'A',missing:false,glow:.9,n:.9,moonY:MY,w:bed(lt,t,true)+zzz(lt,LA+20,GY-232,.6),pops:'',cap:caption('Shh... the garden is quiet.',lt,.3)}));
+// 36: the moon smiles
+S.push((lt,t)=>({pl:'A',missing:false,glow:1,n:.92,moonY:MY,z:1.8,cx:MOONX-60,cy:250,w:bed(lt,t,true),pops:'',cap:caption('Good night, Moon.',lt,.3)}));
+// 37: good night
+S.push((lt,t)=>({pl:'A',missing:false,glow:1,n:.93,moonY:MY,z:1.3,cx:660,cy:400,w:bed(lt,t,true),pops:pop('The End',640,160,112,GOLD,lt,1,-3,NAVY),cap:caption('Good night, friends.',lt,.3)}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  let base;
+  if(r.pl==='A')base=placeA(t,n,{missing:r.missing,glow:r.glow,moonY:r.moonY});
+  else if(r.pl==='B')base=placeB(t,n);
+  else base=bg(t,0,'',{noFlowers:true});
+  const world=base+r.w+nightTint(n)+(r.top||'');
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true})+fence(0,1280,505,120)+grassTuft(1180,585,.8);
+  s+=table(TX,TY,150)+puzzleBoard(TX,TOP,BDS,{id:'t',missing:true});
+  s+=twinkle(SLOT[0],SLOT[1],1.3,1);
+  s+=lulu(0,0,{x:LX,eye:1.15,wing:20});
+  s+=place(800,GY,bunny({eye:1}),{s:BS})+puzzlePiece(800+64*BS,GY-40*BS,.7,28)+twinkle(800+64*BS+28,GY-66,.9,1);
+  s+=label(LULU+' and the',590,96,78,PINK,-2);
+  s+=label('Missing Puzzle Piece',570,190,78,PURPLE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

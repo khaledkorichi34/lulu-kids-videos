@@ -3454,3 +3454,47 @@ function shinyTrail(pts,u=1,t=0,o={}){
     s+=`<path transform="translate(${p[0]},${p[1]-2}) scale(${(.45+.25*q).toFixed(2)})" d="M0,-14 Q2,-2 14,0 Q2,2 0,14 Q-2,2 -14,0 Q-2,-2 0,-14Z" fill="#fff" opacity="${(.35+.6*q).toFixed(2)}"/>`;}
   return s;
 }
+
+/* ---------- jigsaw puzzle (episode 216) ---------- */
+// PZ_PATH: one jigsaw piece, 60 x 60 centred at (0,0), with round knobs on its left and bottom sides.
+const PZ_PATH='M-30,-30 H30 V30 H11 A11,11 0 0 1 -11,30 H-30 V11 A11,11 0 0 1 -30,-11 Z';
+// puzzlePicture(): the picture of the moon puzzle, 180 x 120 with its top-left corner at (0,0):
+// a night sky with stars, green hills and a smiling moon in the top-right piece (centre 150,30).
+function puzzlePicture(){
+  let s=`<rect width="180" height="120" fill="#2B3A8C"/>`;
+  [[18,14,2.6],[46,36,2],[78,12,2.4],[100,44,1.8],[30,62,1.9],[66,70,2.2],[96,22,1.6],[12,40,1.6]].forEach(p=>{
+    s+=`<path transform="translate(${p[0]},${p[1]}) scale(${p[2]/4})" d="M0,-8 Q1,-1 8,0 Q1,1 0,8 Q-1,1 -8,0 Q-1,-1 0,-8Z" fill="#FFE58A"/>`;});
+  s+=`<path d="M0,98 Q50,80 96,96 T180,90 L180,120 L0,120Z" fill="#5BBF5B"/><path d="M0,110 Q60,98 120,108 T180,106 L180,120 L0,120Z" fill="#3FA34D"/>`;
+  s+=`<g transform="translate(150,30) scale(.42)">${moon(0,0)}</g>`;
+  return s;
+}
+// puzzleBoard(x,y,s,o): the moon puzzle in its wooden tray, standing up with a little stand behind,
+// origin at the middle of its bottom edge (about 200 wide, 140 tall at s=1).
+// o = {id (unique per frame), missing: true = the moon piece is out (a hole shows), glow: 0..1 shine on the moon}
+function puzzleBoard(x,y,s=1,o={}){
+  const id='pz'+(o.id||'0');
+  let lines='';
+  for(let r=0;r<2;r++)for(let c=0;c<3;c++)lines+=`<path transform="translate(${30+c*60},${30+r*60})" d="${PZ_PATH}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".35"/>`;
+  const hole=o.missing?`<path transform="translate(150,30)" d="${PZ_PATH}" fill="#9A6A3E"/><path transform="translate(150,30)" d="${PZ_PATH}" fill="none" stroke="#7A4E2A" stroke-width="3"/>`:'';
+  const g=o.glow?`<circle cx="150" cy="30" r="${24+6*o.glow}" fill="#FFF3B8" opacity="${(.35*o.glow).toFixed(2)}"/>`:'';
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <path d="M40,-110 L70,0 L58,0 L30,-104 Z" fill="#8A5A34"/>
+  <rect x="-100" y="-140" width="200" height="140" rx="10" fill="#C68B59"/>
+  <rect x="-94" y="-134" width="188" height="128" rx="6" fill="#A8743F"/>
+  <defs><clipPath id="${id}"><rect width="180" height="120"/></clipPath></defs>
+  <g transform="translate(-90,-130)"><g clip-path="url(#${id})">${puzzlePicture()}${lines}${hole}${g}</g></g></g>`;
+}
+// puzzlePiece(x,y,s,rot): the loose moon piece of the puzzle, centred at (x,y) (60 wide at s=1, plus its knobs).
+function puzzlePiece(x,y,s=1,rot=0){
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">
+  <path d="${PZ_PATH}" fill="#2B3A8C" stroke="#1E2A6A" stroke-width="3"/>
+  <g transform="scale(.42)">${moon(0,0)}</g></g>`;
+}
+// woolBall(x,y,r,rot): a round yellow ball of wool resting on the ground at (x,y), with a loose end of yarn.
+function woolBall(x,y,r=30,rot=0,col='#FFD23F'){
+  const d=mix(col,'#B07800',.35);
+  return `<g transform="translate(${x},${y-r})"><path d="M${r*.6},${r*.8} Q${r*1.4},${r*1.1} ${r*2},${r*.95}" stroke="${col}" stroke-width="${r*.12}" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(${rot})"><circle r="${r}" fill="${col}"/>
+  <path d="M${-r*.9},${-r*.3} Q0,${r*.2} ${r*.85},${-r*.45} M${-r*.8},${r*.3} Q0,${r*.8} ${r*.7},${r*.5} M${-r*.3},${-r*.92} Q${r*.2},0 ${-r*.1},${r*.98} M${r*.3},${-r*.9} Q${r*.75},0 ${r*.45},${r*.85}" stroke="${d}" stroke-width="${r*.09}" fill="none" stroke-linecap="round"/>
+  <circle cx="${-r*.35}" cy="${-r*.4}" r="${r*.18}" fill="#fff" opacity=".4"/></g></g>`;
+}

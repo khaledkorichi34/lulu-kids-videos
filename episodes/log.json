@@ -4428,5 +4428,35 @@
   "tiktokPostId": 492039206,
   "published": "2026-12-29",
   "duration": 66
+ },
+ {
+  "number": 216,
+  "slug": "lulu-and-the-missing-puzzle-piece",
+  "format": "story",
+  "ages": "3-6",
+  "title": "Lulu and the Missing Puzzle Piece | Bedtime Story for Kids",
+  "topic": "Long story (hook: click! Lulu puts a piece in her moon puzzle, the moon piece slides off the table onto the grass, Bunny hops by and away with it stuck on her fluffy tail, where is the moon piece?): picture card of the hole and the box picture; try 1 under the table (only her ball); Bird looks from up high: something yellow and round; try 2 by the flowers: surprise, a yellow butterfly flutters away; try 3 Pip has something yellow: only her ball of wool; where can it be?; Bunny hops in to help, Bird sees the piece on her tail, Bunny spins round and round, Bird takes it off (found it!); it stuck to my tail, hee hee; thank you, Bird; back at the table, click, the moon fits, the puzzle is done; hooray; sunset, the real moon comes up: two moons!; answer: it was on Bunny's tail; bye Bird and Pip; Lulu and Bunny sleep under a blanket by the moon puzzle (new puzzleBoard(), puzzlePiece(), puzzlePicture(), woolBall() in lib)",
+  "cast": [
+   "duck",
+   "bunny",
+   "bird",
+   "kitten",
+   "puzzleBoard (new)",
+   "puzzlePiece (new)",
+   "woolBall (new)",
+   "yellow butterfly (scene-local)",
+   "table",
+   "ball",
+   "flowers",
+   "bush",
+   "fence",
+   "cosy blanket",
+   "moon"
+  ],
+  "videoId": "Fwuvcn6llVQ",
+  "tiktokPostId": 492607294,
+  "published": "2026-12-29",
+  "long": true,
+  "duration": 152
  }
 ]
