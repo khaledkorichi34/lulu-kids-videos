@@ -1,0 +1,147 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script src="../../toolkit/rhymes.js"></script>
+<script>
+/* Episode 218 - Are You Sleeping? by the sea (sing-along). Early morning on the beach by the lighthouse:
+   three sea friends are still asleep on the sand. Verse 1: Lulu sings to Turtle, tucked into his shell,
+   who pokes his head out on the last "Dong!". Verse 2: Lulu hops to Crab, who opens his eyes and waves
+   his claws. Verse 3: she sings to Tiko the hermit crab, who peeks out of his purple shell. Three golden
+   bells swing on "Morning bells are ringing" and "Ding, dang, dong!". The sun rises out of the sea, the
+   lighthouse lamp goes off for the day, a little sailboat drifts by, and everyone hops "Good morning, sea friends!". */
+const BPM=104, START=5.0;
+const LINES=rhymeTimes(RHYMES.brotherjohn,START,3,4,BPM);
+const END=rhymeEnd(LINES);
+const DUR=70, SC=[0,DUR];
+const SPB=60/BPM;
+const VS=[0,8,16].map(i=>LINES[i].t0);
+const WAKE=[7,15,23].map(i=>LINES[i].words[2].t0);  // the last "Dong!" of each verse
+const VEND=[7,15,23].map(i=>LINES[i].t1);
+const LX=[175,560,895];                    // where Lulu stands for each verse
+const FX=[405,760,1150];                   // turtle, crab, hermit crab
+const FS=[.9,.75,1.15];
+const BELLS=[540,640,740], BY=58;
+const LHX=66, LHY=486, LHS=.68;            // lighthouse on the rocks, far left
+
+function luluX(t){
+  let x=LX[0];
+  for(let k=0;k<2;k++){const u=prog(t,VEND[k]+.15,VS[k+1]-.15);if(u>0)x=lerp(LX[k],LX[k+1],eio(u));}
+  return x;
+}
+function lineAt(t){const li=currentLine(LINES,t);return li>=0&&t<LINES[li].t1+.05?LINES[li]:null;}
+
+function bellSwing(t,k){
+  const L=lineAt(t);
+  if(!L)return 3*Math.sin(t*1.6+k);
+  if(L.index===4||L.index===5){const u=t-L.t0;return 18*Math.sin(2*Math.PI*u/(2*SPB)+k*.6)*prog(u,0,.25);}
+  if(L.index===6||L.index===7){let wi=-1;L.words.forEach((w,i)=>{if(t>=w.t0)wi=i;});
+    if(wi<0)return 3*Math.sin(t*1.6+k);
+    const w=L.words[wi], q=t-w.t0;return (wi%2?-1:1)*22*Math.exp(-q*3)*Math.cos(q*9);}
+  return 3*Math.sin(t*1.6+k);
+}
+
+// the three sea friends, all facing left towards Lulu
+function friend(k,t,awake){
+  const e=blink(t,k*.9+.4);
+  if(k===0){const u=awake?eout(prog(t,WAKE[0],WAKE[0]+.8)):0;
+    return turtle({eye:e,asleep:!awake,hide:.75*(1-u),step:awake&&t>WAKE[0]+1&&t<END+.4?.6*Math.sin(t*3):0});}
+  if(k===1)return crab({eye:e,asleep:!awake,claw:awake?.5+.5*Math.sin(t*5):0,step:awake?Math.sin(t*3):0});
+  const u=awake?eout(prog(t,WAKE[2],WAKE[2]+.9)):0;
+  return hermitCrab({peek:u,eye:e,asleep:!awake,claw:awake?.5+.5*Math.sin(t*4):0,size:1,col:'#B58CFF',stripe:'#E5D9FF',wob:awake?0:1.5*Math.sin(t*1.3)});
+}
+// where the z's start (above each sleepy head) and the head height for wake sparkles
+const ZP=[[-85,-100],[-6,-150],[-40,-128]];
+const HH=[100,100,110];
+
+function zzz(x,y,t,k,rise=36){
+  let s='';
+  for(let j=0;j<3;j++){let q=t-j*.9-k*.4;if(q<0)continue;q%=2.7;
+    s+=`<text x="${(x+q*20).toFixed(1)}" y="${(y-q*rise).toFixed(1)}" font-size="${(22+q*9).toFixed(1)}" fill="#7B5CFF" stroke="#fff" stroke-width="4" paint-order="stroke" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}
+  return s;
+}
+
+/* ---------- the place: a beach at sunrise ---------- */
+// d = dawn 1..0 (pink sky -> blue day), sy = sun height, g = lighthouse lamp glow
+function beach(t,d,sy,g,noBoat){
+  let s=`<defs>${skyGrad('bsky',mix('#5EC2FF','#FF9E8A',d),mix('#DDF5FF','#FFE0A8',d))}</defs><rect width="1280" height="720" fill="url(#bsky)"/>`;
+  s+=sun(t,1150,sy);
+  s+=cloud(450+6*Math.sin(t*.3),318,.5,.9)+cloud(250+6*Math.sin(t*.25+1),290,.4,.8);
+  s+=`<rect y="370" width="1280" height="124" fill="${mix('#2F9BE0','#4C8FD0',d)}"/><rect y="370" width="1280" height="12" fill="${mix('#7CC8F5','#FFC29A',d)}"/>`;
+  s+=waves(600,414,300,t*.6)+waves(1080,446,220,t*.7)+waves(300,452,160,t*.5);
+  // a little sailboat drifts in on the far sea at the left in verses 2 and 3 (where nobody stands then)
+  const bu=prog(t,VS[1]-2,END);
+  if(bu>0&&!noBoat)s+=place(lerp(-70,225,eio(bu)),402,sailboat({rock:2*Math.sin(t*1.5)}),{s:.3});
+  s+=`<path d="M0,482 Q320,462 640,478 T1280,470 L1280,720 L0,720Z" fill="#F7E2B0"/>`;
+  s+=`<path d="M0,490 Q320,470 640,486 T1280,478" stroke="#fff" stroke-width="7" fill="none" opacity=".6"/>`;
+  s+=`<path d="M0,592 Q400,562 800,588 T1280,577 L1280,720 L0,720Z" fill="#EFD39A"/>`;
+  s+=rock(40,508,.5,'#8C8FA0')+rock(140,506,.38,'#9A9DAE');
+  s+=lighthouse(LHX,LHY,LHS,g);
+  if(g>.02)s+=lighthouseGlow(LHX,LHY,LHS,g,false);
+  s+=seashell(1240,560,.26,'#FFB4C2',-8)+seashell(300,572,.22,'#D9C2FF',10)+`<circle cx="1040" cy="562" r="3" fill="#C9A464"/><circle cx="650" cy="570" r="3.5" fill="#C9A464"/>`;
+  return s;
+}
+const sunY=t=>lerp(450,100,eio(prog(t,.3,12)));
+const dawnAt=t=>1-eio(prog(t,1,VS[1]+2));
+const glowAt=t=>1-prog(t,VS[0]+4,WAKE[0]);
+
+function render(t){
+  const p=t>START-.2&&t<END+.4?beatPulse(LINES,t):0;
+  const L=lineAt(t), li=L?L.index:-1;
+  let props='',chars='',fx='',pops='',cap='';
+
+  props+=bellBeam(296,984,50,500);
+  const bd=back(prog(t,4.1,4.9));
+  if(bd>0){
+    BELLS.forEach((x,k)=>{props+=bell(x,BY,.8*clamp(bd,0,1.2),bellSwing(t,k),k===1?'#FFD23F':'#FFC928');});
+    if(L&&li>=4){for(let k=0;k<3;k++){const q=((t*1.4+k*.33)%1);
+      props+=sparkle(BELLS[k]+(k-1)*30+44*Math.sin(k*2+q*3),BY+140-q*40,.7,(1-q)*.9);}}
+  }
+
+  for(let k=0;k<3;k++){
+    const awake=t>=WAKE[k];
+    let y=520,sx=1,sy2=1;
+    if(!awake){sy2=1+.025*Math.sin(t*2.2+k*1.7);sx=1-.012*Math.sin(t*2.2+k*1.7);}
+    else if(k>0){const j=jumps(t,[WAKE[k]+.3],.6,[0,40,36][k]);y+=j.y-((t>WAKE[k]+.9&&t<END+.4)?5*p:0);sx=j.sx;sy2=j.sy;}
+    else if(t>WAKE[0]+.9&&t<END+.4){sy2=1-.03*p;sx=1+.02*p;}
+    if(t>END+.4){const j=jumps(t,[END+.8+k*.3,END+2.4+k*.3],.55,[20,40,36][k]);y=520+j.y;sx=j.sx;sy2=j.sy;}
+    chars+=shadow(FX[k],524,[80,75,80][k]*FS[k],520-y)+place(FX[k],y,friend(k,t,awake),{s:FS[k],sx,sy:sy2,flip:true});
+    if(!awake&&t>(k===2?9:4.4))fx+=zzz(FX[k]+ZP[k][0]*FS[k],520+ZP[k][1]*FS[k]-6,t,k,30);
+    if(awake&&t<WAKE[k]+1.2){const q=prog(t,WAKE[k],WAKE[k]+1.2), hh=HH[k];
+      for(let m=0;m<4;m++){const a=m*Math.PI/2+.6;fx+=sparkle(FX[k]+Math.cos(a)*(70+50*q),520-hh*.6+Math.sin(a)*(40+30*q),1,1-q);}}
+  }
+
+  const lx=luluX(t);
+  let ly=520,lsx=1,lsy=1,rot=0,wing=0;
+  const walking=[0,1].some(k=>t>VEND[k]+.15&&t<VS[k+1]-.15);
+  if(walking){const j=jumps(t%0.5,[0],.45,22);ly+=j.y;lsx=j.sx;lsy=j.sy;wing=-15;}
+  else if(t>END+.4){const j=jumps(t,[END+.6,END+2.2],.55,50);ly+=j.y;lsx=j.sx;lsy=j.sy;wing=-30*Math.abs(Math.sin(t*6));}
+  else if(L){
+    if(li<=1)rot=7*Math.sin(Math.PI*prog(t,L.t0,L.t1));
+    else if(li<=3)wing=-35*Math.abs(Math.sin((t-L.t0)*7));
+    else if(li>=6)wing=-28*p;
+    ly-=5*p;
+  }
+  const lu=shadow(lx,524,62,520-ly)+place(lx,ly,duck({eye:blink(t,0),wing}),{s:.9,rot,sx:lsx,sy:lsy});
+  chars=walking?lu+chars:chars+lu;
+
+  const to=1-prog(t,3.9,4.5);
+  if(to>0)pops=`<g opacity="${to}">`+pop('Are You',640,190,100,'#FF5D8F',t,.4,-2,'#fff')+pop('Sleeping?',640,310,112,'#19B8A6',t,1.0,2,'#fff')+`</g>`;
+  cap=t<END+.5?karaoke(LINES,t,'#FF5D8F'):caption('Good morning, sea friends!',t-END,.6);
+
+  svg.innerHTML=beach(t,dawnAt(t),sunY(t),glowAt(t))+props+chars+fx+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  const T=WAKE[2]+3;
+  let s=beach(T,0,100,0,true)+bellBeam(296,984,50,500);
+  for(let k=0;k<3;k++)s+=shadow(FX[k],524,[80,75,80][k]*FS[k],0)+place(FX[k],520,friend(k,T,true),{s:FS[k],flip:true});
+  s+=shadow(LX[0],524,62,0)+place(LX[0],520,duck({wing:-30}),{s:.9,rot:5});
+  s+=label('Are You',640,200,110,'#FF5D8F',-3,'#fff')+label('Sleeping?',640,328,120,'#19B8A6',-2,'#fff');
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

@@ -4480,5 +4480,32 @@
   "tiktokPostId": 493652403,
   "published": "2026-12-30",
   "duration": 53
+ },
+ {
+  "number": 218,
+  "slug": "are-you-sleeping-by-the-sea",
+  "format": "rhyme",
+  "ages": "2-6",
+  "title": "Are You Sleeping? by the Sea with Lulu | Nursery Rhyme for Kids",
+  "topic": "Are You Sleeping? (Brother John) sing-along (3 verses) on a beach at sunrise by the lighthouse: Turtle, Crab and Tiko the hermit crab are asleep on the sand; Lulu wakes Turtle (head pops out of his shell), Crab (opens his eyes, waves his claws) and Tiko (peeks out of his purple shell) on each last 'Dong!'; three golden bells swing on 'Morning bells are ringing' and 'Ding, dang, dong!'; the sun rises out of the sea, the lighthouse lamp goes off, a little sailboat drifts in; 'Good morning, sea friends!' (crab() gets an asleep option in lib)",
+  "cast": [
+   "duck",
+   "turtle",
+   "crab",
+   "hermitCrab",
+   "bell",
+   "bellBeam",
+   "lighthouse",
+   "sailboat",
+   "rock",
+   "seashell",
+   "sun",
+   "cloud"
+  ],
+  "rhyme": "brotherjohn",
+  "videoId": "XVy5B8WUymc",
+  "tiktokPostId": 494079122,
+  "published": "2026-12-30",
+  "duration": 70
  }
 ]
