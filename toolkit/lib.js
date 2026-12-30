@@ -3498,3 +3498,26 @@ function woolBall(x,y,r=30,rot=0,col='#FFD23F'){
   <path d="M${-r*.9},${-r*.3} Q0,${r*.2} ${r*.85},${-r*.45} M${-r*.8},${r*.3} Q0,${r*.8} ${r*.7},${r*.5} M${-r*.3},${-r*.92} Q${r*.2},0 ${-r*.1},${r*.98} M${r*.3},${-r*.9} Q${r*.75},0 ${r*.45},${r*.85}" stroke="${d}" stroke-width="${r*.09}" fill="none" stroke-linecap="round"/>
   <circle cx="${-r*.35}" cy="${-r*.4}" r="${r*.18}" fill="#fff" opacity=".4"/></g></g>`;
 }
+
+/* ---------- octopus (episode 217) ---------- */
+// octopus({eye, wave, col, curl}): little round octopus seen from the front, origin at its feet (the arm tips,
+// about 230 wide and 190 tall at s=1). Eight arms, all visible and spread out (so children can count them).
+// wave = phase in radians (arms ripple gently: pass t*3 or so), col = main colour (default soft purple),
+// curl = 0..1 arm tips curl up more (for swimming).
+function octopus(o={}){
+  const e=o.eye==null?1:o.eye, ph=o.wave||0, C=o.col||'#A77BEA', D='#8E61D6', cu=o.curl||0;
+  let arms='';
+  for(let k=0;k<8;k++){
+    const bx=-49+k*14, ex=-105+k*30, sg=ex<0?-1:1, w=6*Math.sin(ph+k*.9), mx=(bx+ex)/2+w;
+    const tipx=ex+sg*(14+10*cu), tipy=-20-14*cu+3*Math.sin(ph*1.3+k);
+    arms+=`<path d="M${bx},-78 Q${mx.toFixed(1)},-34 ${(ex+w*.5).toFixed(1)},-10 Q${(ex+sg*8).toFixed(1)},-2 ${tipx.toFixed(1)},${tipy.toFixed(1)}" stroke="${k%2?C:D}" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  return `${arms}
+  <ellipse cx="0" cy="-76" rx="58" ry="22" fill="${C}"/>
+  <ellipse cx="0" cy="-122" rx="64" ry="62" fill="${C}"/>
+  <ellipse cx="-24" cy="-154" rx="20" ry="11" fill="#fff" opacity=".3" transform="rotate(-25 -24 -154)"/>
+  <g transform="translate(-22,-116) scale(1,${e})"><circle r="9" fill="#2b1d3a"/><circle cx="3" cy="-3.2" r="3.2" fill="#fff"/></g>
+  <g transform="translate(22,-116) scale(1,${e})"><circle r="9" fill="#2b1d3a"/><circle cx="3" cy="-3.2" r="3.2" fill="#fff"/></g>
+  <circle cx="-40" cy="-96" r="9" fill="#FF9AA2" opacity=".85"/><circle cx="40" cy="-96" r="9" fill="#FF9AA2" opacity=".85"/>
+  <path d="M-12,-96 Q0,-86 12,-96" stroke="#4a2a6a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+}

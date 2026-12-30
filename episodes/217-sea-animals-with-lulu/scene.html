@@ -1,0 +1,124 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 217 - Sea Animals with Lulu (first words under the sea).
+   Title, then one scene per word: fish (swims and loops), crab (walks sideways), turtle (swims down, hides in
+   its shell), octopus (drifts down, waves its eight arms), starfish (on a rock, its five arms are counted),
+   then a finale where everyone waves as its word pops up. Background: underwater() (no sun). */
+const SC=[0,5,13,21,29,37,45,53];
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', ORANGE='#F27A12', TEAL='#0E9F8E', PURPLE='#7B5CFF', RED='#E0453B';
+const SAND=598, AX=720;
+const W=[
+  {word:'fish',     col:ORANGE, cap:'A fish can swim.'},
+  {word:'crab',     col:RED,    cap:'A crab walks sideways.'},
+  {word:'turtle',   col:TEAL,   cap:'A turtle has a shell.'},
+  {word:'octopus',  col:PURPLE, cap:'An octopus has eight arms.'},
+  {word:'starfish', col:PINK,   cap:'This starfish has five arms.'}
+];
+const STARC='#FF9F1C';
+
+function beakBubbles(x,y,t,s){
+  let b='';
+  for(let k=0;k<3;k++){const q=((t*.5+k/3)%1);b+=bubble(x+88*s+6*Math.sin(q*8+k),y-104*s-q*70,3+q*4,(1-q)*.8);}
+  return b;
+}
+function lulu(x,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,SAND+2,56*s/.95,-j.y)+place(x,SAND+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0}),{s,sx:j.sx,sy:j.sy})+(j.y===0?beakBubbles(x,SAND,t,s):'');
+}
+const fishAt=(x,y,s,t,col,flip,rot=0)=>place(x,y,fish({eye:blink(t,1.3),col,tail:Math.sin(t*8)}),{s,flip,rot});
+const crabAt=(x,s,t,claw,step,j={y:0,sx:1,sy:1})=>shadow(x,SAND+2,60*s,-j.y)+place(x,SAND+j.y,crab({eye:blink(t,.6),claw,step}),{s,sx:j.sx,sy:j.sy});
+const turtleAt=(x,y,s,t,step,hide,rot=0,flip=false)=>(y>=SAND-2?shadow(x,SAND+2,80*s):'')+place(x,y,turtle({eye:blink(t,.4),step,hide}),{s,rot,flip});
+const octoAt=(x,y,s,t,curl=0)=>(y>=SAND-2?shadow(x,SAND+2,95*s):'')+place(x,y,octopus({eye:blink(t,2.1),wave:t*3,curl}),{s});
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0,t0+.3);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="24" fill="#fff" stroke="${col}" stroke-width="5"/><text y="11" text-anchor="middle" font-size="32" fill="${NAVY}">${k+1}</text></g>`;
+}
+// rising bubbles from a point (only after t0)
+function bubblesFrom(x,y,lt,t0){
+  let s='';
+  for(let k=0;k<4;k++){const q=lt-(t0+k*.25);if(q>0&&q<1.6){s+=bubble(x+10*Math.sin(q*5+k),y-q*130,6+k*2,1-q/1.6);}}
+  return s;
+}
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='';
+  if(i===0){
+    chars=fishAt(1000+30*Math.sin(lt*.8),330+12*Math.sin(t*2),.8,t,'#FFD93B',true);
+    chars+=crabAt(lerp(1400,960,eout(prog(lt,.3,2.6))),.7,t,lt>2.7?.5+.5*Math.sin(lt*6):0,lt<2.7?lt*6:0);
+    chars+=lulu(330,lt,t,[1.6,2.8],30,1.1,true);
+    pops=pop('Sea Animals',640,128,80,NAVY,lt,.3)+pop('with '+LULU,650,250,110,NAVY,lt,.7,-3);
+  }else if(i<=5){
+    const k=i-1, a=W[k];
+    if(k===0){            // fish swims in, loops, blows bubbles
+      let x,y,flip=true,rot=0;
+      if(lt<2.4){x=lerp(1450,AX,eout(prog(lt,.1,2.4)));y=400+15*Math.sin(lt*2.5);}
+      else if(lt<4.6){const q=(lt-2.4)/2.2*Math.PI*2;x=AX-150*Math.sin(q);y=400+15*Math.sin(2.4*2.5)-60*(1-Math.cos(q));flip=Math.cos(q)>0;}
+      else{x=AX;y=400+15*Math.sin(2.4*2.5)+10*Math.sin((lt-4.6)*2.5);}
+      chars=fishAt(x,y,1.3,t,'#FF9F1C',flip,rot);
+      props=bubblesFrom(AX-60,y-30,lt,5.2);
+    }else if(k===1){      // crab walks sideways in, side steps, waves claws
+      let x;
+      if(lt<2.2)x=lerp(1450,AX,eout(prog(lt,.1,2.2)));
+      else if(lt<5.0)x=AX+60*Math.sin((lt-2.2)/2.8*Math.PI*2);
+      else x=AX;
+      const walking=lt<2.2||lt<5.0;
+      chars=crabAt(x,1.0,t,lt>5.0?.5+.5*Math.sin(lt*7):0,walking?lt*9:0);
+    }else if(k===2){      // turtle swims down to the sand, hides in its shell, peeks out
+      let x,y,rot=0,step=lt*4,hide=0;
+      if(lt<2.4){const u=eout(prog(lt,.1,2.4));x=lerp(1400,AX,u);y=lerp(330,SAND,u)+(u<1?8*Math.sin(lt*3):0);rot=lerp(12,0,u);}
+      else{x=AX;y=SAND;step=lt<2.8?lt*4:0;}
+      hide=prog(lt,4.8,5.3)-prog(lt,6.4,6.9);
+      chars=turtleAt(x,y,1.3,t,step,hide,rot);
+    }else if(k===3){      // octopus drifts down, waves its arms
+      const u=eio(prog(lt,.1,2.4));
+      const y=lerp(250,SAND,u);
+      chars=octoAt(AX,y,1.1,t,1-u);
+    }else{                // starfish on a rock, its arms are counted
+      const R=72, cx=AX, cy=410;
+      props=rock(AX,SAND,1.15,'#9FA3B5');
+      const g=back(prog(lt,.3,.9));
+      if(g>0)props+=bigStar(cx,cy,R*g,STARC,6*Math.sin(lt*1.4),true,blink(t,.9));
+      for(let n=0;n<5;n++){const ang=-Math.PI/2+n*2*Math.PI/5, rr=R+40;
+        pops+=badge(cx+Math.cos(ang)*rr,cy+Math.sin(ang)*rr,n,PINK,lt,4.0+n*.45);}
+    }
+    if(k===4)chars=lulu(230,lt,t,[3.0,6.6],18,.9,lt>6.4)+chars;
+    else chars=lulu(230,lt,t,[4.4,6.6],18,.9,lt>6.4)+chars;
+    pops=pop(a.word,k===4?AX:AX,165,130,a.col,lt,1.4,-3)+pops;
+    cap=caption(a.cap,lt,3.4);
+  }else{                  // finale: everyone waves, each word pops up
+    const tk=n=>1.0+n*.9;
+    const hop=n=>jumps(lt,[tk(n)+.1],.5,24);
+    {const j=hop(0);chars+=fishAt(130,410+j.y+8*Math.sin(t*2),.8,t,'#FF9F1C',false);}
+    chars+=crabAt(340,.62,t,lt>tk(1)?.5+.5*Math.sin(lt*7):0,0,hop(1));
+    chars+=lulu(545,lt,t,[6.0],24,.8,lt>5.5);
+    {const j=hop(2);chars+=turtleAt(770,SAND+j.y,.72,t,0,0);}
+    {const j=hop(3);chars+=octoAt(975,SAND+j.y,.7,t,0);}
+    {const j=hop(4);props+=bigStar(1150,SAND-56+j.y,52,STARC,6*Math.sin(lt*1.6),true,blink(t,.9));}
+    const P=[[0,130,280],[1,340,170],[2,770,280],[3,975,170],[4,1140,280]];
+    P.forEach(([k,x,py],n)=>{pops+=pop(W[k].word,x,py,56,W[k].col,lt,tk(n),(n%2?4:-4));});
+    cap=caption('Hello, sea friends!',lt,5.6);
+  }
+  svg.innerHTML=underwater(t)+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=underwater(1.2);
+  s+=rock(1090,700,.9,'#9FA3B5')+bigStar(1090,560,62,STARC,8,true);
+  s+=place(860,700,octopus({wave:1}),{s:1.0});
+  s+=place(620,700,crab({claw:.8}),{s:.85});
+  s+=place(1120,330,fish({col:'#FFD93B',tail:.6}),{s:.9,flip:true});
+  s+=shadow(200,705,95)+place(200,700,duck({wing:22}),{s:1.4});
+  s+=label('Sea Animals',660,170,120,NAVY);
+  s+=label('with '+LULU,660,290,96,NAVY);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
