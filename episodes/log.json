@@ -4507,5 +4507,36 @@
   "tiktokPostId": 494079122,
   "published": "2026-12-30",
   "duration": 70
+ },
+ {
+  "number": 219,
+  "slug": "lulu-and-the-rolling-apple",
+  "format": "story",
+  "ages": "3-6",
+  "title": "Lulu and the Rolling Apple | Bedtime Story for Kids",
+  "topic": "Long story (hook: plop! an apple falls from Lulu's tree, misses her basket, bounces and rolls away, where is the apple going?): Lulu chases it across the meadow, whoosh past Bunny (boing!), Bunny comes too; bump! over the big rock; it rolls into a hollow log; dark in there; try 1 Lulu's wing is too short, try 2 Bunny tries the other end (too far); surprise: Squirrel pops out of the log (I was playing in here!); try 3 Squirrel pushes, too heavy; Bird has an idea, picture card: round things roll down; let's lift this end, one, two, three, lift! out rolls the apple, hooray; back home, into the basket; picture card: apples are round, so they roll (a block does not); surprise: another apple drops right into the basket (this one did not roll away!); apples roll to Bunny and Squirrel (one for you, and one for you); picture card: inside are little seeds; yum, thank you Lulu; sunset; answer: it rolled into the log; Squirrel rolls her apple home, bye Bird; moon comes up; Lulu and Bunny sleep under a blanket by the sleepy apple tree (new hollowLog() in lib)",
+  "cast": [
+   "duck",
+   "bunny",
+   "squirrel",
+   "bird",
+   "hollowLog (new)",
+   "apple",
+   "tree (apple tree, face at night)",
+   "picnicBasket",
+   "rock",
+   "bush",
+   "toyBlock",
+   "ball",
+   "appleCut",
+   "grassTuft",
+   "cosy blanket",
+   "moon"
+  ],
+  "videoId": "mgaSe6BdlKY",
+  "tiktokPostId": 494665217,
+  "published": "2026-12-30",
+  "long": true,
+  "duration": 152
  }
 ]

@@ -3521,3 +3521,23 @@ function octopus(o={}){
   <circle cx="-40" cy="-96" r="9" fill="#FF9AA2" opacity=".85"/><circle cx="40" cy="-96" r="9" fill="#FF9AA2" opacity=".85"/>
   <path d="M-12,-96 Q0,-86 12,-96" stroke="#4a2a6a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
 }
+
+/* ---------- episode 219: a hollow log ---------- */
+// hollowLog(x,y,s): a hollow fallen log lying on the ground, origin at the middle of its bottom
+// (about 410 wide and 116 tall at s=1). Both ends show a pale wood ring with a dark round opening,
+// centred at (x-180*s, y-58*s) and (x+180*s, y-58*s); the openings are about 84*s tall.
+// Something inside is hidden by drawing it BEFORE the log. To lift one end, wrap the log in
+// rotate(a, x+180*s, y) (a > 0 lifts the left end).
+function hollowLog(x,y,s=1){
+  const end=cx=>`<ellipse cx="${cx}" cy="-58" rx="28" ry="58" fill="#E2BC86"/><ellipse cx="${cx}" cy="-58" rx="22" ry="49" fill="#C99A62"/>
+  <ellipse cx="${cx}" cy="-58" rx="17" ry="42" fill="#3B2414"/><ellipse cx="${cx+3}" cy="-50" rx="9" ry="28" fill="#2A190D"/>`;
+  return `<g transform="translate(${x},${y}) scale(${s})">
+  <ellipse cx="0" cy="2" rx="200" ry="12" fill="#2F6B2A" opacity=".22"/>
+  <rect x="-180" y="-116" width="360" height="116" fill="#9C6B3F"/>
+  <path d="M-150,-90 Q-60,-98 20,-88 Q90,-80 150,-92 M-140,-50 Q-40,-58 60,-46 Q120,-40 160,-52 M-120,-22 Q-20,-28 90,-18" stroke="#7E5230" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M-180,-116 L180,-116" stroke="#B8875A" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="-40" cy="-116" rx="56" ry="13" fill="#5CB85C"/><ellipse cx="-14" cy="-122" rx="26" ry="10" fill="#6FCF6F"/>
+  <path d="M60,-116 Q58,-140 70,-152" stroke="#5a3418" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="82" cy="-154" rx="15" ry="8" fill="#4CB85A" transform="rotate(-25 82 -154)"/>
+  ${end(-180)}${end(180)}</g>`;
+}

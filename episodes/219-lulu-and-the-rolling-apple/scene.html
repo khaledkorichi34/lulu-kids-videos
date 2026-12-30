@@ -1,0 +1,342 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 219 - Lulu and the Rolling Apple (long evening story, about 2.5 minutes).
+   Hook: Lulu is picking apples into her basket; plop! an apple falls, misses the basket, bounces and rolls
+   away. "Where is the apple going?" Lulu chases it across the meadow, past Bunny, over the big rock, and it
+   rolls into a hollow log. Try 1: Lulu's wing is too short. Try 2: Bunny tries the other end (too far).
+   Surprise: Squirrel pops out of the log; try 3: she pushes, but it is too heavy. Bird's idea: round things
+   roll down (picture card), so lift this end! One, two, three, lift: out rolls the apple. Back home, into the
+   basket; picture card: apples are round, so they roll. Surprise: another apple drops right into the basket.
+   An apple for Bunny and Squirrel; card: little seeds inside. Sunset; answer: it rolled into the log.
+   Squirrel rolls her apple home; moon; Lulu and Bunny sleep under a blanket by the apple tree.
+   (new hollowLog() in lib) */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', RED='#E63946';
+const GY=520;
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#2F6B2A" opacity=".22"/>`;
+const AS=.34;                                   // apple scale (about 52 wide)
+// a rolling apple standing on the ground at (x,y), turned by rot degrees about its middle
+const rApple=(x,y,rot=0,s=AS)=>`<g transform="translate(${x.toFixed(1)},${(y-62*s).toFixed(1)}) rotate(${rot.toFixed(1)})">${apple(0,62*s,s)}</g>`;
+const rollRot=(x)=>x/(50*AS)*57.3;              // rolling angle for a distance x
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  let r=shade(o.x,58*s,y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx*(o.sx||1),sy:j.sy*(o.sy||1),rot:o.rot||0});
+  if(o.apple)r+=rApple(o.x+(o.flip?-1:1)*58,y+j.y-46,0);
+  return r;
+}
+const BS=.85;
+function bun(lt,t,o){
+  const s=o.s||BS, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return shade(o.x,46,y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0}),{s,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+function brd(lt,t,o){
+  const s=o.s||.45, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||16);
+  const wing=o.fly?-30+34*Math.sin(lt*22):(o.wing||0);
+  const sh=(o.noShade||y<GY-4)?'':shade(o.x,30,y+2);
+  return sh+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.4),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy,rot:o.rot||0});
+}
+function squ(lt,t,o){
+  const s=o.s||.7, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||18);
+  return (o.noShade?'':shade(o.x,40,y+2))+place(o.x,y+j.y,squirrel({eye:o.eye!=null?o.eye:blink(t,.9),tail:o.tail!=null?o.tail:Math.sin(t*2.4),chew:o.chew||0,step:o.step||0,asleep:o.asleep,dig:o.dig||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+function burst(lt,t0,x,y,r=40,sc=1){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=(r+60*eout(u))*sc; s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,(1-.5*u)*sc,1-u);}
+  return s;
+}
+const clipX=(id,x0,x1,inner)=>`<defs><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><rect x="${x0}" y="0" width="${x1-x0}" height="720"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g>`;
+
+/* ---------- place A: Lulu's apple tree ---------- */
+const TRX=200, TRS=.95;
+const HANG=[[-90,-215],[-30,-300],[-110,-330],[100,-300],[10,-370]];   // apples on the tree (relative)
+const DROP2=[130,-200];                     // the second apple, right over the basket
+const BKX=330, BKS=.9;                      // the basket
+const LA=540, BA=730, SA=900, RA=1060;      // Lulu, Bunny, Squirrel, Bird at home
+const MOONX=1060;
+function placeA(t,n,o={}){
+  const behind=o.moonY!=null?moon(MOONX,o.moonY):'';
+  let s=bg(t,n,behind,{noFlowers:true,noSun:n>=.45,noMoon:true});
+  s+=grassTuft(1200,590,.8)+grassTuft(640,600,.6)+flower(1240,610,90,'#FF7FB0',t,0,.5)+flower(40,612,90,'#FFD23F',t,2,.45,'#FF8C1A');
+  s+=tree(TRX,GY,TRS,!!o.face);
+  HANG.forEach(([dx,dy])=>{s+=apple(TRX+dx*TRS,GY+dy*TRS,.3);});
+  if(o.drop2!==false&&!o.drop2At)s+=apple(TRX+DROP2[0]*TRS,GY+DROP2[1]*TRS,.3);
+  // basket with apples inside (drawn before the basket so only their tops peek out)
+  const inB=o.inB!=null?o.inB:2;
+  for(let k=0;k<inB;k++)s+=apple(BKX-34+k*30+(k>2?-50:0),GY-62-(k>2?8:0),.32);
+  s+=picnicBasket(BKX,GY+6,BKS);
+  return s;
+}
+/* ---------- place C: the meadow ---------- */
+function placeC(t,n){
+  let s=bg(t,n,'',{});
+  s+=bush(1130,GY+14,.7)+grassTuft(90,592,.7)+grassTuft(560,600,.6)+grassTuft(980,596,.7);
+  return s;
+}
+/* ---------- place D: the big rock ---------- */
+const RKX=700;
+function placeD(t,n){
+  let s=bg(t,n,'',{noFlowers:true});
+  s+=tree(1130,GY,.8)+rock(RKX,GY+6,1)+grassTuft(120,595,.7)+grassTuft(880,600,.6)+flower(560,612,90,'#B58CFF',t,3,.5);
+  return s;
+}
+/* ---------- place E: the hollow log ---------- */
+const LOGX=700, LE=520, RE=880;
+function placeE(t,n,o={}){
+  let s=bg(t,n,'',{noFlowers:true,noSun:n>=.3,noMoon:true});
+  s+=bush(1170,GY+14,.6)+grassTuft(80,594,.7)+grassTuft(1000,604,.6);
+  s+=o.under||'';                               // things inside or behind the log
+  const a=o.tilt||0, wob=o.wob||0;
+  let lg=hollowLog(LOGX,GY+4,1);
+  if(wob)lg=`<g transform="rotate(${wob.toFixed(2)} ${LOGX} ${GY})">${lg}</g>`;
+  if(a)lg=`<g transform="rotate(${a.toFixed(2)} ${RE+28} ${GY+4})">${lg}</g>`;
+  return s+lg;
+}
+/* ---------- picture cards ---------- */
+const CARD=`<rect x="80" y="40" width="1120" height="520" rx="40" fill="#FFF8E7"/><rect x="80" y="40" width="1120" height="520" rx="40" fill="none" stroke="#FFD1DF" stroke-width="10"/>`;
+// a ramp from (x0,y0) high on the left down to (x1,y1)
+const RAMP=[[230,240],[1050,500]];
+const rampY=x=>RAMP[0][1]+(x-RAMP[0][0])*(RAMP[1][1]-RAMP[0][1])/(RAMP[1][0]-RAMP[0][0]);
+const RA_A=Math.atan2(RAMP[1][1]-RAMP[0][1],RAMP[1][0]-RAMP[0][0]);
+function rampCard(){
+  return CARD+`<path d="M${RAMP[0][0]},${RAMP[0][1]} L${RAMP[1][0]},${RAMP[1][1]} L${RAMP[0][0]},${RAMP[1][1]} Z" fill="#8BD17C"/>
+  <path d="M${RAMP[0][0]},${RAMP[0][1]} L${RAMP[1][0]},${RAMP[1][1]}" stroke="#5DB04E" stroke-width="10" stroke-linecap="round"/>
+  <path d="M${RAMP[0][0]},${RAMP[1][1]} L${RAMP[1][0]+60},${RAMP[1][1]}" stroke="#C9A36B" stroke-width="10" stroke-linecap="round"/>`;
+}
+// something round of radius r rolling on the ramp at x (dist = how far it has rolled)
+function onRamp(x,r){
+  const y=rampY(x);return [x+Math.sin(RA_A)*r, y-Math.cos(RA_A)*r];
+}
+function downArrow(x,y,o){return `<g transform="translate(${x},${y}) rotate(${(RA_A*57.3).toFixed(1)})" opacity="${o.toFixed(2)}"><path d="M-60,0 L40,0" stroke="${ORANGE}" stroke-width="12" stroke-linecap="round"/><path d="M28,-22 L58,0 L28,22" stroke="${ORANGE}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;}
+
+/* ---------- scenes ---------- */
+const S=[];
+// 0: hook: plop! an apple falls, misses the basket, bounces over it and rolls away
+const A0=[TRX+40*TRS, GY-235*TRS];
+S.push((lt,t)=>{
+  let ap='';
+  if(lt<.7){ap=`<g transform="rotate(${(8*Math.sin(lt*24)).toFixed(1)} ${A0[0]} ${A0[1]-40})">${apple(A0[0],A0[1],.3)}</g>`;}
+  else if(lt<1.1){const u=prog(lt,.7,1.1);ap=rApple(A0[0]+10*u,lerp(A0[1],GY,u*u),0);}
+  else if(lt<1.75){const u=prog(lt,1.1,1.75), x=lerp(A0[0]+10,460,u);ap=rApple(x,GY-Math.sin(Math.PI*u)*150,u*200);}
+  else {const x=lerp(460,1420,prog(lt,1.75,3.9));ap=rApple(x,GY,200+rollRot(x-460));}
+  const look=lt>1.5;
+  return {pl:'A',w:lulu(lt,t,{x:LA,flip:lt<2.0,eye:lt>1.2?1.2:undefined,hops:[1.9],h:22,wing:lt<1?18:undefined})+ap,
+    pops:lt<1.5?pop('Plop!',700,165,104,RED,lt,1.0,-3):pop('Oh no!',700,165,110,ORANGE,lt,1.9,-3),cap:caption('Where is the apple going?',lt,1.6)};});
+// 1: title
+S.push((lt,t)=>({pl:'A',w:lulu(lt,t,{x:LA,wave:lt>1.4&&lt<3.2}),
+  pops:pop(LULU+' and the',740,96,74,PINK,lt,.2,-2)+pop('Rolling Apple',740,190,90,RED,lt,.6,-2),cap:caption('Roll, little apple, roll!',lt,1.2)}));
+// 2: C: the chase across the meadow
+S.push((lt,t)=>{const x=lerp(-60,1420,prog(lt,0,3.4)), lx=lerp(-140,1450,prog(lt,.5,4.2));
+  return {pl:'C',w:rApple(x,GY+4,rollRot(x))+lulu(lt,t,{x:lx,hops:every(.5,4,.45),h:16}),
+  pops:pop('Roll, roll!',640,165,100,RED,lt,.5,-3),cap:caption('Come back, little apple!',lt,1)};});
+// 3: whoosh! the apple rolls past Bunny, Bunny jumps
+const BC=700;
+S.push((lt,t)=>{const x=lerp(-60,1420,prog(lt,.5,2.6));
+  return {pl:'C',w:bun(lt,t,{x:BC,hops:[1.25],h:50,d:.7,eye:lt>1.1?1.2:undefined})+rApple(x,GY+8,rollRot(x)),
+  pops:pop('Boing!',640,165,104,PINK,lt,1.3,-3),cap:caption('Whoosh! Past Bunny!',lt,1.4)};});
+// 4: Lulu hops in: Bunny, come with me!
+S.push((lt,t)=>{const u=eout(prog(lt,0,1.6)), v=prog(lt,2.8,4);
+  return {pl:'C',w:bun(lt,t,{x:lerp(BC,BC+300,v),hops:v>0?every(2.8,4,.4):[2.2],h:18})+lulu(lt,t,{x:lerp(-120,420,u)+300*v,hops:every(0,1.6,.5).concat(v>0?every(2.8,4,.45):[]),h:14}),
+  pops:pop("Let's go!",640,165,100,TEAL,lt,2.1,-3),cap:caption('Bunny, come with me!',lt,1.2)};});
+// 5: D: bump! over the big rock
+S.push((lt,t)=>{const x=lerp(-60,1420,prog(lt,0,3)), over=x>560&&x<840?Math.sin(Math.PI*(x-560)/280)*140:0;
+  const u=eout(prog(lt,1.4,3.8));
+  return {pl:'D',w:rApple(x,GY+4-over,rollRot(x))+bun(lt,t,{x:lerp(-260,200,u),hops:every(1.4,3.8,.5),h:16})+lulu(lt,t,{x:lerp(-120,360,u),hops:every(1.5,3.8,.45),h:14}),
+  pops:pop('Bump!',640,165,104,ORANGE,lt,1.25,-3),cap:caption('Over the big rock!',lt,1.4)};});
+// 6: E: the apple rolls into a hollow log
+const LL=400, BL=240;                         // Lulu and Bunny by the left end
+S.push((lt,t)=>{const x=lerp(-60,LOGX,eout(prog(lt,0,1.9))), u=eout(prog(lt,1.3,3.3));
+  return {pl:'E',under:rApple(x,GY+4,rollRot(x)),w:bun(lt,t,{x:lerp(-260,BL,u),hops:every(1.3,3.2,.5),h:14})+lulu(lt,t,{x:lerp(-120,LL,u),hops:every(1.4,3.2,.45),h:14,eye:lt>3.3?1.15:undefined}),
+  pops:pop('Oh!',640,165,110,ORANGE,lt,1.2,-3),cap:caption('It rolled into a log!',lt,1.6)};});
+// 7: close-up: it is dark in there (Lulu peeks)
+S.push((lt,t)=>({pl:'E',z:1.8,cx:500,cy:430,w:bun(lt,t,{x:BL})+lulu(lt,t,{x:LL+20,rot:10*eio(prog(lt,.3,1.2)),eye:lt>1.2?1.15:undefined}),
+  top:qmarks(lt,500,390),pops:pop('Peek!',640,165,104,PURPLE,lt,.6,-3),cap:caption('It is dark in there.',lt,1)}));
+// 8: try 1: Lulu reaches in with her wing
+S.push((lt,t)=>{const r=eio(prog(lt,.3,1)), back=eio(prog(lt,2.6,3.4));
+  return {pl:'E',z:1.5,cx:470,cy:430,w:bun(lt,t,{x:BL})+lulu(lt,t,{x:LL+40,rot:14*r*(1-back),wing:lt>.3&&lt<2.6?40+8*Math.sin(lt*10):undefined,eye:lt>2.6?.8:undefined}),
+  pops:pop('Stretch!',640,165,104,TEAL,lt,.4,-3),cap:caption('My wing is too short.',lt,1.6)};});
+// 9: try 2: Bunny tries the other end
+const BR=1030;
+S.push((lt,t)=>{const u=eio(prog(lt,0,1.8));
+  return {pl:'E',w:lulu(lt,t,{x:LL})+bun(lt,t,{x:lerp(BL,BR,u),y:GY-Math.sin(Math.PI*u)*170,sy:lt>2?.94:1,eye:lt>2.6?.75:undefined}),
+  top:lt>2?qmarks(lt-1.6,930,380):'',pops:pop('Too far!',640,165,104,PINK,lt,2.4,-3),cap:caption('Bunny tries the other end.',lt,1)};});
+// 10: surprise! Squirrel pops out of the log
+const SQ=1010, BR2=1160;
+S.push((lt,t)=>{const u=back(prog(lt,.8,1.5)), sx=lerp(RE-60,SQ,u), out=lt>=1.5;
+  const sq=squ(lt,t,{x:sx,noShade:!out,hops:out?[2.2]:[],h:14});
+  const bv=eout(prog(lt,.9,1.4));
+  return {pl:'E',under:out?'':clipX('sqc',RE+4,1280,sq),w:lulu(lt,t,{x:LL,hops:[1.1],h:20,eye:lt>.9?1.25:undefined})+bun(lt,t,{x:lerp(BR,BR2,bv),y:GY-Math.sin(Math.PI*bv)*40,eye:lt>.9?1.25:undefined})+(out?sq:''),
+  pops:pop('Surprise!',640,165,104,ORANGE,lt,.9,-3),cap:caption('Squirrel was in the log!',lt,1.4)};});
+// 11: Squirrel says hello
+S.push((lt,t)=>({pl:'E',z:1.4,cx:900,cy:420,w:lulu(lt,t,{x:LL})+bun(lt,t,{x:BR2})+squ(lt,t,{x:SQ,flip:true,hops:[.5,1],h:12,tail:Math.sin(t*5)}),
+  pops:pop('Hee hee!',640,165,104,ORANGE,lt,.4,-3),cap:caption('I was playing in here!',lt,.8)}));
+// 12: try 3: Squirrel goes back in and pushes (the log wobbles)
+S.push((lt,t)=>{const u=eio(prog(lt,.2,1.2)), sx=lerp(SQ,RE-60,u), inn=u>.35;
+  const sq=squ(lt,t,{x:sx,flip:true,noShade:inn});
+  const wob=lt>1.4&&lt<3.6?1.4*Math.sin((lt-1.4)*14):0;
+  return {pl:'E',wob,under:inn?clipX('sqc2',RE+4,1280,sq):'',w:lulu(lt,t,{x:LL})+bun(lt,t,{x:BR2})+(inn?'':sq),
+  pops:pop('Push, push!',640,165,100,GREEN,lt,1.4,-3),cap:caption('Squirrel pushes and pushes.',lt,1.2)};});
+// 13: she comes out: it is too heavy
+S.push((lt,t)=>{const u=eout(prog(lt,.2,1)), sx=lerp(RE-60,SQ,u), out=u>.6;
+  const sq=squ(lt,t,{x:sx,noShade:!out,eye:lt>1.2?.6:undefined,sy:lt>1.4?.95:1});
+  return {pl:'E',under:out?'':clipX('sqc3',RE+4,1280,sq),w:lulu(lt,t,{x:LL})+bun(lt,t,{x:BR2})+(out?sq:''),
+  pops:pop('Puff!',640,165,104,PURPLE,lt,1.1,-3),cap:caption('It is too heavy for me!',lt,1.3)};});
+// 14: what can we do?
+S.push((lt,t)=>({pl:'E',z:1.25,cx:700,cy:400,w:lulu(lt,t,{x:LL,eye:.75,wing:-34,sy:.97})+bun(lt,t,{x:BR2,eye:.8})+squ(lt,t,{x:SQ,flip:true,eye:.8}),
+  top:qmarks(lt,620,330),pops:'',cap:caption('What can we do?',lt,.3)}));
+// 15: Bird flies in and lands on the log: I have an idea!
+const BDX=720, BDY=GY-112;
+S.push((lt,t)=>{const u=prog(lt,0,1.8);
+  return {pl:'E',w:lulu(lt,t,{x:LL,eye:lt>1.6?1.15:undefined})+bun(lt,t,{x:BR2})+squ(lt,t,{x:SQ,flip:true})+brd(lt,t,{x:lerp(-80,BDX,eout(u)),y:lerp(140,BDY,eio(u)),fly:u<1,noShade:true,hops:[2.2,2.6],h:12}),
+  pops:pop('Tweet!',640,165,100,BLUE,lt,1.8,-3),cap:caption('Bird has an idea!',lt,2)};});
+// 16: picture card: round things roll down
+S.push((lt,t)=>{const c=(lt%2)/2, d=eio(clamp(c*1.25)), x=lerp(300,1000,d), r=40;
+  const [bx,by]=onRamp(x,r);
+  return {pl:'E',w:'',top:rampCard()+downArrow(640,300,prog(lt,.4,.8))+ball(bx,by+r,r,(x-300)/r*57.3),
+  pops:'',cap:caption('Round things roll down.',lt,.3)};});
+// 17: let's lift this end! (everyone comes to the left end; Bird hops to that end)
+const SL=280, BL2=150;
+S.push((lt,t)=>{const u=eio(prog(lt,.3,2.2)), v=eio(prog(lt,.6,2.4)), bu=eio(prog(lt,.2,1.2));
+  return {pl:'E',w:bun(lt,t,{x:lerp(BR2,BL2,v),hops:every(.6,2.4,.4),h:14})+squ(lt,t,{x:lerp(SQ,SL,u),hops:every(.3,2.2,.35),h:12,flip:u<1})+lulu(lt,t,{x:LL,flip:lt<1.2,wave:lt>2.6})+brd(lt,t,{x:lerp(BDX,1060,bu),y:lerp(BDY,320,bu)+(bu>=1?8*Math.sin(lt*4):0),fly:bu>0,noShade:true,flip:false}),
+  pops:pop('Lift this end!',640,165,96,BLUE,lt,.4,-3),cap:caption("Let's lift this end!",lt,.6)};});
+// 18: one, two, three... lift! (the left end goes up)
+const LIFT=9;
+S.push((lt,t)=>{const a=LIFT*eio(prog(lt,2.2,3));
+    const up=lt>2.2;
+  const nums=lt<2.2?pop('1',300,165,110,RED,lt,.3)+pop('2',590,165,110,ORANGE,lt,.9)+pop('3',880,165,110,TEAL,lt,1.5):pop('Lift!',640,165,112,GOLD,lt,2.2,-3,NAVY);
+  return {pl:'E',tilt:a,w:bun(lt,t,{x:BL2,sy:up?1.04:1,ear:up?8:0})+squ(lt,t,{x:SL,sy:up?1.04:1})+lulu(lt,t,{x:LL+30,wing:up?50:undefined,sy:up?1.03:1})+brd(lt,t,{x:1060,y:320+8*Math.sin(lt*4),fly:true,noShade:true,flip:false}),
+  pops:nums,cap:caption('One, two, three... lift!',lt,.3)};});
+// 19: close-up of the other end: out rolls the apple!
+const AOUT=1060;
+S.push((lt,t)=>{const u=eout(prog(lt,.2,1.6)), x=lerp(LOGX+40,AOUT,u), y=x<RE?GY+4-(RE-x)*Math.tan(LIFT/57.3)*.5:GY+6;
+  return {pl:'E',tilt:LIFT,z:1.7,cx:930,cy:430,under:rApple(x,y,rollRot(x)),w:'',
+  top:burst(lt,1.6,AOUT,GY-24,26,.7),pops:pop('Hooray!',640,165,110,GOLD,lt,1.5,-3,NAVY),cap:caption('Out rolls the apple!',lt,1.3)};});
+// 20: thank you, friends! (the log goes down, everyone hops to the apple)
+S.push((lt,t)=>{const a=LIFT*(1-eio(prog(lt,0,.8))), u=eio(prog(lt,.6,2.2)), got=lt>2.6;
+  return {pl:'E',tilt:a,w:hearts(lt,2.6,960,GY-210)+(got?'':rApple(AOUT,GY+6,rollRot(AOUT)))+
+    bun(lt,t,{x:lerp(BL2,1180,u),y:GY-Math.sin(Math.PI*u)*120,hops:[2.8],h:14})+squ(lt,t,{x:SL,hops:[1,1.5,2.8],h:14})+
+    lulu(lt,t,{x:lerp(LL+30,980,u),y:GY-Math.sin(Math.PI*u)*140,apple:got,flip:false,hops:[3],h:14})+brd(lt,t,{x:BDX,y:BDY,noShade:true,hops:[2.8,3.2],h:10}),
+  pops:pop('Got it!',640,165,104,RED,lt,2.6,-3),cap:caption('Thank you, friends!',lt,2.6)};});
+// 21: C: back home we go (everyone walks left)
+S.push((lt,t)=>{const u=prog(lt,0,4);
+  return {pl:'C',w:lulu(lt,t,{x:lerp(1350,-150,u),flip:true,apple:true,hops:every(0,4,.45),h:12})+bun(lt,t,{x:lerp(1520,30,u),hops:every(.2,4,.5),h:16})+squ(lt,t,{x:lerp(1680,160,u),flip:true,hops:every(.1,4,.4),h:14})+brd(lt,t,{x:lerp(1500,0,u),y:330+16*Math.sin(lt*3),fly:true,noShade:true,flip:true}),
+  pops:pop('Hop, hop!',640,165,100,TEAL,lt,.6,-3),cap:caption('Back home we go.',lt,.3)};});
+// 22: A: into the basket (plop!)
+S.push((lt,t)=>{const u=eio(prog(lt,.8,1.5)), held=lt<.8, ix=lerp(LA-58,BKX,u), iy=lerp(GY-46,GY-62,u)-Math.sin(Math.PI*u)*120;
+  const fly=!held&&u<1?rApple(ix,iy,u*120):'';
+  return {pl:'A',inB:u>=1?3:2,w:lulu(lt,t,{x:LA,flip:true,apple:held,wing:lt>.6&&lt<1.4?30:undefined,hops:[2],h:14})+bun(lt,t,{x:BA})+squ(lt,t,{x:SA,flip:true})+brd(lt,t,{x:RA,flip:true})+fly,
+  top:burst(lt,1.5,BKX,GY-110,20,.6),pops:pop('Plop!',740,165,104,RED,lt,1.5,-3),cap:caption('Into my basket!',lt,1.6)};});
+// 23: picture card: apples are round, so they roll (the block stays)
+S.push((lt,t)=>{const d=eio(prog(lt,.6,2.6)), x=lerp(440,980,d), r=50*AS*1.6;
+  const [ax,ay]=onRamp(x,r);
+  const blk=`<g transform="translate(${onRamp(310,0)[0]},${onRamp(310,0)[1]}) rotate(${(RA_A*57.3).toFixed(1)})">${toyBlock(0,0,'#3FA9F5',0,1.2)}</g>`;
+  return {pl:'A',inB:3,w:'',top:rampCard()+blk+`<g transform="translate(${ax.toFixed(1)},${ay.toFixed(1)}) rotate(${((x-440)/r*57.3).toFixed(1)})">${apple(0,62*AS*1.6,AS*1.6)}</g>`+(lt>2.8?twinkle(ax,ay-110,1,(.6+.4*Math.sin(t*6))):''),
+  pops:'',cap:caption('Apples are round, so they roll!',lt,.3)};});
+// 24: surprise: another apple drops, right into the basket!
+const D2=[TRX+DROP2[0]*TRS, GY+DROP2[1]*TRS];
+S.push((lt,t)=>{const fall=lt>=1.2;
+  let ap='';
+  if(lt<1.2)ap=`<g transform="rotate(${(lt>.3?8*Math.sin(lt*24):0).toFixed(1)} ${D2[0]} ${D2[1]-40})">${apple(D2[0],D2[1],.3)}</g>`;
+  else if(lt<1.7){const u=prog(lt,1.2,1.7);ap=apple(lerp(D2[0],BKX+6,u),lerp(D2[1],GY-66,u*u),.3);}
+  const inB=lt>=1.7?4:3;
+  return {pl:'A',drop2At:true,inB,z:1.3,cx:420,cy:380,w:ap+lulu(lt,t,{x:LA,flip:true,eye:lt>.4?1.2:undefined,hops:[1.8],h:20})+bun(lt,t,{x:BA,hops:[1.9],h:20}),
+  top:burst(lt,1.7,BKX,GY-110,20,.6),pops:pop('Plop!',700,165,110,RED,lt,1.7,-3),cap:caption('Another apple! Right in!',lt,1.9)};});
+// 25: hee hee! this one did not roll away
+const homeFriends=(lt,t,o={})=>bun(lt,t,{x:BA,...(o.b||{})})+squ(lt,t,{x:SA,flip:true,...(o.s||{})})+brd(lt,t,{x:RA,flip:true,...(o.r||{})});
+S.push((lt,t)=>({pl:'A',drop2At:true,inB:4,w:homeFriends(lt,t,{b:{hops:[.5,1.1],h:16},s:{hops:[.7,1.3],h:14},r:{hops:[.4,.8,1.2],h:10}})+lulu(lt,t,{x:LA,flip:true,hops:[.6,1.2],h:16}),
+  pops:pop('Hee hee!',740,165,104,PINK,lt,.4,-3),cap:caption('This one did not roll away!',lt,1)}));
+// 26: an apple for Bunny and one for Squirrel
+const GIFT=[[BA-80,.5],[SA-85,1.7]];
+function gifts(lt,from=0){let s='';GIFT.forEach(([gx,t0])=>{const u=eout(prog(lt,t0,t0+1.1));
+  if(from>0||u>=1)s+=rApple(gx,GY+8,0);
+  else if(u>0){const x=lerp(BKX+70,gx,u);s+=rApple(x,GY+8,rollRot(x-BKX-70));}});return s;}
+S.push((lt,t)=>{const left=4-(lt>.5?1:0)-(lt>1.7?1:0);
+  return {pl:'A',drop2At:true,inB:left,w:homeFriends(lt,t,{b:{hops:[1.4],h:14},s:{hops:[2.6],h:14}})+lulu(lt,t,{x:LA,flip:true,wing:(lt>.3&&lt<.9)||(lt>1.5&&lt<2.1)?30:undefined})+gifts(lt),
+  top:hearts(lt,2.6,700,GY-220),pops:pop('Share!',740,165,104,PINK,lt,.4,-3),cap:caption('One for you, and one for you!',lt,.6)};});
+// 27: picture card: inside an apple are little seeds
+S.push((lt,t)=>({pl:'A',drop2At:true,inB:2,w:'',top:CARD+appleCut(640,520,3)+twinkle(640-36,286,1,(.6+.4*Math.sin(t*6))*prog(lt,1,1.3))+twinkle(640+36,286,1,(.6+.4*Math.sin(t*6+2))*prog(lt,1.4,1.7))+
+  pop('seeds',1030,300,70,'#6B3E1E',lt,1.6,-3),pops:'',cap:caption('Inside are little seeds.',lt,.3)}));
+// 28: crunch! yum!
+S.push((lt,t)=>({pl:'A',drop2At:true,inB:2,z:1.3,cx:760,cy:400,w:homeFriends(lt,t,{b:{ear:6*Math.sin(lt*6)},s:{chew:Math.abs(Math.sin(lt*8)),hops:[2],h:10}})+lulu(lt,t,{x:LA,flip:false,hops:[1.6],h:14})+gifts(lt,1),
+  top:hearts(lt,1,760,GY-230),pops:pop('Yum!',640,165,110,ORANGE,lt,.5,-3),cap:caption('Thank you, Lulu!',lt,.8)}));
+// 29: the sun goes down
+S.push((lt,t)=>({pl:'A',drop2At:true,inB:2,n:lerp(.22,.42,prog(lt,0,4)),w:homeFriends(lt,t)+lulu(lt,t,{x:LA})+gifts(lt,1),pops:'',cap:caption('The sun goes down.',lt,.3)}));
+// 30: E at dusk: the answer: it rolled into the log
+S.push((lt,t)=>({pl:'E',n:.45,z:1.3,cx:700,cy:420,under:'',w:'',
+  top:twinkle(LE,GY-54,1,(.6+.4*Math.sin(t*6))*prog(lt,.4,.7))+twinkle(RE,GY-54,1,(.6+.4*Math.sin(t*6+2))*prog(lt,1.2,1.5)),pops:'',cap:caption('It rolled into the log!',lt,.3)}));
+// 31: bye-bye, Squirrel! (she rolls her apple home) bye-bye, Bird!
+S.push((lt,t)=>{const u=prog(lt,.8,3.8), v=prog(lt,1.2,3.6), sx=lerp(SA,1420,u), ax=lerp(SA-85,1340,u);
+  return {pl:'A',drop2At:true,inB:2,n:lerp(.5,.56,prog(lt,0,4)),w:bun(lt,t,{x:BA})+rApple(BA-80,GY+8,0)+rApple(ax,GY+8,rollRot(ax))+squ(lt,t,{x:sx,flip:false,hops:u>0&&u<1?every(.8,3.8,.4):[],h:12})+
+    brd(lt,t,{x:lerp(RA,1400,v),y:lerp(GY,60,v),fly:v>0,flip:false,noShade:v>0})+lulu(lt,t,{x:LA,wave:lt>.4&&lt<3.4}),
+  pops:'',cap:caption('Bye-bye, Squirrel and Bird!',lt,.3)};});
+// 32: the moon comes up
+const MY=170;
+S.push((lt,t)=>{const u=eout(prog(lt,.2,3.4));
+  return {pl:'A',drop2At:true,inB:2,n:lerp(.58,.66,prog(lt,0,4)),moonY:lerp(500,MY,u),w:bun(lt,t,{x:BA,eye:lt>2.4&&lt<3.4?.15:undefined})+rApple(BA-80,GY+8,0)+lulu(lt,t,{x:LA,eye:lt>2.2?1.15:undefined}),
+  pops:pop('Ooh!',700,165,110,GOLD,lt,2.4,-3,NAVY),cap:caption('The moon comes up.',lt,1)};});
+// 33-37: Lulu and Bunny under a cosy blanket by the apple tree
+const BED_L=520, BED_B=660;
+function bed(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return rApple(780,GY+8,0)+place(BED_B,GY,bunny({eye:asleep?.12:.7}),{s:.8,sy:br(1)})+lulu(lt,t,{x:BED_L,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+cosyBlanket((BED_L+BED_B)/2,GY+20,320,66,u,'#8FB8FF','#FFFFFF');
+}
+S.push((lt,t)=>({pl:'A',drop2At:true,inB:2,face:true,n:lerp(.7,.78,prog(lt,0,4)),moonY:MY,w:bed(lt,t,lt>3,eio(prog(lt,.4,2.2))),pops:'',cap:caption('Lulu and Bunny snuggle in.',lt,.3)}));
+// 34: close-up: the apples in the basket
+S.push((lt,t)=>({pl:'A',drop2At:true,inB:2,face:true,n:.8,moonY:MY,z:2,cx:380,cy:420,w:bed(lt,t,true),
+  top:twinkle(BKX+70,GY-120,.8,.5+.5*Math.sin(t*3)),pops:'',cap:caption('Good night, little apples.',lt,.3)}));
+// 35: wide: shh... the garden is quiet
+S.push((lt,t)=>({pl:'A',drop2At:true,inB:2,face:true,n:.84,moonY:MY,w:bed(lt,t,true)+zzz(lt,BED_L+20,GY-232,.6),pops:'',cap:caption('Shh... the garden is quiet.',lt,.3)}));
+// 36: the sleepy apple tree
+S.push((lt,t)=>({pl:'A',drop2At:true,inB:2,face:true,n:.87,moonY:MY,z:1.6,cx:300,cy:330,w:bed(lt,t,true),pops:'',cap:caption('Good night, apple tree.',lt,.3)}));
+// 37: good night
+S.push((lt,t)=>({pl:'A',drop2At:true,inB:2,face:true,n:.9,moonY:MY,z:1.2,cx:640,cy:400,w:bed(lt,t,true),pops:pop('The End',640,160,112,GOLD,lt,1,-3,NAVY),cap:caption('Good night, friends.',lt,.3)}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  let base;
+  if(r.pl==='A'){
+    base=placeA(t,n,{moonY:r.moonY,inB:r.inB,face:r.face,drop2At:r.drop2At});
+  }
+  else if(r.pl==='C')base=placeC(t,n);
+  else if(r.pl==='D')base=placeD(t,n);
+  else base=placeE(t,n,{under:r.under,tilt:r.tilt,wob:r.wob});
+  const world=base+r.w+nightTint(n)+(r.top||'');
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noFlowers:true})+bush(1170,GY+14,.6)+grassTuft(80,594,.7);
+  s+=rApple(RE+110,GY+6,20,.5)+hollowLog(LOGX+60,GY+4,1);
+  s+=twinkle(RE+150,GY-80,1.1,1)+twinkle(RE+60,GY-30,.8,1);
+  s+=lulu(0,0,{x:330,eye:1.15,wing:20});
+  s+=label(LULU+' and the',600,110,80,PINK,-2);
+  s+=label('Rolling Apple',600,212,96,RED,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

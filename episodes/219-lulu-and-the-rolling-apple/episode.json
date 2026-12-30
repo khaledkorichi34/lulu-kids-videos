@@ -1,0 +1,269 @@
+{
+ "number": 219,
+ "slug": "lulu-and-the-rolling-apple",
+ "format": "story",
+ "ages": "3-6",
+ "long": true,
+ "title": "Lulu and the Rolling Apple | Bedtime Story for Kids",
+ "description": "Plop! An apple falls from Lulu's tree, misses her basket and rolls away. Where is it going?\nLulu chases it past Bunny and over a big rock, and it rolls into a hollow log.\nWith Squirrel and Bird, the friends find a clever way to get it out, share apples and fall asleep under the moon.\nA calm bedtime story for children aged 3 to 6.",
+ "duration": 152,
+ "seed": 219,
+ "lullaby_from": 132.0,
+ "sfx": [
+  {
+   "t": 0.3,
+   "type": "pop"
+  },
+  {
+   "t": 1.1,
+   "type": "boing_low"
+  },
+  {
+   "t": 1.9,
+   "type": "boing_high"
+  },
+  {
+   "t": 4.6,
+   "type": "sparkle"
+  },
+  {
+   "t": 8.5,
+   "type": "pop"
+  },
+  {
+   "t": 13.25,
+   "type": "boing_high"
+  },
+  {
+   "t": 16.4,
+   "type": "boing_high"
+  },
+  {
+   "t": 18.1,
+   "type": "pop"
+  },
+  {
+   "t": 21.3,
+   "type": "boing_low"
+  },
+  {
+   "t": 25.2,
+   "type": "pop"
+  },
+  {
+   "t": 28.6,
+   "type": "pop"
+  },
+  {
+   "t": 32.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 38.4,
+   "type": "boing_low"
+  },
+  {
+   "t": 40.9,
+   "type": "pop"
+  },
+  {
+   "t": 41.1,
+   "type": "boing_high"
+  },
+  {
+   "t": 44.5,
+   "type": "boing_high"
+  },
+  {
+   "t": 45.0,
+   "type": "boing_high"
+  },
+  {
+   "t": 49.4,
+   "type": "buzz"
+  },
+  {
+   "t": 53.1,
+   "type": "pop"
+  },
+  {
+   "t": 61.8,
+   "type": "boing_high"
+  },
+  {
+   "t": 62.2,
+   "type": "ding"
+  },
+  {
+   "t": 64.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 68.4,
+   "type": "pop"
+  },
+  {
+   "t": 72.3,
+   "type": "pop"
+  },
+  {
+   "t": 72.9,
+   "type": "pop"
+  },
+  {
+   "t": 73.5,
+   "type": "pop"
+  },
+  {
+   "t": 74.2,
+   "type": "ding"
+  },
+  {
+   "t": 77.5,
+   "type": "sparkle"
+  },
+  {
+   "t": 77.6,
+   "type": "ding"
+  },
+  {
+   "t": 82.6,
+   "type": "pop"
+  },
+  {
+   "t": 82.7,
+   "type": "sparkle"
+  },
+  {
+   "t": 84.6,
+   "type": "boing_high"
+  },
+  {
+   "t": 85.4,
+   "type": "boing_high"
+  },
+  {
+   "t": 89.5,
+   "type": "pop"
+  },
+  {
+   "t": 89.6,
+   "type": "ding"
+  },
+  {
+   "t": 92.8,
+   "type": "sparkle"
+  },
+  {
+   "t": 97.7,
+   "type": "pop"
+  },
+  {
+   "t": 97.75,
+   "type": "ding"
+  },
+  {
+   "t": 100.5,
+   "type": "boing_high"
+  },
+  {
+   "t": 101.1,
+   "type": "boing_high"
+  },
+  {
+   "t": 104.5,
+   "type": "pop"
+  },
+  {
+   "t": 105.7,
+   "type": "pop"
+  },
+  {
+   "t": 106.6,
+   "type": "sparkle"
+  },
+  {
+   "t": 109.0,
+   "type": "sparkle"
+  },
+  {
+   "t": 109.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 112.5,
+   "type": "pop"
+  },
+  {
+   "t": 120.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 121.2,
+   "type": "sparkle"
+  },
+  {
+   "t": 126.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 130.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 136.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 149.0,
+   "type": "sparkle"
+  }
+ ],
+ "check_times": [
+  0.8,
+  1.4,
+  2.3,
+  6.3,
+  10.3,
+  13.3,
+  14.3,
+  18.3,
+  22.3,
+  24.8,
+  26.3,
+  30.3,
+  34.3,
+  38.3,
+  42.3,
+  46.3,
+  50.3,
+  54.3,
+  58.3,
+  62.3,
+  66.3,
+  69.5,
+  70.5,
+  72.4,
+  73.5,
+  74.3,
+  78.3,
+  82.3,
+  86.3,
+  90.3,
+  94.3,
+  98.3,
+  102.3,
+  106.3,
+  110.3,
+  114.3,
+  118.3,
+  122.3,
+  126.3,
+  130.3,
+  134.3,
+  138.3,
+  142.3,
+  146.3,
+  150.3
+ ]
+}
