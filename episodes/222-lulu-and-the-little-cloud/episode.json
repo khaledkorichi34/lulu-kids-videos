@@ -1,0 +1,205 @@
+{
+ "number": 222,
+ "slug": "lulu-and-the-little-cloud",
+ "format": "story",
+ "ages": "3-6",
+ "long": true,
+ "title": "Lulu and the Little Cloud | Bedtime Story for Kids",
+ "description": "Drip, drop! Why is it raining on Lulu on a sunny day?\nA tiny lost cloud called Puff needs help to find her cloud family.\nLulu, Bunny, Bird and Frog follow the wind, see a rainbow and say good night under the moon.\nA calm bedtime story for children aged 3 to 6.",
+ "duration": 152,
+ "seed": 222,
+ "lullaby_from": 132.0,
+ "sfx": [
+  {
+   "t": 0.85,
+   "type": "pop"
+  },
+  {
+   "t": 2.3,
+   "type": "pop"
+  },
+  {
+   "t": 3.5,
+   "type": "pop"
+  },
+  {
+   "t": 8.6,
+   "type": "sparkle"
+  },
+  {
+   "t": 10.0,
+   "type": "boing_high"
+  },
+  {
+   "t": 12.5,
+   "type": "pop"
+  },
+  {
+   "t": 20.4,
+   "type": "boing_high"
+  },
+  {
+   "t": 21.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 26.6,
+   "type": "pop"
+  },
+  {
+   "t": 26.9,
+   "type": "boing_high"
+  },
+  {
+   "t": 41.8,
+   "type": "ding"
+  },
+  {
+   "t": 44.5,
+   "type": "sparkle"
+  },
+  {
+   "t": 52.3,
+   "type": "boing_high"
+  },
+  {
+   "t": 55.2,
+   "type": "boing_low"
+  },
+  {
+   "t": 60.5,
+   "type": "sparkle"
+  },
+  {
+   "t": 61.6,
+   "type": "ding"
+  },
+  {
+   "t": 62.3,
+   "type": "boing_high"
+  },
+  {
+   "t": 65.0,
+   "type": "sparkle"
+  },
+  {
+   "t": 68.6,
+   "type": "sparkle"
+  },
+  {
+   "t": 72.8,
+   "type": "ding"
+  },
+  {
+   "t": 80.6,
+   "type": "pop"
+  },
+  {
+   "t": 84.8,
+   "type": "pop"
+  },
+  {
+   "t": 90.0,
+   "type": "boing_low"
+  },
+  {
+   "t": 93.05,
+   "type": "pop"
+  },
+  {
+   "t": 93.85,
+   "type": "pop"
+  },
+  {
+   "t": 94.65,
+   "type": "pop"
+  },
+  {
+   "t": 98.2,
+   "type": "ding"
+  },
+  {
+   "t": 101.2,
+   "type": "sparkle"
+  },
+  {
+   "t": 106.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 106.6,
+   "type": "boing_high"
+  },
+  {
+   "t": 108.6,
+   "type": "sparkle"
+  },
+  {
+   "t": 112.8,
+   "type": "boing_high"
+  },
+  {
+   "t": 121.8,
+   "type": "pop"
+  },
+  {
+   "t": 122.0,
+   "type": "boing_high"
+  },
+  {
+   "t": 134.4,
+   "type": "sparkle"
+  },
+  {
+   "t": 149.0,
+   "type": "sparkle"
+  }
+ ],
+ "check_times": [
+  2.5,
+  6.5,
+  10.5,
+  14.5,
+  18.5,
+  22.5,
+  26.5,
+  30.5,
+  34.5,
+  38.5,
+  42.5,
+  46.5,
+  50.5,
+  54.5,
+  58.5,
+  62.5,
+  66.5,
+  70.5,
+  74.5,
+  78.5,
+  82.5,
+  86.5,
+  90.5,
+  94.5,
+  98.5,
+  102.5,
+  106.5,
+  110.5,
+  114.5,
+  118.5,
+  122.5,
+  126.5,
+  130.5,
+  134.5,
+  138.5,
+  142.5,
+  146.5,
+  150.5,
+  0.9,
+  10.1,
+  26.7,
+  53.6,
+  82.0,
+  90.3,
+  122.1
+ ]
+}

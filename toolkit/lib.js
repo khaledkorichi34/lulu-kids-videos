@@ -3598,3 +3598,21 @@ function dandelionFlower(x,y,h=120,u=1){
   }
   return s;
 }
+
+/* ---------- episode 222: a little cloud with a face ---------- */
+// cloudKid({eye,mouth,col,asleep}): a soft fluffy cloud character (Puff and her cloud family). Origin at its middle;
+// about 200 wide and 130 tall at s=1 (top about y-76, bottom about y+54). mouth: 'smile' (default), 'o' (surprised)
+// or 'worried' (a small gentle frown). col = body colour, hex or mix() rgb (default white; mix towards pink for a sunset).
+// asleep = closed eyes. Use place(x,y,cloudKid(...),{s}) and keep it floating (a slow bob) - it is not on the ground.
+function cloudKid(o={}){
+  const e=o.eye==null?1:o.eye, c=o.col||'#FFFFFF', hx=c.startsWith('rgb')?'#'+c.match(/\d+/g).slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join(''):c, sh=mix(hx,'#A9BEDC',.45), m=o.mouth||'smile', D='#3a4a6a';
+  const eyes=o.asleep?`<path d="M-31,10 Q-22,17 -13,10 M13,10 Q22,17 31,10" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    :`<g transform="translate(-22,8) scale(1,${e})"><circle r="7.5" fill="${D}"/><circle cx="2.4" cy="-2.6" r="2.6" fill="#fff"/></g><g transform="translate(22,8) scale(1,${e})"><circle r="7.5" fill="${D}"/><circle cx="2.4" cy="-2.6" r="2.6" fill="#fff"/></g>`;
+  const mouth=o.asleep?'':m==='o'?`<ellipse cx="0" cy="28" rx="5.5" ry="6.5" fill="${D}"/>`
+    :m==='worried'?`<path d="M-9,31 Q0,25 9,31" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    :`<path d="M-11,24 Q0,34 11,24" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  return `<g><ellipse cx="0" cy="30" rx="94" ry="26" fill="${sh}"/>
+  <g fill="${c}"><ellipse cx="0" cy="22" rx="98" ry="32"/><circle cx="-50" cy="2" r="40"/><circle cx="6" cy="-22" r="54"/><circle cx="56" cy="4" r="37"/></g>
+  <circle cx="-14" cy="-44" r="14" fill="#fff" opacity=".6"/>
+  ${eyes}${mouth}<circle cx="-42" cy="24" r="9" fill="#FF9AA2" opacity=".7"/><circle cx="42" cy="24" r="9" fill="#FF9AA2" opacity=".7"/></g>`;
+}

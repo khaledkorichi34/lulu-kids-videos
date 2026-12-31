@@ -1,0 +1,349 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 222 - Lulu and the Little Cloud (long evening story, about 2.5 minutes).
+   Hook: a sunny day with no clouds, but drip! drip! rain falls on Lulu's head. "Why is it raining on me?"
+   A tiny cloud, Puff, floats down: she has lost her cloud family. Lulu promises to help; Bunny comes and gets a
+   drip too (hee hee). Try 1: look from the hill (no clouds). Try 2: Bird flies up high (the sky is too big).
+   Try 3: Puff tries to float up high (too little). Surprise: the sun shines through Puff's drops and makes a
+   rainbow (picture card: sun and rain make a rainbow). Whoosh, a feather floats by on the wind: idea!
+   Picture card: the wind moves the clouds. They follow the wind down the hill, through the meadow and past the
+   pond (Frog: over that hill! plip, plop). Big clouds peek over the hill: Puff's family. Puff floats up to them,
+   together again, thank you. Sunset: clouds look pink. Answer: the rain was Puff! The clouds float away with
+   the wind; home, the moon comes up; Lulu and Bunny sleep under a blanket; the cloud family sleeps in the sky.
+   (new cloudKid() in lib) */
+const SC=[];for(let k=0;k<=38;k++)SC.push(k*4);
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E', PINK='#FF5D8F', PURPLE='#7B5CFF', BLUE='#2979E8', GOLD='#FFE58A', ORANGE='#FF9F1C', TEAL='#19B8A6', GREEN='#3FA34D', RED='#E63946';
+const GY=520;
+
+/* ---------- helpers ---------- */
+function cam(inner,z=1,cx=640,cy=360){
+  if(z<=1)return inner;
+  cx=clamp(cx,640/z,1280-640/z); cy=clamp(cy,360/z,720-360/z);
+  return `<g transform="translate(${(640-cx*z).toFixed(1)},${(360-cy*z).toFixed(1)}) scale(${z.toFixed(3)})">${inner}</g>`;
+}
+const every=(a,b,st)=>{const r=[];for(let x=a;x<b;x+=st)r.push(x);return r;};
+const shade=(x,w,y=522)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.18}" fill="#2F6B2A" opacity=".22"/>`;
+function lulu(lt,t,o){
+  const s=o.s||1, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  const w=o.wave?20+20*Math.sin(lt*9):(o.wing!=null?o.wing:-25+6*Math.sin(lt*3));
+  return shade(o.x,58*s,y+2)+place(o.x,y+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,asleep:o.asleep}),{s,flip:o.flip,sx:j.sx*(o.sx||1),sy:j.sy*(o.sy||1),rot:o.rot||0});
+}
+const BS=.85;
+function bun(lt,t,o){
+  const s=o.s||BS, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||18);
+  return shade(o.x,46*s/BS,y+2)+place(o.x,y+j.y,bunny({eye:o.eye!=null?o.eye:blink(t,.6),ear:o.ear||0}),{s,flip:o.flip,sx:j.sx,sy:j.sy*(o.sy||1)});
+}
+function brd(lt,t,o){
+  const s=o.s||.45, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.4,o.h||16);
+  const wing=o.fly?-30+34*Math.sin(lt*22):(o.wing||0);
+  const sh=(o.noShade||o.fly)?'':shade(o.x,30,y+2);
+  return sh+place(o.x,y+j.y,bird({eye:o.eye!=null?o.eye:blink(t,1.4),wing}),{s,flip:o.flip,sx:j.sx,sy:j.sy,rot:o.rot||0});
+}
+function frg(lt,t,o){
+  const s=o.s||.7, y=o.y!=null?o.y:GY, j=jumps(lt,o.hops||[],o.d||.6,o.h||40);
+  return place(o.x,y+j.y,frog({eye:o.eye!=null?o.eye:blink(t,1.1)}),{s,flip:o.flip,sx:j.sx,sy:j.sy});
+}
+// Puff, the little cloud: centre (x,y), gentle bob
+const PS=.7;
+function puff(lt,t,o){
+  const s=o.s||PS, bob=o.still?0:7*Math.sin(t*2.1+(o.ph||0)), y=o.y+bob;
+  return place(o.x,y,cloudKid({eye:o.eye!=null?o.eye:blink(t,.3),mouth:o.mouth,col:o.col,asleep:o.asleep}),{s,sx:o.sx||1,sy:o.sy||1});
+}
+const puffBob=(t,ph=0)=>7*Math.sin(t*2.1+ph);
+// drops falling from (x,y0) to y1, one every `every` seconds starting at t0 (each takes `dur`)
+function drops(lt,x,y0,y1,t0=0,gap=.8,dur=.6,spread=24){
+  let s='';for(let k=0;k<12;k++){const q=(lt-t0-k*gap)/dur;if(q>0&&q<1){const dx=[0,-1,1,.4,-.6][k%5]*spread;
+    s+=raindrop(x+dx,lerp(y0,y1,q*q),.9,1-q*.25);}}return s;
+}
+// one drop from (x0,y0) to (x1,y1) during [a,b], then a tiny splash
+function oneDrop(lt,a,b,x0,y0,x1,y1){
+  if(lt<a)return '';
+  if(lt<b){const q=prog(lt,a,b);return raindrop(lerp(x0,x1,q),lerp(y0,y1,q*q),1.1);}
+  const q=prog(lt,b,b+.4);if(q>=1)return '';
+  let s='';for(let k=0;k<4;k++){const a2=(-160+k*46)*Math.PI/180;s+=`<circle cx="${(x1+Math.cos(a2)*26*q).toFixed(1)}" cy="${(y1+Math.sin(a2)*20*q).toFixed(1)}" r="${(5*(1-q)+1).toFixed(1)}" fill="#5BB8F5"/>`;}
+  return s;
+}
+const hearts=(lt,t0,x,y)=>{let s='';for(let k=0;k<4;k++){const q=lt-t0-k*.5;if(q>0&&q<2.4){const u=q/2.4;
+  s+=heart(x+k*40+10*Math.sin(q*4+k),y-90*u,1,[PINK,ORANGE,PURPLE][k%3],Math.sin(Math.PI*u));}}return s;};
+const zzz=(lt,x,y,t0=1)=>{let s='';for(let k=0;k<3;k++){let q=lt-t0-k*.9;if(q>0){q%=2.7;
+  s+=`<text x="${(x+q*24+8*Math.sin(q*3)).toFixed(1)}" y="${(y-q*30).toFixed(1)}" font-size="${(28+q*11).toFixed(1)}" fill="#fff" opacity="${(Math.sin(Math.PI*q/2.7)*.95).toFixed(2)}">z</text>`;}}return s;};
+const twinkle=(x,y,s,o,c='#FFD23F')=>o>0?`<path transform="translate(${x},${y}) scale(${s})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16Z" fill="${c}" opacity="${o.toFixed(2)}"/>`:'';
+function qmarks(lt,x,y){let s='';for(let k=0;k<3;k++){const q=lt-.5-k*.6;if(q>0){const u=(q%2.4)/2.4;
+  s+=`<text x="${x+k*46}" y="${(y-60*u).toFixed(1)}" font-size="${44+k*6}" fill="${PURPLE}" stroke="#fff" stroke-width="7" paint-order="stroke" opacity="${Math.sin(Math.PI*u).toFixed(2)}">?</text>`;}}return s;}
+function burst(lt,t0,x,y,r=40,sc=1){
+  const q=lt-t0; if(q<0||q>1.6)return '';
+  const u=q/1.6; let s='';
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.3, d=(r+60*eout(u))*sc; s+=twinkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,(1-.5*u)*sc,1-u);}
+  return s;
+}
+const PINKC=u=>mix('#FFFFFF','#FFA6C2',u);
+
+/* ---------- place A: Lulu's garden ---------- */
+const LA=560, BA=800, MOONX=1060, MY=170;
+function placeA(t,n,o={}){
+  const behind=(o.moonY!=null?moon(MOONX,o.moonY):'')+(o.behind||'');
+  let s=bg(t,n,behind,{noFlowers:true,noClouds:true,noSun:n>=.45,noMoon:true});
+  s+=tree(170,GY,.95,!!o.face)+bush(1150,GY+14,.6)+grassTuft(900,600,.6)+grassTuft(380,596,.7)+flower(1240,612,90,'#FF7FB0',t,0,.5)+flower(40,612,90,'#FFD23F',t,2,.45,'#FF8C1A');
+  return s;
+}
+/* ---------- place B: the big hill ---------- */
+const HX0=60, HX1=1220, HB=600, HC=160;
+const hillY=x=>{const u=clamp((x-HX0)/(HX1-HX0));return (1-u)*(1-u)*HB+2*u*(1-u)*HC+u*u*HB;};
+function placeB(t,n,o={}){
+  let s=bg(t,n,o.behind||'',{noFlowers:true,noClouds:true});
+  s+=`<path d="M-20,720 L-20,${HB} L${HX0},${HB} Q640,${HC} ${HX1},${HB} L1300,${HB} L1300,720 Z" fill="${mix('#7CCB55','#2F5A4C',n)}"/>`;
+  s+=`<path d="M-20,720 L-20,${HB+30} Q640,${HC+150} 1300,${HB+30} L1300,720 Z" fill="${mix('#6CC24A','#2F5A4C',n)}" opacity=".55"/>`;
+  s+=grassTuft(250,hillY(250)+30,.6)+grassTuft(1000,hillY(1000)+34,.6)+flower(400,hillY(400)+60,80,'#FF7FB0',t,1,.4)+flower(900,hillY(900)+60,80,'#B58CFF',t,3,.4);
+  return s;
+}
+/* ---------- place C: the meadow (windy) ---------- */
+function placeC(t,n,o={}){
+  let s=bg(t,n,'',{noClouds:true,noSun:n>=.45,noMoon:true});
+  s+=bush(1130,GY+14,.6)+grassTuft(90,592,.7)+grassTuft(560,600,.6)+grassTuft(980,596,.7);
+  if(o.wind)s+=windBlow(t,[230,575],.22,.7);
+  return s;
+}
+/* ---------- place P: the pond ---------- */
+const PDX=760, PDY=580, PADX=860;
+function placeP(t,n,o={}){
+  let s=bg(t,n,'',{noClouds:true,noFlowers:true});
+  s+=tree(1150,GY,.75)+grassTuft(60,596,.7)+grassTuft(420,600,.5);
+  s+=pond(PDX,PDY,330)+(o.rings||'')+lilyPad(PADX,PDY-4);
+  return s;
+}
+/* ---------- place L: where the cloud family rests (by the far hill) ---------- */
+const MAMA=[790,295,1.2], PAPA=[1080,285,1.3], HOME=[935,300];
+function family(t,o={}){
+  const rise=o.rise!=null?o.rise:1, dx=o.dx||0, col=o.col, m=o.mouth;
+  const yo=lerp(95,0,rise);
+  return place(MAMA[0]+dx,MAMA[1]+yo+6*Math.sin(t*1.7),cloudKid({eye:o.asleep?1:blink(t,.2),mouth:m,col,asleep:o.asleep}),{s:MAMA[2]})+
+    place(PAPA[0]+dx,PAPA[1]+yo+6*Math.sin(t*1.7+1.3),cloudKid({eye:o.asleep?1:blink(t,1.1),mouth:m,col,asleep:o.asleep}),{s:PAPA[2],flip:true});
+}
+function placeL(t,n,o={}){
+  let behind=o.glow?`<rect width="1280" height="460" fill="#FF9E6B" opacity="${o.glow.toFixed(2)}"/>`:'';
+  behind+=o.back||'';
+  let s=bg(t,n,behind,{noClouds:true,noSun:true,noFlowers:true,noMoon:true});
+  s+=bush(140,GY+14,.55)+grassTuft(520,600,.6)+grassTuft(1180,596,.7);
+  return s;
+}
+/* ---------- picture cards ---------- */
+const CARD=`<rect x="80" y="40" width="1120" height="520" rx="40" fill="#FFF8E7"/><rect x="80" y="40" width="1120" height="520" rx="40" fill="none" stroke="#FFD1DF" stroke-width="10"/>`;
+function rainbowCard(t,lt){
+  let s=CARD+sun(t,280,200);
+  s+=rainbow(860,525,250,eout(prog(lt,1,2.6)),1);
+  s+=drops(lt,860,215,500,0,.22,.9,70);
+  s+=drops(lt,860,215,500,.11,.22,.9,110);
+  s+=place(860,170,cloudKid({eye:blink(t,.3)}),{s:.7});
+  return s;
+}
+function arrowR(x,y,o){return `<g transform="translate(${x},${y})" opacity="${o.toFixed(2)}"><path d="M-90,0 L70,0" stroke="${ORANGE}" stroke-width="14" stroke-linecap="round"/><path d="M52,-26 L86,0 L52,26" stroke="${ORANGE}" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;}
+function windCard(t,lt){
+  const u=(lt%3.2)/3.2, x=lerp(300,980,eio(clamp(u*1.15)));
+  let s=CARD+`<rect x="110" y="70" width="1060" height="460" rx="30" fill="#BFE6FF"/>`+windBlow(t,[170,290,400],.35,.9,120,1160);
+  s+=place(x,300,cloudKid({eye:blink(t,.3)}),{s:.8});
+  s+=arrowR(640,480,prog(lt,.4,.8));
+  return s;
+}
+
+/* ---------- scenes ---------- */
+const S=[];
+const HEAD=GY-158;                     // top of Lulu's head (s=1)
+// 0: hook: a sunny day, no clouds... drip! rain on Lulu's head
+S.push((lt,t)=>{
+  const d=oneDrop(lt,.25,.85,LA+6,-30,LA+6,HEAD)+oneDrop(lt,1.7,2.3,LA+2,-30,LA+2,HEAD)+oneDrop(lt,2.9,3.5,LA+10,-30,LA+10,HEAD);
+  const shake=(lt>.85&&lt<1.4)||(lt>2.3&&lt<2.8)?6*Math.sin(lt*40):0;
+  return {pl:'A',w:lulu(lt,t,{x:LA,eye:lt>.85?1.2:undefined,rot:shake,hops:[1],h:16})+d,
+    pops:pop('Drip!',880,165,104,BLUE,lt,.85,-3),cap:caption('Why is it raining on me?',lt,1.4)};});
+// 1: title
+S.push((lt,t)=>({pl:'A',w:lulu(lt,t,{x:LA,flip:lt>1.4&&lt<2.6,eye:1.15}),
+  pops:pop(LULU+' and the',740,96,74,PINK,lt,.2,-2)+pop('Little Cloud',740,190,90,BLUE,lt,.6,-2),cap:caption('Drip, drop, drip!',lt,1.2)}));
+// 2: Lulu looks up: a tiny cloud floats down
+const PA=[690,262];
+S.push((lt,t)=>{const u=eout(prog(lt,.2,2));
+  return {pl:'A',w:lulu(lt,t,{x:LA,eye:lt>1.6?1.25:1.1,hops:[2],h:18})+puff(lt,t,{x:PA[0],y:lerp(-90,PA[1],u),mouth:lt>2?'smile':'o'}),
+    pops:pop('Oh!',360,165,110,ORANGE,lt,1.9,-3),cap:caption('A tiny cloud!',lt,2)};});
+// 3: close-up: hello! I am Puff
+S.push((lt,t)=>({pl:'A',z:1.5,cx:620,cy:300,w:lulu(lt,t,{x:LA,eye:1.1})+puff(lt,t,{x:PA[0],y:PA[1],mouth:lt<.8?'o':'smile',sy:1+.04*Math.sin(lt*8)}),
+  pops:pop('Hello!',420,165,104,TEAL,lt,.5,-3),cap:caption('Hello! I am Puff.',lt,.8)}));
+// 4: Puff is worried: she lost her cloud family (little drips fall)
+S.push((lt,t)=>({pl:'A',w:lulu(lt,t,{x:LA,eye:.85})+drops(lt,PA[0],PA[1]+30,GY-4,.6,.9,.7,22)+puff(lt,t,{x:PA[0],y:PA[1],mouth:'worried',eye:.85}),
+  pops:'',cap:caption('I lost my cloud family.',lt,.3)}));
+// 5: Lulu: we will help you, Puff!
+S.push((lt,t)=>({pl:'A',w:hearts(lt,1.4,360,GY-200)+lulu(lt,t,{x:LA,wave:lt>.6&&lt<2.8,hops:[.4],h:16})+puff(lt,t,{x:PA[0],y:PA[1],mouth:lt>1.4?'smile':'worried'}),
+  pops:pop("Don't worry!",640,165,96,PINK,lt,.4,-3),cap:caption('We will help you, Puff!',lt,1)}));
+// 6: Bunny hops in... drip! right on Bunny (hee hee)
+S.push((lt,t)=>{const u=eout(prog(lt,0,1.4)), bx=lerp(1400,BA,u), px=lerp(PA[0],BA,eio(prog(lt,1.3,2.1)));
+  const bt=GY-128;
+  return {pl:'A',w:lulu(lt,t,{x:LA})+bun(lt,t,{x:bx,flip:true,hops:every(0,1.4,.45).concat([2.9]),h:16,eye:lt>2.6?1.2:undefined,ear:lt>2.6&&lt<3.4?10:0})+
+    oneDrop(lt,2.15,2.6,BA,PA[1]+30,BA,bt)+puff(lt,t,{x:px,y:PA[1],mouth:lt>2.6?'o':'smile'}),
+    pops:pop('Hee hee!',380,165,104,ORANGE,lt,2.7,-3),cap:caption('Drip! Right on Bunny!',lt,2.6)};});
+// 7: where are the big clouds? (the sky is empty)
+S.push((lt,t)=>({pl:'A',w:lulu(lt,t,{x:LA,eye:1.1,flip:lt>2})+bun(lt,t,{x:BA,flip:true,eye:1.1})+puff(lt,t,{x:680,y:250,mouth:'worried'}),
+  top:qmarks(lt,330,300),pops:'',cap:caption('Where are the big clouds?',lt,.3)}));
+// 8: B: up the hill to look
+const LB=520, BB=360;
+S.push((lt,t)=>{const u=eio(prog(lt,0,3.4)), lx=lerp(60,LB,u), bx=lerp(-200,BB,u), px=lerp(240,880,u);
+  return {pl:'B',w:bun(lt,t,{x:bx,y:hillY(bx)+4,s:.75,hops:every(0,3.4,.5),h:14})+lulu(lt,t,{x:lx,y:hillY(lx)+4,s:.85,hops:every(.2,3.4,.45),h:12})+puff(lt,t,{x:px,y:300}),
+    pops:pop('Up the hill!',640,140,90,GREEN,lt,.5,-3),cap:caption("Let's look from the hill!",lt,1.2)};});
+// 9: try 1: on top of the hill, no big clouds anywhere
+S.push((lt,t)=>({pl:'B',w:bun(lt,t,{x:BB,y:hillY(BB)+4,s:.75,flip:lt>1&&lt<2.6,eye:lt>2.8?.8:undefined})+lulu(lt,t,{x:LB,y:hillY(LB)+4,s:.85,flip:lt<1.6,eye:lt>2.8?.8:undefined})+puff(lt,t,{x:900,y:300,mouth:'worried'}),
+  top:lt>2.2?qmarks(lt-1.8,330,330):'',pops:'',cap:caption('No big clouds here.',lt,1)}));
+// 10: try 2: Bird flies in: I can fly up high!
+const BDX=700;
+S.push((lt,t)=>{const u=prog(lt,0,1.8), by=hillY(BDX)+2;
+  return {pl:'B',w:bun(lt,t,{x:BB,y:hillY(BB)+4,s:.75})+lulu(lt,t,{x:LB,y:hillY(LB)+4,s:.85,eye:lt>1.6?1.15:undefined,flip:lt>1.2})+puff(lt,t,{x:900,y:300})+
+    brd(lt,t,{x:lerp(-80,BDX,eout(u)),y:lerp(260,by,eio(u)),fly:u<1,flip:false,hops:[2.4,2.8],h:12}),
+    pops:pop('Tweet!',300,165,100,BLUE,lt,1.8,-3),cap:caption('I can fly up high!',lt,2)};});
+// 11: up, up, up! (Bird flies high into the sky)
+S.push((lt,t)=>{const u=eio(prog(lt,.2,3.4)), by=hillY(BDX)+2;
+  return {pl:'B',w:bun(lt,t,{x:BB,y:hillY(BB)+4,s:.75,eye:1.15})+lulu(lt,t,{x:LB,y:hillY(LB)+4,s:.85,eye:1.15})+puff(lt,t,{x:900,y:300,mouth:'o'})+
+    brd(lt,t,{x:lerp(BDX,880,u)+30*Math.sin(u*9),y:lerp(by,70,u),fly:true,s:lerp(.45,.3,u),flip:false}),
+    pops:'',cap:caption('Up, up, up!',lt,.4)};});
+// 12: Bird comes back: the sky is too big to see
+S.push((lt,t)=>{const u=eio(prog(lt,0,1.6)), by=hillY(BDX)+2;
+  return {pl:'B',w:bun(lt,t,{x:BB,y:hillY(BB)+4,s:.75})+lulu(lt,t,{x:LB,y:hillY(LB)+4,s:.85,flip:true})+puff(lt,t,{x:900,y:300,mouth:'worried'})+
+    brd(lt,t,{x:lerp(500,BDX-10,u),y:lerp(60,by,u),fly:u<1,flip:true,eye:lt>1.8?.7:undefined}),
+    top:lt>2?qmarks(lt-1.7,560,250):'',pops:'',cap:caption('The sky is too big!',lt,1.5)};});
+// 13: try 3: Puff tries to float up high... and sinks back down
+S.push((lt,t)=>{const a=eout(prog(lt,.3,1.6)), b=eio(prog(lt,2,3.2)), py=300-190*a+190*b;
+  const sq=lt>3.2&&lt<3.7?1-.12*Math.sin(Math.PI*prog(lt,3.2,3.7)):1;
+  return {pl:'B',w:bun(lt,t,{x:BB,y:hillY(BB)+4,s:.75,eye:1.1})+lulu(lt,t,{x:LB,y:hillY(LB)+4,s:.85,eye:1.1})+brd(lt,t,{x:BDX-10,y:hillY(BDX)+2,flip:true})+
+    puff(lt,t,{x:900,y:py,still:true,mouth:lt>2?'worried':'o',sy:sq,sx:2-sq}),
+    pops:'',cap:caption('Puff is too little.',lt,2.1)};});
+// 14: close-up: drip, drip... don't be sad, Puff
+S.push((lt,t)=>({pl:'B',z:1.4,cx:700,cy:330,w:bun(lt,t,{x:BB,y:hillY(BB)+4,s:.75,eye:.85})+lulu(lt,t,{x:LB,y:hillY(LB)+4,s:.85,eye:.85,wing:lt>1.2&&lt<3?30:undefined})+drops(lt,880,330,hillY(880)+4,.2,.7,.7,24)+puff(lt,t,{x:880,y:300,mouth:'worried',eye:.85}),
+  pops:'',cap:caption("Don't be sad, Puff.",lt,.3)}));
+// 15: surprise! the sun shines through Puff's drops: a rainbow!
+S.push((lt,t)=>{const u=eout(prog(lt,.4,2.2));
+  return {pl:'B',behind:rainbow(890,470,310,u,.95),w:bun(lt,t,{x:BB,y:hillY(BB)+4,s:.75,hops:[2.4],h:16,eye:lt>1?1.2:undefined})+lulu(lt,t,{x:LB,y:hillY(LB)+4,s:.85,hops:[2.3],h:14,eye:lt>1?1.2:undefined})+brd(lt,t,{x:BDX-10,y:hillY(BDX)+2,flip:true,hops:[2.5],h:12})+
+    drops(lt,890,330,hillY(890)+4,0,.5,.7,30)+puff(lt,t,{x:890,y:300,mouth:lt>1.2?'smile':'o'}),
+    pops:pop('Wow!',320,165,110,GOLD,lt,1.6,-3,NAVY),cap:caption('Puff makes a rainbow!',lt,1.8)};});
+// 16: picture card: sun and rain make a rainbow
+S.push((lt,t)=>({pl:'B',behind:rainbow(890,470,310,1,.95),w:'',top:rainbowCard(t,lt),pops:'',cap:caption('Sun and rain make a rainbow!',lt,.3)}));
+// 17: whoosh! a feather floats by on the wind
+S.push((lt,t)=>{const u=prog(lt,.2,3.6), fx=lerp(-80,1360,u), fy=188+12*Math.sin(u*7);
+  return {pl:'B',behind:rainbow(890,470,310,1,.95*(1-prog(lt,0,1))),w:bun(lt,t,{x:BB,y:hillY(BB)+4,s:.75,ear:8*Math.sin(lt*7)})+lulu(lt,t,{x:LB,y:hillY(LB)+4,s:.85,eye:1.15,flip:fx<LB})+brd(lt,t,{x:BDX-10,y:hillY(BDX)+2,flip:fx<BDX})+puff(lt,t,{x:900,y:300,mouth:'o',sx:1+.06*Math.sin(lt*6)})+
+    windBlow(t,[200,470],.28,.8)+feather(fx,fy,.8,20*Math.sin(u*9),'#FFD6E2'),
+    pops:pop('Whoosh!',640,140,100,TEAL,lt,.6,-3),cap:caption('Here comes the wind!',lt,1.2)};});
+// 18: close-up: Lulu has an idea
+S.push((lt,t)=>({pl:'B',z:1.6,cx:620,cy:300,w:bun(lt,t,{x:BB,y:hillY(BB)+4,s:.75})+lulu(lt,t,{x:LB,y:hillY(LB)+4,s:.85,eye:1.2,hops:[.8],h:16,wing:lt>1?40:undefined})+puff(lt,t,{x:900,y:300}),
+  top:burst(lt,.8,LB,hillY(LB)-190,30,.6),pops:pop('Idea!',400,165,110,ORANGE,lt,.8,-3),cap:caption('Clouds go with the wind!',lt,1.2)}));
+// 19: picture card: the wind moves the clouds
+S.push((lt,t)=>({pl:'B',w:'',top:windCard(t,lt),pops:'',cap:caption('The wind moves the clouds.',lt,.3)}));
+// 20: let's follow the wind! (down the hill to the right)
+S.push((lt,t)=>{const u=prog(lt,.3,4), lx=lerp(LB,1400,u), bx=lerp(BB,1250,u), bdx=lerp(BDX-10,1500,u), px=lerp(900,1600,u);
+  return {pl:'B',w:windBlow(t,[200],.25,.6)+bun(lt,t,{x:bx,y:hillY(bx)+4,s:.75,hops:every(.3,4,.5),h:14})+lulu(lt,t,{x:lx,y:hillY(lx)+4,s:.85,hops:every(.4,4,.45),h:12})+
+    brd(lt,t,{x:bdx,y:hillY(bdx)-230,fly:true,flip:false})+puff(lt,t,{x:px,y:290}),
+    pops:pop('Hop, hop!',420,165,100,GREEN,lt,.6,-3),cap:caption("Let's follow the wind!",lt,.3)};});
+// 21: C: through the meadow, the wind blows them along
+S.push((lt,t)=>{const u=prog(lt,0,4);
+  return {pl:'C',wind:true,w:bun(lt,t,{x:lerp(-260,1250,u),hops:every(0,4,.5),h:16})+lulu(lt,t,{x:lerp(-120,1400,u),hops:every(.1,4,.45),h:14})+
+    brd(lt,t,{x:lerp(-40,1480,u),y:270+14*Math.sin(lt*3),fly:true,flip:false})+puff(lt,t,{x:lerp(260,1740,u),y:290}),
+    pops:pop('Whoosh!',640,140,100,TEAL,lt,.8,-3),cap:caption('Follow the wind!',lt,.3)};});
+// 22: P: Frog on the lily pad: over that hill!
+const LP=330, BP=170, PP=[520,265];
+S.push((lt,t)=>{const u=eout(prog(lt,0,1.8));
+  return {pl:'P',w:bun(lt,t,{x:lerp(-200,BP,u),hops:every(0,1.8,.5),h:14})+lulu(lt,t,{x:lerp(-80,LP,u),hops:every(0,1.8,.45),h:12})+puff(lt,t,{x:lerp(-120,PP[0],u),y:PP[1]})+
+    frg(lt,t,{x:PADX,y:PDY-8,flip:true,hops:[2],h:46,eye:lt>1.6?1.15:undefined}),
+    pops:pop('Ribbit!',700,165,100,GREEN,lt,2.1,-3),cap:caption('Frog says: over that hill!',lt,2.4)};});
+// 23: plip, plop! Puff drips into the pond (rings)
+const RX=[640,720,600];
+function rings(lt){let s='';RX.forEach((x,k)=>{const q=(lt-1.05-k*.8)/1.6;if(q>0&&q<1)
+  s+=`<ellipse cx="${x}" cy="${PDY}" rx="${(10+70*q).toFixed(1)}" ry="${(3+12*q).toFixed(1)}" fill="none" stroke="#fff" stroke-width="4" opacity="${(1-q).toFixed(2)}"/>`;});return s;}
+S.push((lt,t)=>{const px=lerp(PP[0],660,eio(prog(lt,0,1)));
+  let d='';RX.forEach((x,k)=>{d+=oneDrop(lt,.45+k*.8,1.05+k*.8,x,PP[1]+30,x,PDY);});
+  return {pl:'P',rings:rings(lt),w:bun(lt,t,{x:BP,hops:[1.6],h:14})+lulu(lt,t,{x:LP,eye:1.1,hops:[2.4],h:12})+frg(lt,t,{x:PADX,y:PDY-8,flip:true,eye:1.15})+d+puff(lt,t,{x:px,y:PP[1],mouth:lt>1.2?'smile':'o'}),
+    pops:pop('Plip! Plop!',640,140,96,BLUE,lt,1.1,-3),cap:caption('Puff drips into the pond.',lt,1.3)};});
+// 24: L: look! big clouds peek over the hill
+const LL=330, BL=160, PL=[520,270];
+S.push((lt,t)=>{const u=eout(prog(lt,0,1.8)), r=eout(prog(lt,1.6,3.2))*.35;
+  return {pl:'L',back:family(t,{rise:r,mouth:'smile'}),w:bun(lt,t,{x:lerp(-200,BL,u),hops:every(0,1.8,.5),h:14})+lulu(lt,t,{x:lerp(-80,LL,u),hops:every(0,1.8,.45),h:12,eye:lt>2?1.2:undefined})+puff(lt,t,{x:lerp(-120,PL[0],u),y:PL[1],mouth:lt>2?'o':'smile'}),
+    pops:pop('Look!',330,165,110,ORANGE,lt,2.2,-3),cap:caption('Big clouds by the hill!',lt,2.4)};});
+// 25: close-up: the cloud family rises up: Puff! there you are!
+S.push((lt,t)=>{const r=.35+.65*eout(prog(lt,.2,2));
+  return {pl:'L',z:1.35,cx:860,cy:330,back:family(t,{rise:r,mouth:lt<1.4?'o':'smile'}),w:lulu(lt,t,{x:LL,eye:1.15})+puff(lt,t,{x:PL[0],y:PL[1],mouth:'o',sy:1+.05*Math.sin(lt*9)}),
+    pops:'',cap:caption('Puff! There you are!',lt,1.2)};});
+// 26: Puff floats up, up to her family
+S.push((lt,t)=>{const u=eio(prog(lt,.2,2.4)), px=lerp(PL[0],HOME[0],u), py=lerp(PL[1],HOME[1],u)-Math.sin(Math.PI*u)*70;
+  return {pl:'L',back:family(t,{mouth:'smile'})+puff(lt,t,{x:px,y:py,ph:0}),w:bun(lt,t,{x:BL,eye:1.15,hops:[2.7],h:16})+lulu(lt,t,{x:LL,eye:1.15,hops:[2.6],h:16}),
+    top:burst(lt,2.4,HOME[0],HOME[1]-20,50,.8),pops:pop('Hooray!',330,165,110,GOLD,lt,2.4,-3,NAVY),cap:caption('Up, up to her family!',lt,.6)};});
+// 27: together again (hearts)
+S.push((lt,t)=>({pl:'L',z:1.3,cx:930,cy:320,back:hearts(lt,.6,850,250)+family(t,{mouth:'smile'})+puff(lt,t,{x:HOME[0],y:HOME[1],sy:1+.04*Math.sin(lt*6)}),w:lulu(lt,t,{x:LL}),
+  pops:'',cap:caption('Together again!',lt,.4)}));
+// 28: thank you, friends! (Bird flies by)
+S.push((lt,t)=>{const v=prog(lt,0,3.6);
+  return {pl:'L',back:family(t,{mouth:'smile'})+puff(lt,t,{x:HOME[0],y:HOME[1]}),w:bun(lt,t,{x:BL,hops:[.8,1.4],h:14})+lulu(lt,t,{x:LL,wave:lt>.4&&lt<3.4})+
+    brd(lt,t,{x:lerp(-60,640,eout(v)),y:lerp(150,GY,eio(v)),fly:v<1,flip:false,hops:[3.7],h:10}),
+    pops:'',cap:caption('Thank you, Lulu and Bunny!',lt,.3)};});
+// 29: sunset: the clouds look pink
+S.push((lt,t)=>{const u=prog(lt,0,3.6), n=lerp(.18,.34,u), c=PINKC(eio(prog(lt,.4,2.8)));
+  return {pl:'L',n,glow:.12+.18*u,back:family(t,{mouth:'smile',col:c})+puff(lt,t,{x:HOME[0],y:HOME[1],col:c}),w:bun(lt,t,{x:BL})+lulu(lt,t,{x:LL,eye:1.1})+brd(lt,t,{x:640,flip:true}),
+    pops:'',cap:caption('At sunset, clouds look pink.',lt,.6)};});
+// 30: the answer: Puff drips on Lulu once more, so the rain was Puff!
+S.push((lt,t)=>{const c=PINKC(1), a=eio(prog(lt,.1,1.2)), b=eio(prog(lt,2.6,3.8)), px=lerp(HOME[0],LL+10,a-b), py=lerp(HOME[1],250,a-b);
+  return {pl:'L',n:.36,glow:.3,z:1.3,cx:500,cy:340,back:family(t,{mouth:'smile',col:c}),w:bun(lt,t,{x:BL})+lulu(lt,t,{x:LL,eye:lt>1.9?1.2:undefined,hops:[2],h:14})+brd(lt,t,{x:640,flip:true})+
+    oneDrop(lt,1.3,1.8,LL+10,290,LL+10,GY-158)+puff(lt,t,{x:px,y:py,col:c,mouth:lt>1.8&&lt<2.6?'o':'smile'}),
+    pops:pop('Hee hee!',640,140,100,PINK,lt,1.9,-3),cap:caption('So the rain was Puff!',lt,2)};});
+// 31: bye-bye, Puff! (the clouds float away with the wind)
+S.push((lt,t)=>{const u=eio(prog(lt,.6,4)), c=PINKC(1), dx=u*560;
+  return {pl:'L',n:lerp(.4,.5,prog(lt,0,4)),glow:.28,back:family(t,{mouth:'smile',col:c,dx})+puff(lt,t,{x:HOME[0]+dx,y:HOME[1],col:c}),
+    w:windBlow(t,[230,330],.2,.45)+bun(lt,t,{x:BL})+lulu(lt,t,{x:LL,wave:lt>.4&&lt<3.6})+brd(lt,t,{x:640,flip:false,hops:[1,1.6],h:10}),
+    pops:'',cap:caption('Bye-bye, Puff!',lt,.4)};});
+// 32: C at dusk: time to go home (everyone walks left)
+S.push((lt,t)=>{const u=prog(lt,0,4);
+  return {pl:'C',n:lerp(.5,.58,u),w:lulu(lt,t,{x:lerp(1350,-150,u),flip:true,hops:every(0,4,.45),h:12})+bun(lt,t,{x:lerp(1520,30,u),flip:true,hops:every(.2,4,.5),h:16})+
+    brd(lt,t,{x:lerp(1460,-40,u),y:230+16*Math.sin(lt*3),fly:true,flip:true}),
+    pops:'',cap:caption('Time to go home.',lt,.3)};});
+// 33: A: the moon comes up
+S.push((lt,t)=>{const u=eout(prog(lt,.2,3.4));
+  return {pl:'A',n:lerp(.6,.68,prog(lt,0,4)),moonY:lerp(500,MY,u),w:bun(lt,t,{x:BA,flip:true,eye:lt>2.4?1.15:undefined})+lulu(lt,t,{x:LA,eye:lt>2.2?1.15:undefined}),
+    pops:pop('Ooh!',360,165,110,GOLD,lt,2.4,-3,NAVY),cap:caption('The moon comes up.',lt,1)};});
+// 34-37: Lulu and Bunny under a cosy blanket; the cloud family sleeps in the sky
+const BED_L=560, BED_B=700;
+function bed(lt,t,asleep,u=1){
+  const br=k=>1+.025*Math.sin(lt*2.2+k);
+  return place(BED_B,GY,bunny({eye:asleep?.12:.7}),{s:.8,sy:br(1)})+lulu(lt,t,{x:BED_L,asleep,eye:asleep?undefined:.7,sy:asleep?br(0):1,wing:-25})+cosyBlanket((BED_L+BED_B)/2,GY+20,320,66,u,'#8FB8FF','#FFFFFF');
+}
+// the sleeping cloud family far away in the night sky (behind the hills)
+const skyFam=(t,o=1,dx=0)=>`<g opacity="${o}" transform="translate(${dx},0)">`+place(640,250+4*Math.sin(t*1.2),cloudKid({asleep:true,col:'#E3E6FF'}),{s:.55})+place(790,240+4*Math.sin(t*1.2+1),cloudKid({asleep:true,col:'#E3E6FF'}),{s:.6,flip:true})+place(716,262+4*Math.sin(t*1.2+2),cloudKid({asleep:true,col:'#E3E6FF'}),{s:.3})+`</g>`;
+S.push((lt,t)=>({pl:'A',face:true,n:lerp(.7,.78,prog(lt,0,4)),moonY:MY,w:bed(lt,t,lt>3,eio(prog(lt,.4,2.2))),pops:'',cap:caption('Lulu and Bunny snuggle in.',lt,.3)}));
+// 35: up in the sky: the cloud family is asleep too
+S.push((lt,t)=>({pl:'A',face:true,n:.8,moonY:MY,behind:skyFam(t,prog(lt,0,1.2)),z:1.6,cx:800,cy:280,w:bed(lt,t,true),pops:'',cap:caption('Good night, little Puff.',lt,.3)}));
+// 36: wide: shh... the garden is quiet
+S.push((lt,t)=>({pl:'A',face:true,n:.84,moonY:MY,behind:skyFam(t,1,120),w:bed(lt,t,true)+zzz(lt,BED_L+20,GY-232,.6),pops:'',cap:caption('Shh... the garden is quiet.',lt,.3)}));
+// 37: good night
+S.push((lt,t)=>({pl:'A',face:true,n:.88,moonY:MY,behind:skyFam(t),z:1.2,cx:640,cy:330,w:bed(lt,t,true),pops:pop('The End',640,150,112,GOLD,lt,1,-3,NAVY),cap:caption('Good night, friends.',lt,.3)}));
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  const r=S[i](lt,t);
+  const n=r.n||0;
+  let base;
+  if(r.pl==='A')base=placeA(t,n,{moonY:r.moonY,face:r.face,behind:r.behind});
+  else if(r.pl==='B')base=placeB(t,n,{behind:r.behind});
+  else if(r.pl==='C')base=placeC(t,n,{wind:r.wind});
+  else if(r.pl==='P')base=placeP(t,n,{rings:r.rings});
+  else base=placeL(t,n,{back:r.back,glow:r.glow});
+  const world=base+r.w+nightTint(n)+(r.top||'');
+  svg.innerHTML=cam(world,r.z||1,r.cx,r.cy)+(r.pops||'')+(r.cap||'')+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,rainbow(1000,500,300,1,.95),{noFlowers:true,noClouds:true});
+  s+=bush(1150,GY+14,.6)+grassTuft(80,594,.7)+grassTuft(900,600,.6);
+  s+=raindrop(950,420,1.2)+raindrop(1000,470,1.2)+raindrop(1050,415,1.2)+raindrop(975,515,1)+raindrop(1030,505,1);
+  s+=place(1000,340,cloudKid({}),{s:.85});
+  s+=place(380,GY,duck({eye:1.15,wing:20}),{s:1.05});
+  s+=label(LULU+' and the',560,110,80,PINK,-2);
+  s+=label('Little Cloud',560,212,96,BLUE,-2);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
