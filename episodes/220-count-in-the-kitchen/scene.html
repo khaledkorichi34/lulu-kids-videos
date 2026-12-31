@@ -1,0 +1,132 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 220 - Count in the Kitchen with Lulu: 1 to 5.  Title, one scene per number, finale.
+   1 jug, 2 bowls, 3 spoons, 4 plates, 5 warm buns, all on the kitchen floor.
+   Counting scenes use a plain kitchen (no shelf, window or other things that could be counted). */
+const T0=.9, STEP=.7;
+const tcOf=N=>T0+(N-1)*STEP+1.0;
+const SC=[0,5];
+for(let N=1;N<=5;N++)SC.push(+(SC[SC.length-1]+tcOf(N)+3.0).toFixed(2));
+SC.push(+(SC[SC.length-1]+7.5).toFixed(2));
+const DUR=SC[SC.length-1];
+const NAVY='#2D2A6E';
+const COL=['#E63946','#19B8A6','#FF9F1C','#7B5CFF','#3FA9F5'];
+const NAMES=['1 jug','2 bowls','3 spoons','4 plates','5 warm buns'];
+const BOWLC=['#FF5D8F','#3FA9F5'];
+const SPOONC=['#FF8C1A','#FF5D8F','#19B8A6'];
+const PLATEC=['#7FC8F8','#FFB3C7','#9BE08F','#FFD966'];
+const G=540, FLOOR=440;
+
+function kitchen(o={}){
+  let s=`<rect width="1280" height="${FLOOR}" fill="#FFF1D6"/>`;
+  for(let x=20;x<1280;x+=80)s+=`<rect x="${x}" y="0" width="34" height="${FLOOR}" fill="#FFE8C4"/>`;
+  s+=`<rect x="0" y="${FLOOR}" width="1280" height="${720-FLOOR}" fill="#E8B07A"/>`;
+  [478,532,600,680].forEach((y,k)=>{s+=`<rect x="0" y="${y}" width="1280" height="4" fill="#D69A62"/>`;});
+  s+=`<rect x="0" y="${FLOOR-12}" width="1280" height="14" fill="#E9B97A"/>`;
+  if(o.shelf){
+    s+=`<rect x="30" y="80" width="250" height="12" rx="5" fill="#B8875A"/>`;
+    s+=cup(80,80,.42,'#7B5CFF')+cup(160,80,.42,'#FF5D8F')+jug(238,80,.48,'#19B8A6');
+  }
+  return s;
+}
+function badge(x,y,k,col,lt,t0){
+  const u=prog(lt,t0+.1,t0+.4);if(u<=0)return '';
+  return `<g transform="translate(${x},${y}) scale(${back(u)})"><circle r="27" fill="#fff" stroke="${col}" stroke-width="5"/><text y="12" text-anchor="middle" font-size="36" fill="${NAVY}">${k+1}</text></g>`;
+}
+function hearts(lt,t0){
+  let s='';
+  for(let k=0;k<9;k++){const q=lt-(t0+k*.4);if(q>0){const y=610-q*120,x=110+k*132+25*Math.sin(q*2+k),o=clamp((y-50)/140)*clamp(q*3)*.9;
+    if(y>40)s+=heart(x,y,1+(k%3)*.25,['#FF5D8F','#FF9F1C','#FFFFFF'][k%3],o);}}
+  return s;
+}
+function lulu(x,lt,t,hops,h,s,wave){
+  const j=jumps(lt,hops,.6,h);
+  return shadow(x,G+2,56*s/.95,-j.y)+place(x,G+j.y,duck({eye:blink(t,0),wing:wave?25+25*Math.sin(lt*10):0})+chefHat(42,-140,.62),{s,sx:j.sx,sy:j.sy});
+}
+function bun2(x,t,s,j){
+  return shadow(x,G+2,70*s,-j.y)+place(x,G+j.y,bunny({eye:blink(t,.4)}),{s,sx:j.sx,sy:j.sy});
+}
+function kit(x,t,s,j){
+  return shadow(x,G+2,70*s,-j.y)+place(x,G+j.y,kitten({eye:blink(t,.8),tail:Math.sin(t*2)}),{s,sx:j.sx,sy:j.sy});
+}
+const obj=(x,s,j,inner,w)=>shadow(x,G+2,w*s,-j.y)+place(x,G+j.y,inner,{s,sx:j.sx,sy:j.sy});
+const jg=(x,s,j)=>obj(x,s,j,jug(0,0,1,'#19B8A6'),80);
+const bw=(x,s,j,k)=>obj(x,s,j,bowlBack(0,0,1,BOWLC[k%2])+bowlFront(0,0,1,BOWLC[k%2]),90);
+const sp=(x,s,j,k)=>obj(x,s,j,spoon(0,-150,1,180,SPOONC[k%3]),24);
+const pl=(x,s,j,k)=>obj(x,s,j,plate(0,0,1,PLATEC[k%4]),100);
+const bn=(x,s,j,t,k)=>obj(x,s,j,bun(0,0,1,1,t+k*.37),44);
+const still={y:0,sx:1,sy:1};
+
+function render(t){
+  const [i,lt]=sceneAt(t,SC);
+  let props='',chars='',pops='',cap='',back0;
+  if(i===0){
+    back0=kitchen({shelf:true});
+    chars=jg(860,1.0,jumps(lt,[2.2],.5,12));
+    chars+=bun2(1030,t,.8,jumps(lt,[2.0,3.0],.5,14));
+    chars+=lulu(330,lt,t,[1.6,2.6],30,1.1,true);
+    pops=pop('Count in the Kitchen',620,170,72,NAVY,lt,.3)+pop('with '+LULU,630,290,110,NAVY,lt,.7,-3);
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),380+k*130,676,92,COL[k],lt,1.5+k*.3,(k%2?4:-4));
+  }else if(i<=5){
+    back0=kitchen();
+    const N=i, col=COL[N-1], tc=tcOf(N);
+    const grow=k=>lt>T0+k*STEP?back(prog(lt,T0+k*STEP,T0+k*STEP+.35)):0;
+    const cheer=k=>jumps(lt,[tc+.2+k*.06],.55,18);
+    chars=lulu(220,lt,t,[tc+.2],12,.85,lt>tc);
+    pops=pop(String(N),220,300,290,col,lt,.3,-4);
+    for(let k=0;k<N;k++){
+      const tk=T0+k*STEP, g=grow(k);
+      if(g<=0)continue;
+      const j=cheer(k);
+      if(N===1){
+        chars+=jg(790,1.3*g,j);
+        pops+=badge(790,250,k,col,lt,tk);
+      }else if(N===2){
+        const x=[650,930][k];
+        chars+=bw(x,1.05*g,j,k);
+        pops+=badge(x,385,k,col,lt,tk);
+      }else if(N===3){
+        const x=[620,820,1020][k];
+        chars+=sp(x,1.55*g,j,k);
+        pops+=badge(x,180,k,col,lt,tk);
+      }else if(N===4){
+        const x=[500,675,850,1025][k];
+        chars+=pl(x,.8*g,j,k);
+        pops+=badge(x,455,k,col,lt,tk);
+      }else{
+        const x=[550,665,780,895,1010][k];
+        chars+=bn(x,1.2*g,j,t,k);
+        pops+=badge(x,380,k,col,lt,tk);
+      }
+    }
+    cap=caption(NAMES[N-1],lt,tc-.2);
+  }else{
+    back0=kitchen();
+    props=hearts(lt,3.2);
+    chars=jg(590,.6,still)+bw(690,.5,jumps(lt,[4.4],.55,10),0)+bn(780,.9,still,t,0);
+    chars+=kit(900,t,.7,jumps(lt,[3.8,5.0],.55,14))+bun2(1030,t,.72,jumps(lt,[4.2,5.4],.55,14));
+    chars+=lulu(330,lt,t,[3.5,4.6,5.7],30,1.0,true);
+    const X=[200,420,640,860,1080];
+    for(let k=0;k<5;k++)pops+=pop(String(k+1),X[k],200,150,COL[k],lt,.4+k*.5,(k%2?5:-5));
+    cap=caption('Great counting!',lt,3.2);
+  }
+  svg.innerHTML=back0+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=kitchen();
+  s+=shadow(880,662,80)+place(880,660,jug(0,0,1),{s:.95})+place(1020,660,bun(0,0,1,1,.3),{s:1.1})+place(1140,660,bun(0,0,1,1,.8),{s:1.1});
+  s+=shadow(205,672,95)+place(205,668,duck({wing:22})+chefHat(42,-140,.62),{s:1.35});
+  s+=label('1',520,260,200,COL[0],-6)+label('to',660,235,80,NAVY)+label('5',800,260,200,COL[4],4);
+  s+=label('Count with '+LULU,640,390,80,NAVY);
+  s+=label('In the Kitchen',640,490,74,'#fff',0,'#FF9F1C',.14);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

@@ -4538,5 +4538,27 @@
   "published": "2026-12-30",
   "long": true,
   "duration": 152
+ },
+ {
+  "number": 220,
+  "slug": "count-in-the-kitchen",
+  "format": "learning",
+  "ages": "3-6",
+  "title": "Count with Lulu in the Kitchen: 1 to 5 | Counting for Kids",
+  "topic": "Counting 1 to 5 in the kitchen (plain kitchen wall and wooden floor, nothing else countable in counting scenes): 1 jug, 2 bowls (pink, blue), 3 spoons (standing, orange, pink, teal), 4 plates (four colours), 5 warm buns (steaming); Lulu wears her chef's hat; number badges pop over each one; all five numbers together at the end with Lulu, Pip the kitten and Bunny, Great counting!",
+  "cast": [
+   "duck (chef's hat)",
+   "bunny",
+   "kitten",
+   "jug",
+   "bowlBack/bowlFront",
+   "spoon",
+   "plate",
+   "bun",
+   "cup"
+  ],
+  "videoId": "I6bcajW4n1A",
+  "tiktokPostId": 495703787,
+  "published": "2026-12-31"
  }
 ]
