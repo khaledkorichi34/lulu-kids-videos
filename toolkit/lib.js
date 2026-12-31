@@ -1765,12 +1765,13 @@ function train(o={}){
   <path d="M-206,-44 L-170,-44 L-170,-20 L-226,-20 Z" fill="#E63946"/>
   ${wheel(-150,-28,24,r)}${wheel(-92,-28,24,r)}${wheel(-22,-34,30,r)}`;
 }
-// sailboat({rock}): little blue sailboat with a white sail and a red flag, front at the left.
+// sailboat({rock,flagFwd}): little blue sailboat with a white sail and a red flag, front at the left.
+// flagFwd (episode 221): the flag points to the front, as when the wind blows from behind (sailing with the wind).
 // Origin at the waterline middle; the hull reaches 18 below and the mast about 250 above. rock = tilt in degrees.
 function sailboat(o={}){
   return `<g transform="rotate(${o.rock||0})">
   <rect x="-4" y="-248" width="8" height="210" rx="4" fill="#8A5A2B"/>
-  <path d="M4,-246 L40,-236 L4,-224 Z" fill="#E63946"/>
+  ${o.flagFwd?'<path d="M-4,-246 L-40,-236 L-4,-224 Z" fill="#E63946"/>':'<path d="M4,-246 L40,-236 L4,-224 Z" fill="#E63946"/>'}
   <path d="M10,-226 Q86,-150 116,-56 L10,-56 Z" fill="#fff"/><path d="M10,-200 Q60,-140 82,-80 L10,-80 Z" fill="#F1F3FA"/>
   <path d="M-10,-214 L-10,-60 L-104,-60 Z" fill="#FFD23F"/>
   <path d="M-150,-46 L150,-46 Q126,16 80,18 L-90,18 Q-136,14 -150,-46 Z" fill="#3FA9F5"/>
@@ -3540,4 +3541,60 @@ function hollowLog(x,y,s=1){
   <path d="M60,-116 Q58,-140 70,-152" stroke="#5a3418" stroke-width="5" fill="none" stroke-linecap="round"/>
   <ellipse cx="82" cy="-154" rx="15" ry="8" fill="#4CB85A" transform="rotate(-25 82 -154)"/>
   ${end(-180)}${end(180)}</g>`;
+}
+
+/* ---------- episode 221: wind and dandelions ---------- */
+// windCurl(x,y,s,o): one soft white curl of wind (a long line ending in a little loop), blowing to the right.
+// Origin near its middle (about 210 wide and 50 tall at s=1). o = opacity. Use place(...,{flip:true}) for wind to the left.
+function windCurl(x,y,s=1,o=1){
+  if(o<=0)return '';
+  return `<g transform="translate(${(+x).toFixed(1)},${(+y).toFixed(1)}) scale(${s})" opacity="${o.toFixed(3)}"><path d="M-120,0 Q-40,-14 30,0 Q80,10 80,-22 Q78,-46 54,-40" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/></g>`;
+}
+// windBlow(t,ys,speed,o,x0,x1): wind curls drifting right from x0 to x1 (default the whole stage), one at each height in ys.
+// speed = crossings per second; o = top opacity (each curl fades in and out).
+function windBlow(t,ys,speed=.2,o=.75,x0=-150,x1=1430){
+  let s='';const n=ys.length;
+  ys.forEach((y,k)=>{const u=((t*speed+k/n+.13*k)%1), x=lerp(x0,x1,u);s+=windCurl(x,y+8*Math.sin(t*2+k),.9,Math.sin(u*Math.PI)*o);});
+  return s;
+}
+// dandelionSeed(x,y,s,rot,o): one fluffy dandelion seed, a tiny white parachute. Origin at the little brown seed
+// at the bottom; the fluffy top is about 40 above (s=1). rot turns it around the seed (0 = fluff up).
+function dandelionSeed(x,y,s=1,rot=0,o=1){
+  if(o<=0)return '';
+  let f='';for(let k=0;k<7;k++){const a=(-160+k*(140/6))*Math.PI/180;f+=`M0,-36 L${(16*Math.cos(a)).toFixed(1)},${(-36+16*Math.sin(a)).toFixed(1)} `;}
+  return `<g transform="translate(${(+x).toFixed(1)},${(+y).toFixed(1)}) rotate(${(+rot).toFixed(1)}) scale(${s})" opacity="${o.toFixed(3)}">
+  <path d="M0,-2 L0,-36 ${f}" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="0" cy="2" rx="3" ry="6" fill="#8A6A3A"/></g>`;
+}
+// dandelion(x,y,h,t,left,sc): a dandelion "clock" (the round fluffy seed head) on a stem h tall, origin at the foot of the stem.
+// The head is centred at (x+dandelionTip(t), y-h) with a radius of about 50*sc (sc scales the head only). left = 0..1 how many of its
+// DANDELION_N seeds are still on (seeds go in the order k = N-1 down to 0). dandelionSeedStart(x,y,h,t,k,sc) gives
+// {x,y,rot} of seed k on the head, so a scene can draw it flying away with dandelionSeed(x,y,sc,rot).
+const DANDELION_N=22;
+const dandelionTip=t=>4*Math.sin(t*1.6);
+function dandelionAngle(k){return (-90+(k-(DANDELION_N-1)/2)*(300/(DANDELION_N-1)))*Math.PI/180;}
+function dandelionSeedStart(x,y,h,t,k,sc=1){
+  const a=dandelionAngle(k), cx=x+dandelionTip(t), cy=y-h;
+  return {x:cx+Math.cos(a)*10*sc, y:cy+Math.sin(a)*10*sc, rot:a*180/Math.PI+90};
+}
+function dandelion(x,y,h,t,left=1,sc=1){
+  const tip=dandelionTip(t), cx=x+tip, cy=y-h, on=Math.round(clamp(left)*DANDELION_N);
+  let seeds='';for(let k=0;k<on;k++){const p=dandelionSeedStart(x,y,h,t,k,sc);seeds+=dandelionSeed(p.x,p.y,sc,p.rot);}
+  return `<path d="M${x},${y} Q${x+6},${y-h/2} ${cx.toFixed(1)},${cy.toFixed(1)}" stroke="#5DAA3C" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M${x},${y} Q${x-34},${y-14} ${x-60},${y-6} Q${x-30},${y+2} ${x},${y} M${x},${y} Q${x+36},${y-18} ${x+62},${y-8} Q${x+30},${y+2} ${x},${y}" fill="#4CA83A"/>
+  ${on>0?`<circle cx="${cx.toFixed(1)}" cy="${cy}" r="${((30+18*clamp(left))*sc).toFixed(1)}" fill="#fff" opacity="${(.32*clamp(left)).toFixed(2)}"/>`:''}
+  ${seeds}<circle cx="${cx.toFixed(1)}" cy="${cy}" r="${9*sc}" fill="#9C8A3A"/><circle cx="${(cx-2*sc).toFixed(1)}" cy="${cy-2*sc}" r="${3*sc}" fill="#C8B45A"/>`;
+}
+// dandelionFlower(x,y,h,u): a young yellow dandelion growing from the ground at (x,y), origin at its foot.
+// u = 0..1 growth: first the leaves, then the stem rises and the round yellow flower (radius about 34) opens at (x,y-h).
+function dandelionFlower(x,y,h=120,u=1){
+  if(u<=0)return '';
+  const lf=back(clamp(u/.45)), st=eio(clamp((u-.4)/.4)), fl=back(clamp((u-.7)/.3));
+  let s=`<g transform="translate(${x},${y}) scale(${lf.toFixed(3)})"><path d="M0,0 Q-40,-30 -72,-24 Q-50,-8 0,0 M0,0 Q42,-34 74,-26 Q50,-8 0,0 M0,0 Q-14,-44 -6,-66 Q8,-40 0,0" fill="#4CA83A"/></g>`;
+  if(st>0){const hy=y-h*st;
+    s+=`<path d="M${x},${y} L${x},${hy.toFixed(1)}" stroke="#5DAA3C" stroke-width="7" stroke-linecap="round"/>`;
+    if(fl>0){let p='';for(let k=0;k<16;k++)p+=`<ellipse cx="0" cy="-22" rx="7" ry="15" fill="#FFC21A" transform="rotate(${k*22.5})"/>`;
+      s+=`<g transform="translate(${x},${hy.toFixed(1)}) scale(${fl.toFixed(3)})">${p}<circle r="18" fill="#FFD84A"/><circle cx="-5" cy="-6" r="6" fill="#FFF0A0" opacity=".8"/></g>`;}
+  }
+  return s;
 }

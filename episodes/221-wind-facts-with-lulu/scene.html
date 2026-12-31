@@ -1,0 +1,185 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script>
+/* Episode 221 - Did you know? Wind facts, with Lulu and Bunny.
+   Title (wind curls and leaves blow by, Lulu waves); fact 1: wind is moving air (whoosh!);
+   we cannot see the wind, but we can see what it moves (a tree sways, leaves fly);
+   fact 2: dandelions have fluffy seeds, the wind carries them away; a seed lands in a new place
+   and a new dandelion grows there (Bunny hops in); fact 3: the wind pushes on the sail and the
+   sailboat moves across the water; the wind lifts kites up high (Lulu and Bunny fly a kite);
+   recap (air, seeds, boats); bye bye. New in lib: windCurl, windBlow, dandelion, dandelionSeed,
+   dandelionFlower, sailboat flagFwd. */
+const SC=[0,5.5,12,18.5,25,31.5,38,44.5,51,57], DUR=57;
+const NAVY='#2D2A6E', PURPLE='#7B5CFF', ORANGE='#E76F2E', GOLD='#FFE58A', GREEN='#2E9E44', BLUE='#1B7FD6', PINK='#FF5D8F', TEAL='#19B8A6';
+const LEAFC=['#5DBB4A','#8BCB3F','#3FA34D','#F6C026'];
+const lulu=(x,lt,t,o={})=>{
+  const j=jumps(lt,o.hops||[],.6,o.h||22), w=o.wave?20+20*Math.sin(lt*9):(o.flapW?26+18*Math.sin(lt*11):(o.wing||0)), s=o.s||.95, gy=o.gy||520;
+  return shadow(x,gy+2,58*s,-j.y)+place(x,gy+j.y,duck({eye:o.eye!=null?o.eye:blink(t,0),wing:w,tail:o.tail||0}),{s,sx:j.sx,sy:j.sy,flip:o.flip,rot:o.rot||0});
+};
+const bunS=(x,lt,t,o={})=>{
+  const j=jumps(lt,o.hops||[],.55,o.h||40), s=o.s||.9;
+  return shadow(x,522,55*s,-j.y)+place(x,520+j.y,bunny({eye:blink(t,1.3),ear:o.ear||0}),{s,sx:j.sx,sy:j.sy,flip:o.flip});
+};
+// leaves blowing to the right across a band of heights
+function blowingLeaves(t,n,y0,y1,speed=.25,o=1,x0=-80,x1=1360){
+  let s='';
+  for(let k=0;k<n;k++){
+    const h=Math.abs(Math.sin(k*12.9898)*43758.5453)%1;
+    const u=(t*speed*(.8+.4*h)+k/n)%1;
+    const x=lerp(x0,x1,u), y=lerp(y0,y1,(k+.5)/n)+26*Math.sin(u*9+k);
+    s+=autumnLeaf(x,y,1.1,(u*720+k*40)%360,LEAFC[k%4]);
+  }
+  return o<1?`<g opacity="${o.toFixed(2)}">${s}</g>`:s;
+}
+let WIN=0;
+function closeWin(x,y,r,g,inner,bgc){
+  if(g<=0)return '';
+  const id='w'+(WIN++);
+  return `<g transform="translate(${x},${y}) scale(${g})"><defs><clipPath id="${id}"><circle r="${r}"/></clipPath></defs>
+  <g clip-path="url(#${id})"><circle r="${r}" fill="${bgc}"/>${inner}</g>
+  <circle r="${r}" fill="none" stroke="#fff" stroke-width="9"/></g>`;
+}
+const grow=(lt,t0)=>lt>t0?back(prog(lt,t0,t0+.4)):0;
+const sparkles=(x,y,lt,t0)=>{const u=prog(lt,t0,t0+1.2);if(u<=0||u>=1)return '';
+  let s='';for(let k=0;k<6;k++){const a=k*Math.PI/3+.4, d=40+u*110;s+=sparkle(x+Math.cos(a)*d,y+Math.sin(a)*d*.7,1.2,1-u);}return s;};
+// seeds flying off a dandelion head: seed k leaves at time t0+order*gap and drifts right and up
+function flyingSeeds(x,y,h,t,lt,t0,gap,dist=600,rise=50,sc=1.6){
+  let s='';
+  for(let k=0;k<DANDELION_N;k++){
+    const ord=DANDELION_N-1-k, ts=t0+ord*gap; if(lt<ts)continue;
+    const q=(lt-ts)/2.6; if(q>=1)continue;
+    const p=dandelionSeedStart(x,y,h,ts,k,sc), hh=Math.abs(Math.sin(k*7.31)*1000)%1;
+    const fx=p.x+eout(q)*dist*(.7+.5*hh), fy=p.y+rise*q*(2*hh-1)+18*Math.sin(q*8+k);
+    s+=dandelionSeed(fx,fy,sc,lerp(p.rot,-12+10*Math.sin(q*6+k),eout(clamp(q*2))),1-clamp((q-.75)/.25));
+  }
+  return s;
+}
+// how many seeds are still on the head
+const seedsLeft=(lt,t0,gap)=>clamp(1-Math.max(0,Math.floor((lt-t0)/gap)+1)/DANDELION_N)*(lt>=t0?1:0)+(lt<t0?1:0);
+// a lake across the bottom of the stage, with a grassy bank on the left
+function lake(t){
+  return `<rect x="0" y="470" width="1280" height="250" fill="#4DB8F0"/><rect x="0" y="470" width="1280" height="12" fill="#7DD3FA"/>`+
+    waves(420,540,320,t)+waves(980,600,320,t+1)+
+    `<path d="M0,500 Q170,470 340,510 L340,720 L0,720Z" fill="#6CC24A"/><path d="M0,520 Q170,500 330,530" stroke="#5DB33C" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+}
+function kiteOn(kx,ky,s,r,sway,hx,hy,sag=30){
+  const bx=kx+Math.sin(-r*Math.PI/180)*85*s, by=ky+Math.cos(r*Math.PI/180)*85*s;
+  return `<path d="M${hx},${hy} Q${((hx+bx)/2).toFixed(1)},${(Math.max(hy,by)+sag).toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" stroke="#fff" stroke-width="3" fill="none" opacity=".95"/>`+kite(kx.toFixed(1),ky.toFixed(1),s,r.toFixed(1),sway);
+}
+
+function render(t){
+  WIN=0;
+  const [i,lt]=sceneAt(t,SC);
+  let back_='',props='',chars='',pops='',cap='';
+  if(i===0){
+    back_=bg(t,0,'',{})+windBlow(t,[300,390,250],.22,.8);
+    props=blowingLeaves(t,5,280,430,.22);
+    chars=lulu(lerp(60,330,eio(prog(lt,0,2.2))),lt,t,{wave:lt>2.4,hops:[2.6],tail:6*Math.sin(t*7)});
+    pops=pop('Did you know?',560,165,96,PURPLE,lt,.3,-3);
+    cap=caption('Fun wind facts with Lulu',lt,2.0);
+  }else if(i===1){
+    // fact 1: wind is moving air
+    const g=prog(lt,.4,1.2);
+    back_=bg(t,0,'',{noFlowers:true})+windBlow(t,[260,330,400,470],.45,.85*g);
+    props=blowingLeaves(t,7,250,470,.45,g);
+    chars=lulu(400,lt,t,{s:1.05,rot:lt>3.2?-4:0,tail:10*Math.sin(t*9),flapW:lt>3.4&&lt<5,hops:[3.5]});
+    pops=lt<3.0?pop('Fact 1',640,160,100,ORANGE,lt,.3):pop('Whoosh!',700,165,100,BLUE,lt,3.0,-3);
+    cap=lt<3.2?caption('Wind is moving air.',lt,.5):caption('Whoosh! It blows past Lulu.',lt,3.2);
+  }else if(i===2){
+    // we cannot see the wind, but we can see what it moves
+    const g=prog(lt,3.0,3.8), sway=g*(5+3*Math.sin(t*3));
+    back_=bg(t,0,'',{noFlowers:true})+windBlow(t,[300,380],.3,.35+.35*g);
+    props=`<g transform="rotate(${sway.toFixed(2)} 920 520)">${tree(920,520,.8)}</g>`;
+    // leaves let go of the tree and fly to the right
+    for(let k=0;k<7;k++){
+      const ts=3.3+k*.38, q=(lt-ts)/2.2; if(q<=0||q>=1)continue;
+      const sx=860+((k*53)%130), sy=230+((k*37)%90);
+      props+=autumnLeaf(sx+q*460,sy+q*120+20*Math.sin(q*7+k),1.1,q*540+k*30,LEAFC[k%3]);
+    }
+    chars=lulu(340,lt,t,{s:1.0,wing:lt>3.4?16:0,hops:[4.2]});
+    pops=lt<3.0?pop('Where is it?',420,165,90,TEAL,lt,.4,-3):pop('Look!',420,165,100,PINK,lt,3.0,-3);
+    cap=lt<3.2?caption('We cannot see the wind.',lt,.5):caption('But we can see what it moves!',lt,3.2);
+  }else if(i===3){
+    // fact 2: the wind carries dandelion seeds away
+    const DX=740,DH=200, T0=3.3, GAP=.09;
+    const g=prog(lt,T0-.3,T0+.4);
+    back_=bg(t,0,'',{noFlowers:true,noSun:true})+windBlow(t,[260,340,420],.4,.8*g);
+    props=dandelion(DX,520,DH,t,seedsLeft(lt,T0,GAP),1.6)+flyingSeeds(DX,520,DH,t,lt,T0,GAP);
+    chars=lulu(400,lt,t,{wing:lt>T0+.4?18+10*Math.sin(lt*8):0,hops:[1.2]});
+    pops=lt<3.0?pop('Fact 2',640,160,100,ORANGE,lt,.3):pop('Float away!',420,165,90,TEAL,lt,3.2,-3);
+    cap=lt<3.2?caption('Dandelions have fluffy seeds.',lt,.5):caption('The wind carries them away.',lt,3.2);
+  }else if(i===4){
+    // a seed lands in a new place and a new dandelion grows
+    back_=bg(t,0,'',{noFlowers:true})+windBlow(t,[300,380],.2,.4);
+    const SX=760, q=eio(prog(lt,.2,3.0));
+    const sx=lerp(120,SX,q)+30*Math.sin(q*7)*(1-q), sy=lerp(240,516,q);
+    const land=prog(lt,3.0,3.5);
+    if(land<1)props+=dandelionSeed(sx,sy,1.4,10*Math.sin(q*9)*(1-q),1-land);
+    props+=dandelionFlower(SX,520,130,prog(lt,3.3,5.4));
+    props+=sparkles(SX,380,lt,5.0);
+    const bx=lt<2?1400:lerp(1400,1020,eout(prog(lt,2,3.0)));
+    chars=bunS(bx,lt,t,{flip:true,hops:[2.1,2.6,5.4]});
+    chars+=lulu(330,lt,t,{wing:lt>5?20:0,hops:[5.3]});
+    pops=lt<3.2?pop('Down it comes!',600,165,90,BLUE,lt,.5,-3):pop('Hello, flower!',600,165,90,PINK,lt,5.0,-3);
+    cap=lt<3.2?caption('A seed lands in a new place.',lt,.4):caption('A new plant can grow there!',lt,3.2);
+  }else if(i===5){
+    // fact 3: the wind pushes the sail and the boat moves
+    const go=eio(prog(lt,2.6,6.4)), bx=lerp(560,1000,go), rock=3*Math.sin(t*2.2);
+    back_=bg(t,0,'',{noFlowers:true})+lake(t)+windBlow(t,[300,380,440],.35,.8,-150,1200);
+    props=place(bx,498,sailboat({rock,flagFwd:true}),{s:.95,flip:true});
+    props+=waves(bx-170,515,60,t*3);
+    chars=lulu(170,lt,t,{s:.9,gy:508,wave:lt>3.4&&lt<5.2});
+    pops=lt<3.0?pop('Fact 3',640,160,100,ORANGE,lt,.3):pop('Off it goes!',560,165,90,TEAL,lt,3.0,-3);
+    cap=lt<3.2?caption('The wind pushes on the sail.',lt,.5):caption('The boat moves across the water!',lt,3.2);
+  }else if(i===6){
+    // the wind lifts kites up high
+    back_=bg(t,0,'',{noFlowers:true})+windBlow(t,[330,420],.3,.6);
+    const LX=300, s=.92, bx=LX+88*s, by=520-104*s;
+    const u=eout(prog(lt,.4,3.0)), kx=lerp(bx+40,880,u)+12*Math.sin(t*1.3)*u, ky=lerp(by-30,270,u)+10*Math.sin(t*1.9)*u;
+    props=kiteOn(kx,ky,lerp(.35,.75,u),8+7*Math.sin(t*1.5),Math.sin(t*3),bx,by,lerp(0,26,u));
+    chars=lulu(LX,lt,t,{s,tail:6*Math.sin(t*6)});
+    const bxx=lt<2.6?-120:lerp(-120,140,eout(prog(lt,2.6,3.6)));
+    chars+=bunS(bxx,lt,t,{flip:false,hops:[2.7,3.2,4.6,5.4]});
+    pops=lt<3.2?pop('Up, up!',560,165,96,BLUE,lt,1.2,-3):pop('Yay!',560,165,100,PINK,lt,4.4,-3);
+    cap=lt<3.2?caption('The wind lifts kites up high.',lt,.5):caption('Bunny loves windy days too!',lt,3.2);
+  }else if(i===7){
+    // recap
+    back_=bg(t,0,'',{noFlowers:true,noSun:true});
+    const b=k=>1+.05*Math.sin(t*4+k*2), X=[300,640,980], Y=370, SKY='#BFE9FF';
+    const w1=windCurl(-30+20*Math.sin(t*2),-40,.75,.95)+windCurl(10+20*Math.sin(t*2+1),30,.75,.95)+autumnLeaf(40+10*Math.sin(t*3),-5,1.3,t*90%360,'#5DBB4A');
+    let w2='';for(let k=0;k<4;k++){const u=((t*.35+k/4)%1);w2+=dandelionSeed(-80+u*160,60-u*90+8*Math.sin(u*8+k),1.6,-10,Math.sin(u*Math.PI));}
+    w2=`<rect x="-130" y="70" width="260" height="70" fill="#6CC24A"/>`+w2;
+    const w3=`<rect x="-130" y="50" width="260" height="90" fill="#4DB8F0"/>`+place(10*Math.sin(t*.8),52,sailboat({rock:3*Math.sin(t*2.2),flagFwd:true}),{s:.45,flip:true});
+    props=closeWin(X[0],Y,118,grow(lt,.4)*b(0),w1,SKY);
+    props+=closeWin(X[1],Y,118,grow(lt,1.4)*b(1),w2,SKY);
+    props+=closeWin(X[2],Y,118,grow(lt,2.4)*b(2),w3,SKY);
+    pops=pop('air',X[0],215,50,GOLD,lt,.4,0,NAVY)+pop('seeds',X[1],215,50,GOLD,lt,1.4,0,NAVY)+pop('boats',X[2],215,50,GOLD,lt,2.4,0,NAVY);
+    cap=caption('Wind is amazing!',lt,3.4);
+  }else{
+    // bye bye
+    back_=bg(t,0,'',{})+windBlow(t,[300,380],.2,.5);
+    props=dandelionFlower(780,520,110,1)+dandelionFlower(870,520,90,1);
+    chars=bunS(960,lt,t,{flip:true,hops:[1.4,3.6]});
+    chars+=lulu(lerp(380,560,eio(prog(lt,2.2,2.9))),lt,t,{wave:lt>3.2,hops:[2.2]});
+    pops=pop('Bye bye!',560,165,100,GOLD,lt,.4,-3,NAVY);
+    cap=caption('Bye bye from Lulu and Bunny!',lt,1.0);
+  }
+  svg.innerHTML=back_+props+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(0,0,'',{noSun:true})+windCurl(600,560,1,.85)+windCurl(1130,620,.9,.85);
+  s+=dandelion(960,690,250,0,.7,1.7);
+  for(let k=0;k<6;k++)s+=dandelionSeed(1060+k*34,400-k*30+((k%2)*24),1.6,-15+k*6);
+  s+=shadow(300,692,80)+place(300,690,duck({wing:28}),{s:1.25});
+  s+=label('Did you know?',560,200,110,PURPLE,-3);
+  s+=label('Fun wind facts',560,320,100,'#fff',-2,BLUE);
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>

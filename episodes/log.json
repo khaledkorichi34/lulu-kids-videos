@@ -4560,5 +4560,28 @@
   "videoId": "I6bcajW4n1A",
   "tiktokPostId": 495703787,
   "published": "2026-12-31"
+ },
+ {
+  "number": 221,
+  "slug": "wind-facts-with-lulu",
+  "format": "curious",
+  "ages": "6-10",
+  "title": "Did You Know? Fun Wind Facts with Lulu | Facts for Kids",
+  "topic": "'Did you know?' wind facts: wind is moving air (wind curls and leaves blow past Lulu, whoosh!); we cannot see the wind but we can see what it moves (a tree sways, leaves fly off); dandelions have fluffy seeds, the wind carries them away (seeds float off the dandelion clock); a seed lands in a new place and a new dandelion grows (Bunny hops in, hello, flower!); the wind pushes on the sail and the sailboat moves across the lake; the wind lifts kites up high (Lulu holds the string, Bunny joins); recap (air, seeds, boats); bye bye from Lulu and Bunny by two dandelions",
+  "cast": [
+   "duck",
+   "bunny",
+   "tree",
+   "dandelion",
+   "dandelionSeed",
+   "dandelionFlower",
+   "sailboat",
+   "kite",
+   "windCurl"
+  ],
+  "videoId": "BPdnaJzvLIY",
+  "tiktokPostId": 496096881,
+  "published": "2026-12-31",
+  "duration": 57
  }
 ]
