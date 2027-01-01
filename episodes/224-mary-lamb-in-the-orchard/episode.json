@@ -1,0 +1,96 @@
+{
+  "number": 224,
+  "slug": "mary-lamb-in-the-orchard",
+  "format": "rhyme",
+  "ages": "2-6",
+  "title": "Mary Had a Little Lamb in the Orchard with Lulu | Kids Nursery Rhyme",
+  "description": "Sing along to Mary Had a Little Lamb in a sunny apple orchard! The little lamb hops along, Squirrel comes to listen, a little blue bird flies down and the red apples shine.\nThe words light up with the music, for children aged 2 to 6.\nA classic nursery rhyme (words by Sarah Josepha Hale, 1830; traditional tune).",
+  "duration": 68,
+  "seed": 224,
+  "lullaby_from": null,
+  "rhyme": {
+    "name": "mary",
+    "bpm": 108,
+    "start": 5.0,
+    "repeat": 3,
+    "gap": 4
+  },
+  "sfx": [
+    {
+      "t": 0.4,
+      "type": "pop"
+    },
+    {
+      "t": 10.56,
+      "type": "boing_high"
+    },
+    {
+      "t": 12.78,
+      "type": "boing_high"
+    },
+    {
+      "t": 19.44,
+      "type": "sparkle"
+    },
+    {
+      "t": 24.6,
+      "type": "pop"
+    },
+    {
+      "t": 30.56,
+      "type": "boing_high"
+    },
+    {
+      "t": 32.78,
+      "type": "boing_high"
+    },
+    {
+      "t": 39.44,
+      "type": "sparkle"
+    },
+    {
+      "t": 44.5,
+      "type": "sparkle"
+    },
+    {
+      "t": 50.56,
+      "type": "boing_high"
+    },
+    {
+      "t": 52.78,
+      "type": "boing_high"
+    },
+    {
+      "t": 59.44,
+      "type": "sparkle"
+    },
+    {
+      "t": 64.4,
+      "type": "ding"
+    }
+  ],
+  "check_times": [
+    2.0,
+    4.6,
+    7.0,
+    10.8,
+    13.0,
+    19.9,
+    20.9,
+    22.0,
+    23.5,
+    26.0,
+    30.8,
+    38.0,
+    41.5,
+    43.0,
+    45.0,
+    46.1,
+    50.8,
+    59.9,
+    61.5,
+    63.5,
+    65.0,
+    67.0
+  ]
+}

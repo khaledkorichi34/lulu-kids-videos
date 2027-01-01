@@ -1,0 +1,123 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1280px;height:720px}text{font-family:'Poppins',sans-serif;font-weight:700}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../toolkit/lib.js"></script>
+<script src="../../toolkit/rhymes.js"></script>
+<script>
+/* Episode 224 - Mary Had a Little Lamb in the orchard (sing-along, seventh time for this rhyme, new
+   setting: a sunny apple orchard between two apple trees).
+   Verse 1: Mary, the lamb and Lulu in the orchard; the lamb hops on every "little lamb" and sparkles
+   twinkle round its fleece on "white as snow" ("Baa!").
+   Verse 2: Squirrel scampers in from the right to listen.
+   Verse 3: a little blue bird flies down onto the top of the apple tree, and the red apples shine.
+   Ending: the lamb snuggles up to Mary, everyone waves - "Bye-bye, little lamb!" */
+const BPM=108, START=5.0;
+const LINES=rhymeTimes(RHYMES.mary,START,3,4,BPM);
+const END=rhymeEnd(LINES);
+const DUR=68, SC=[0,DUR];
+const VS=[0,4,8].map(i=>LINES[i].t0);      // verse starts
+const MX=300, LX0=590, DX=820, QX=1010;    // Mary, lamb, Lulu, Squirrel
+const TL=[120,520,.8], TR=[1110,520,.72];  // the two apple trees (x, y, scale)
+const SNOW=LINES.filter(L=>L.index===3).map(L=>L.words[5].t0);
+const WHITE=LINES.filter(L=>L.index===3).map(L=>L.words[3].t0);
+const HOPS=[];LINES.forEach(L=>{if(L.index===1)HOPS.push(L.words[2].t0,L.words[5].t0);});
+const Q_IN=[VS[1]-3.6,VS[1]-.4];            // Squirrel scampers in
+const B_IN=[VS[2]-3.6,VS[2]-.4];            // the bird flies down
+const BIRD=[TL[0]+6,TL[1]-TL[2]*392+6];     // where the bird sits, on top of the left tree
+const BYE=END+1.6;                          // everyone waves
+
+function lineAt(t){const li=currentLine(LINES,t);return li>=0&&t<LINES[li].t1+.05?LINES[li]:null;}
+function lambHop(t){for(const h of HOPS){const j=jump(t,h,.45,38);if(j)return j;}return {y:0,sx:1,sy:1};}
+const back_=u=>u<=0?0:back(u);
+
+// apples on the trees (positions relative to the tree foot, at tree scale 1)
+const APL=[[-96,-258],[84,-250],[-40,-330],[50,-318],[-118,-320],[110,-310],[0,-250],[10,-372]];
+function appleTree(T,t,shine){
+  const [x,y,s]=T;let a='';
+  APL.forEach(([ax,ay],k)=>{const sw=2*Math.sin(t*1.3+k);
+    a+=apple((x+ax*s).toFixed(1),(y+ay*s+40*s*.28).toFixed(1),(.26*s).toFixed(3));
+    if(shine>0)a+=sparkle((x+ax*s+9).toFixed(1),(y+ay*s-14*s).toFixed(1),.55+.25*Math.sin(t*5+k),shine*(.55+.45*Math.sin(t*3+k*1.7)));
+    void sw;});
+  return tree(x,y,s)+a;
+}
+
+// sparkles twinkling round the lamb's white fleece on "white as snow"
+function fleeceSparkles(t,lx){
+  let s='';
+  WHITE.forEach(w=>{const a=t-w;if(a<0||a>3.2)return;
+    const o=Math.min(1,a*3)*(1-prog(a,2.4,3.2));
+    for(let k=0;k<6;k++){const ang=k*Math.PI/3+a*.9, r=105+8*Math.sin(a*5+k);
+      s+=sparkle((lx+Math.cos(ang)*r).toFixed(1),(450+Math.sin(ang)*r*.7).toFixed(1),1.3+.4*Math.sin(a*7+k),o);}
+  });
+  return s;
+}
+
+// a few soft grass tufts in the orchard
+function tufts(){let s='';[[230,548],[470,560],[720,552],[960,562],[1200,550],[60,560]].forEach(([x,y])=>{
+  s+=`<path d="M${x-14},${y} Q${x-10},${y-22} ${x-4},${y} Q${x},${y-30} ${x+5},${y} Q${x+11},${y-20} ${x+14},${y} Z" fill="#4FB04F"/>`;});return s;}
+
+function render(t){
+  const p=t>START-.2&&t<END+.4?beatPulse(LINES,t):0;
+  const L=lineAt(t), li=L?L.index:-1;
+  let back='',chars='',pops='',cap='';
+  const shine=prog(t,VS[2]-.5,VS[2]+1)*(1-prog(t,END+.5,END+1.5));
+
+  back+=appleTree(TL,t,shine)+appleTree(TR,t,shine)+tufts()+fleeceSparkles(t,LX0);
+
+  // the bird flies down onto the left tree before verse 3, then bobs to the music
+  if(t>B_IN[0]){const u=prog(t,B_IN[0],B_IN[1]), e=eio(u);
+    const bx=lerp(-120,BIRD[0],e), by=lerp(40,BIRD[1],e)-(u<1?0:(t<END+.4?3*p:0));
+    const wing=u<1?35*Math.sin(t*22):(t>BYE&&t<BYE+2.5?25*Math.sin((t-BYE)*8):0);
+    back+=place(bx.toFixed(1),by.toFixed(1),bird({eye:blink(t,.5),wing}),{s:.45});}
+
+  // Squirrel scampers in before verse 2 and bobs to the music
+  if(t>=Q_IN[0]){const u=eio(prog(t,...Q_IN)), x=lerp(1430,QX,u), walking=t<Q_IN[1];
+    const y=520-(walking?Math.abs(Math.sin(t*10))*6:(t<END+.4?5*p:0));
+    chars+=shadow(x,524,50,520-y)+place(x,y,squirrel({eye:blink(t,.7),tail:Math.sin(t*2.4)*.6,step:walking?t*14:0}),{s:.8,flip:true});}
+
+  // Lulu bobs and flaps with the beat, and waves at the end
+  {const ly=520-(L?5*p:0), wave=t>BYE&&t<BYE+2.5?Math.sin((t-BYE)*8):0, wing=L?-26*p:-30*Math.abs(wave);
+   chars+=shadow(DX,524,56,520-ly)+place(DX,ly,duck({eye:blink(t,2.9),wing}),{s:.82,flip:true});}
+
+  // the lamb: bobs, hops on "lamb", fluffs up on "snow"; at the end it snuggles up to Mary
+  const lx=lerp(LX0,MX+175,eio(prog(t,END+.2,END+1.4)));
+  const h=lambHop(t);
+  let fluff=0;SNOW.forEach(s0=>{const a=t-s0;if(a>0&&a<1.2)fluff=Math.sin(a*Math.PI*4)*(1-a/1.2);});
+  const bob=(li===0||li===2)?5*p:0;
+  chars+=shadow(lx,524,70,-h.y)+place(lx,520+h.y-bob,lamb({eye:blink(t,2.3),fluff,ear:li>=0?14*p:0}),{s:1,sx:h.sx,sy:h.sy,flip:true});
+
+  // Mary sways with the music and waves at the end
+  {let sway=0,my=520;if(L){sway=5*Math.sin((t-L.t0)*3);my-=4*p;}
+   const wv=t>BYE?eio(prog(t,BYE,BYE+.6))*(.88+.12*Math.sin((t-BYE)*7)):0;
+   chars+=shadow(MX,524,54,520-my)+place(MX,my,mary({eye:blink(t,0),wave:wv,sway}),{s:1,flip:true});}
+
+  // "Baa!" from the lamb on "snow"
+  SNOW.forEach(s0=>{const a=t-s0;if(a<0||a>4.1)return;
+    const u=back_(prog(a,0,.35)), o=1-prog(a,3.7,4.1);
+    const bx=lx+30;
+    pops+=`<g opacity="${o}" transform="translate(${bx},285) scale(${u}) translate(${-bx},-285)">`+speech(bx,285,95,52,bx-50,360,'Baa!',58,'#3FA9F5')+`</g>`;});
+
+  // title card, then the words of the song, then bye-bye
+  const to=1-prog(t,3.9,4.5);
+  if(to>0)pops+=`<g opacity="${to}">`+pop('Mary Had a',640,115,92,'#FF5D8F',t,.4,-2,'#fff')+pop('Little Lamb',640,205,100,'#3FA9F5',t,1.0,2,'#fff')+`</g>`;
+  cap=t<END+.6?karaoke(LINES,t,'#3FA9F5'):caption('Bye-bye, little lamb!',t-END,.7);
+
+  svg.innerHTML=bg(t,0,'')+back+chars+pops+cap+fades(t,SC,DUR);
+}
+
+function thumb(){
+  let s=bg(3,0,'');
+  s+=appleTree(TL,3,.8)+appleTree(TR,3,.8)+tufts();
+  s+=place(BIRD[0],BIRD[1],bird({wing:20}),{s:.45});
+  s+=shadow(QX,524,50,0)+place(QX,520,squirrel({tail:.4}),{s:.8,flip:true});
+  s+=shadow(DX,524,56,0)+place(DX,520,duck({wing:-30}),{s:.82,flip:true});
+  s+=shadow(LX0+20,524,70,0)+place(LX0+20,520,lamb({}),{s:1.05,flip:true});
+  s+=shadow(MX,524,54,0)+place(MX,520,mary({}),{s:1,flip:true});
+  s+=label('Mary Had a',640,105,92,'#FF5D8F',-3,'#fff')+label('Little Lamb',640,200,100,'#3FA9F5',-1,'#fff');
+  return s;
+}
+window.renderAt=render;
+window.renderThumb=()=>{svg.innerHTML=thumb();};
+</script></body></html>
